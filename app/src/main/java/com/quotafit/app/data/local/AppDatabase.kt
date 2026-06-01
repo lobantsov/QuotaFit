@@ -1,0 +1,27 @@
+package com.quotafit.app.data.local
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import com.quotafit.app.data.local.dao.QuotaDao
+import com.quotafit.app.data.local.entity.*
+
+@Database(
+    entities = [
+        ProductEntity::class,
+        RecipeEntity::class,
+        RecipeIngredientEntity::class,
+        MealLogEntity::class,
+        WaterLogEntity::class,
+        WeightLogEntity::class,
+        BodyMeasurementEntity::class,
+        ExerciseEntity::class,
+        WorkoutSessionEntity::class,
+        ExerciseLogEntity::class,
+        SetLogEntity::class
+    ],
+    version = 1,
+    exportSchema = false
+)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun quotaDao(): QuotaDao
+}
