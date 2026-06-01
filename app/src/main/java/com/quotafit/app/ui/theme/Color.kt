@@ -1,4 +1,4 @@
-package com.example.quotafit.ui.theme
+package com.quotafit.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

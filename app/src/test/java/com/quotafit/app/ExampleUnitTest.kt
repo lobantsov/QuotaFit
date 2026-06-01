@@ -1,4 +1,4 @@
-package com.example.quotafit
+package com.quotafit.app
 
 import org.junit.Test
 
