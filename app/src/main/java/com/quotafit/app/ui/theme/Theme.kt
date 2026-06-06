@@ -1,24 +1,39 @@
 package com.quotafit.app.ui.theme
 
+import android.app.Activity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
-// Створюємо нашу темну палітру
-private val DarkColorPalette = darkColorScheme(
+private val DarkColorScheme = darkColorScheme(
     background = DarkBackground,
     surface = CardBackground,
     primary = NeonGreen,
     onPrimary = Color.Black,
     onBackground = TextWhite,
-    onSurfaceVariant = TextGray
+    onSurface = TextWhite,
+    onSurfaceVariant = TextGray,
+    outline = BorderGray
 )
 
 @Composable
 fun QuotaFitTheme(content: @Composable () -> Unit) {
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            window.statusBarColor = DarkColorScheme.background.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+        }
+    }
+
     MaterialTheme(
-        colorScheme = DarkColorPalette,
+        colorScheme = DarkColorScheme,
         typography = Typography,
         content = content
     )

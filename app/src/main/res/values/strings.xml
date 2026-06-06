@@ -2,11 +2,19 @@
     <string name="app_name">QuotaFit</string>
 
     <string name="onboarding_step">Крок %1$d з %2$d</string>
+
     <string name="onboarding_title_1">Давай познайомимось</string>
     <string name="onboarding_title_2">Твої параметри</string>
     <string name="onboarding_title_3">Яка твоя головна мета?</string>
 
     <string name="onboarding_name_hint">Як до тебе звертатися?</string>
+    <string name="onboarding_height_label">Зріст (см)</string>
+    <string name="onboarding_weight_label">Вага (кг)</string>
+
+    <string name="goal_lose">Схуднути</string>
+    <string name="goal_maintain">Підтримувати форму</string>
+    <string name="goal_gain">Набрати масу</string>
+
     <string name="btn_next">Далі</string>
     <string name="btn_start">Почати</string>
 </resources>

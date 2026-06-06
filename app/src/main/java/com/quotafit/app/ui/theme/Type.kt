@@ -11,6 +11,10 @@ val Typography = Typography(
         fontSize = 28.sp,
         lineHeight = 36.sp
     ),
+    titleMedium = TextStyle(
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp
+    ),
     labelLarge = TextStyle(
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp
