@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.quotafit.app.data.local.AppDatabase
 import com.quotafit.app.data.local.dao.QuotaDao
+import com.quotafit.app.data.local.dao.UserDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -31,5 +32,11 @@ object DatabaseModule {
     @Singleton
     fun provideQuotaDao(database: AppDatabase): QuotaDao {
         return database.quotaDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserDao(database: AppDatabase): UserDao {
+        return database.userDao()
     }
 }
