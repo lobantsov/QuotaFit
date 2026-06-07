@@ -1,24 +1,22 @@
 package com.quotafit.app.ui.navigation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.* // ДОДАНО для Column, Spacer, height
-import androidx.compose.material3.Button // ДОДАНО для кнопки
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp // ДОДАНО для відступів (dp)
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 
 import com.quotafit.app.ui.screens.onboarding.OnboardingScreen
-import com.quotafit.app.ui.screens.settings.SettingsScreen // ДОДАНО імпорт нашого нового екрана
+import com.quotafit.app.ui.screens.settings.SettingsScreen
+import com.quotafit.app.ui.screens.dashboard.DashboardScreen
 
 @Composable
 fun AppNavigation(
@@ -55,7 +53,7 @@ fun AppNavigation(
             }
 
             composable(Screen.Dashboard.route) {
-                DummyDashboardScreen(
+                DashboardScreen(
                     onNavigateToSettings = {
                         navController.navigate(Screen.Settings.route)
                     }
@@ -68,24 +66,6 @@ fun AppNavigation(
                         navController.popBackStack()
                     }
                 )
-            }
-        }
-    }
-}
-
-@Composable
-fun DummyDashboardScreen(onNavigateToSettings: () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Тут буде крутий Дашборд QuotaFit!", color = MaterialTheme.colorScheme.primary)
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(onClick = onNavigateToSettings) {
-                Text("Перейти в Налаштування")
             }
         }
     }
