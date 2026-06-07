@@ -81,4 +81,17 @@
     <string name="tab_my_meals">Мої страви</string>
     <string name="empty_my_foods">Немає доданої їжі</string>
     <string name="empty_my_meals">Немає збережених страв</string>
+
+    <string name="action_more">Більше опцій</string>
+    <string name="action_custom_target">Встановити власну ціль</string>
+    <string name="dialog_target_title">Ціль калорій</string>
+    <string name="dialog_target_hint">Введіть кількість ккал</string>
+    <string name="action_save">Зберегти</string>
+    <string name="action_cancel">Скасувати</string>
+
+    <string name="edit_target_title">Власна ціль</string>
+    <string name="target_calories_hint">Калорії (ккал)</string>
+    <string name="target_protein_hint">Білки (г)</string>
+    <string name="target_fats_hint">Жири (г)</string>
+    <string name="target_carbs_hint">Вуглеводи (г)</string>
 </resources>

@@ -18,6 +18,7 @@ import com.quotafit.app.ui.screens.onboarding.OnboardingScreen
 import com.quotafit.app.ui.screens.settings.SettingsScreen
 import com.quotafit.app.ui.screens.dashboard.DashboardScreen
 import com.quotafit.app.ui.screens.food.AddFoodScreen
+import com.quotafit.app.ui.screens.target.EditTargetScreen
 
 @Composable
 fun AppNavigation(
@@ -74,6 +75,17 @@ fun AppNavigation(
 
             composable("add_food") {
                 AddFoodScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    },
+                    onNavigateToEditTarget = {
+                        navController.navigate("edit_target")
+                    }
+                )
+            }
+
+            composable("edit_target") {
+                EditTargetScreen(
                     onNavigateBack = {
                         navController.popBackStack()
                     }

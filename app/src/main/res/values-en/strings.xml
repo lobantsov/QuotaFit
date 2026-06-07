@@ -72,4 +72,17 @@
     <string name="tab_my_meals">My meals</string>
     <string name="empty_my_foods">No custom foods</string>
     <string name="empty_my_meals">No saved meals</string>
+
+    <string name="action_more">More options</string>
+    <string name="action_custom_target">Set custom target</string>
+    <string name="dialog_target_title">Calorie Target</string>
+    <string name="dialog_target_hint">Enter kcal amount</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+
+    <string name="edit_target_title">Custom Target</string>
+    <string name="target_calories_hint">Calories (kcal)</string>
+    <string name="target_protein_hint">Protein (g)</string>
+    <string name="target_fats_hint">Fats (g)</string>
+    <string name="target_carbs_hint">Carbs (g)</string>
 </resources>

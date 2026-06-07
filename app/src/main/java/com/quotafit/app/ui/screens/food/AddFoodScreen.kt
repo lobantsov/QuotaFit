@@ -9,6 +9,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -30,11 +31,13 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddFoodScreen(
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onNavigateToEditTarget: () -> Unit
 ) {
-    // Пейджер для 2 сторінок
     val pagerState = rememberPagerState(pageCount = { 2 })
     val coroutineScope = rememberCoroutineScope()
+
+    var showMenu by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -51,6 +54,31 @@ fun AddFoodScreen(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(id = R.string.action_back)
                         )
+                    }
+                },
+                actions = {
+                    Box {
+                        IconButton(onClick = { showMenu = true }) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = stringResource(id = R.string.action_more),
+                                tint = MaterialTheme.colorScheme.onBackground
+                            )
+                        }
+
+                        DropdownMenu(
+                            expanded = showMenu,
+                            onDismissRequest = { showMenu = false },
+                            modifier = Modifier.background(MaterialTheme.colorScheme.surface)
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(id = R.string.action_custom_target)) },
+                                onClick = {
+                                    showMenu = false
+                                    onNavigateToEditTarget()
+                                }
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -111,10 +139,8 @@ fun AddFoodScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Наш новий блок вкладок з плавною анімацією ковзання
             SlidingTabs(pagerState = pagerState, coroutineScope = coroutineScope)
 
-            // Зона зі свайпами
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier
@@ -162,31 +188,25 @@ fun ActionItem(icon: ImageVector, text: String, onClick: () -> Unit) {
     }
 }
 
-// === НОВИЙ КОМПОНЕНТ ДЛЯ ПЛАВНИХ СВАЙПІВ ===
 @Composable
 fun SlidingTabs(
     pagerState: PagerState,
     coroutineScope: CoroutineScope
 ) {
     val density = LocalDensity.current
-
-    // Зберігаємо ширину кожної вкладки, щоб таблетка точно підлаштовувалась під розмір тексту
     var tab0Width by remember { mutableStateOf(0.dp) }
     var tab1Width by remember { mutableStateOf(0.dp) }
     var tabHeight by remember { mutableStateOf(0.dp) }
     val spacing = 8.dp
 
-    // Вираховуємо відсоток скролу
     val page = pagerState.currentPage
     val fraction = pagerState.currentPageOffsetFraction
     val targetPage = if (fraction > 0) (page + 1).coerceAtMost(1) else (page - 1).coerceAtLeast(0)
 
-    // Динамічна зміна ширини "таблетки"
     val currentWidth = if (page == 0) tab0Width else tab1Width
     val targetWidth = if (targetPage == 0) tab0Width else tab1Width
     val indicatorWidth = currentWidth + (targetWidth - currentWidth) * kotlin.math.abs(fraction)
 
-    // Динамічна зміна позиції по осі X
     val currentOffset = if (page == 0) 0.dp else (tab0Width + spacing)
     val targetOffset = if (targetPage == 0) 0.dp else (tab0Width + spacing)
     val indicatorOffset = currentOffset + (targetOffset - currentOffset) * kotlin.math.abs(fraction)
@@ -196,7 +216,6 @@ fun SlidingTabs(
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
     ) {
-        // Фонова "таблетка", яка плавно їздить
         if (tab0Width > 0.dp && tab1Width > 0.dp) {
             Box(
                 modifier = Modifier
@@ -207,9 +226,7 @@ fun SlidingTabs(
             )
         }
 
-        // Самі тексти вкладок
         Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
-            // Вкладка 1: Моя їжа
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -231,7 +248,6 @@ fun SlidingTabs(
                 )
             }
 
-            // Вкладка 2: Мої страви
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier

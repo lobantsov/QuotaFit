@@ -12,12 +12,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitDropdown
+import com.quotafit.app.ui.components.QuotaFitTextField
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,7 +87,13 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(id = R.string.settings_title)) },
+                title = {
+                    Text(
+                        text = stringResource(id = R.string.settings_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
@@ -96,8 +104,8 @@ fun SettingsScreen(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.primary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.primary
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground
                 )
             )
         }
@@ -122,15 +130,11 @@ fun SettingsScreen(
                 )
 
                 QuotaFitCard {
-                    OutlinedTextField(
+                    QuotaFitTextField(
                         value = nameInput,
                         onValueChange = { nameInput = it },
-                        label = { Text(stringResource(id = R.string.settings_name_label)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            focusedLabelColor = MaterialTheme.colorScheme.primary
-                        )
+                        label = stringResource(id = R.string.settings_name_label),
+                        keyboardType = KeyboardType.Text
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -156,28 +160,18 @@ fun SettingsScreen(
 
                 QuotaFitCard {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedTextField(
+                        QuotaFitTextField(
                             value = heightInput,
                             onValueChange = { heightInput = it },
-                            label = { Text(stringResource(id = R.string.settings_height_label)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                focusedLabelColor = MaterialTheme.colorScheme.primary
-                            )
+                            label = stringResource(id = R.string.settings_height_label),
+                            modifier = Modifier.weight(1f)
                         )
 
-                        OutlinedTextField(
+                        QuotaFitTextField(
                             value = weightInput,
                             onValueChange = { weightInput = it },
-                            label = { Text(stringResource(id = R.string.settings_weight_label)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.weight(1f),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                focusedLabelColor = MaterialTheme.colorScheme.primary
-                            )
+                            label = stringResource(id = R.string.settings_weight_label),
+                            modifier = Modifier.weight(1f)
                         )
                     }
 
