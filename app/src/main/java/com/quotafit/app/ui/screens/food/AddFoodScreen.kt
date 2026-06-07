@@ -3,6 +3,9 @@ package com.quotafit.app.ui.screens.food
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -13,20 +16,25 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quotafit.app.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddFoodScreen(
     onNavigateBack: () -> Unit
 ) {
-    var selectedTabIndex by remember { mutableIntStateOf(0) }
+    // Пейджер для 2 сторінок
+    val pagerState = rememberPagerState(pageCount = { 2 })
+    val coroutineScope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
@@ -58,16 +66,18 @@ fun AddFoodScreen(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
                 .padding(paddingValues)
-                .padding(horizontal = 16.dp)
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
+            // Головна картка дій
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                 ),
                 shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -101,31 +111,27 @@ fun AddFoodScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                CustomTab(
-                    text = stringResource(id = R.string.tab_my_foods),
-                    isSelected = selectedTabIndex == 0,
-                    onClick = { selectedTabIndex = 0 }
-                )
-                CustomTab(
-                    text = stringResource(id = R.string.tab_my_meals),
-                    isSelected = selectedTabIndex == 1,
-                    onClick = { selectedTabIndex = 1 }
-                )
-            }
+            // Наш новий блок вкладок з плавною анімацією ковзання
+            SlidingTabs(pagerState = pagerState, coroutineScope = coroutineScope)
 
-            Box(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = if (selectedTabIndex == 0) stringResource(id = R.string.empty_my_foods) else stringResource(id = R.string.empty_my_meals),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 16.sp
-                )
+            // Зона зі свайпами
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(top = 16.dp)
+            ) { page ->
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (page == 0) stringResource(id = R.string.empty_my_foods) else stringResource(id = R.string.empty_my_meals),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 16.sp
+                    )
+                }
             }
         }
     }
@@ -156,23 +162,96 @@ fun ActionItem(icon: ImageVector, text: String, onClick: () -> Unit) {
     }
 }
 
+// === НОВИЙ КОМПОНЕНТ ДЛЯ ПЛАВНИХ СВАЙПІВ ===
 @Composable
-fun CustomTab(text: String, isSelected: Boolean, onClick: () -> Unit) {
+fun SlidingTabs(
+    pagerState: PagerState,
+    coroutineScope: CoroutineScope
+) {
+    val density = LocalDensity.current
+
+    // Зберігаємо ширину кожної вкладки, щоб таблетка точно підлаштовувалась під розмір тексту
+    var tab0Width by remember { mutableStateOf(0.dp) }
+    var tab1Width by remember { mutableStateOf(0.dp) }
+    var tabHeight by remember { mutableStateOf(0.dp) }
+    val spacing = 8.dp
+
+    // Вираховуємо відсоток скролу
+    val page = pagerState.currentPage
+    val fraction = pagerState.currentPageOffsetFraction
+    val targetPage = if (fraction > 0) (page + 1).coerceAtMost(1) else (page - 1).coerceAtLeast(0)
+
+    // Динамічна зміна ширини "таблетки"
+    val currentWidth = if (page == 0) tab0Width else tab1Width
+    val targetWidth = if (targetPage == 0) tab0Width else tab1Width
+    val indicatorWidth = currentWidth + (targetWidth - currentWidth) * kotlin.math.abs(fraction)
+
+    // Динамічна зміна позиції по осі X
+    val currentOffset = if (page == 0) 0.dp else (tab0Width + spacing)
+    val targetOffset = if (targetPage == 0) 0.dp else (tab0Width + spacing)
+    val indicatorOffset = currentOffset + (targetOffset - currentOffset) * kotlin.math.abs(fraction)
+
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(
-                if (isSelected) MaterialTheme.colorScheme.surfaceVariant
-                else Color.Transparent
-            )
-            .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
     ) {
-        Text(
-            text = text,
-            color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-            fontSize = 14.sp
-        )
+        // Фонова "таблетка", яка плавно їздить
+        if (tab0Width > 0.dp && tab1Width > 0.dp) {
+            Box(
+                modifier = Modifier
+                    .offset(x = indicatorOffset)
+                    .width(indicatorWidth)
+                    .height(tabHeight)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(24.dp))
+            )
+        }
+
+        // Самі тексти вкладок
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
+            // Вкладка 1: Моя їжа
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(24.dp))
+                    .clickable { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
+                    .onGloballyPositioned {
+                        val width = with(density) { it.size.width.toDp() }
+                        val height = with(density) { it.size.height.toDp() }
+                        if (tab0Width != width) tab0Width = width
+                        if (tabHeight != height) tabHeight = height
+                    }
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    text = stringResource(id = R.string.tab_my_foods),
+                    color = if (pagerState.currentPage == 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = if (pagerState.currentPage == 0) FontWeight.SemiBold else FontWeight.Normal,
+                    fontSize = 14.sp
+                )
+            }
+
+            // Вкладка 2: Мої страви
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(24.dp))
+                    .clickable { coroutineScope.launch { pagerState.animateScrollToPage(1) } }
+                    .onGloballyPositioned {
+                        val width = with(density) { it.size.width.toDp() }
+                        val height = with(density) { it.size.height.toDp() }
+                        if (tab1Width != width) tab1Width = width
+                        if (tabHeight != height) tabHeight = height
+                    }
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    text = stringResource(id = R.string.tab_my_meals),
+                    color = if (pagerState.currentPage == 1) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = if (pagerState.currentPage == 1) FontWeight.SemiBold else FontWeight.Normal,
+                    fontSize = 14.sp
+                )
+            }
+        }
     }
 }
