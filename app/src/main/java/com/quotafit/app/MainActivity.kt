@@ -1,19 +1,29 @@
 package com.quotafit.app
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import dagger.hilt.android.AndroidEntryPoint
+import androidx.appcompat.app.AppCompatActivity
+import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.ui.navigation.AppNavigation
 import com.quotafit.app.ui.theme.QuotaFitTheme
+import jakarta.inject.Inject
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
+
+    @Inject
+    lateinit var appPreferences: AppPreferencesRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            QuotaFitTheme {
-                AppNavigation()
+            val themePref by appPreferences.themeFlow.collectAsState(initial = "System")
+
+            QuotaFitTheme(themePreference = themePref) {
+                AppNavigation() // Твій навігаційний граф
             }
         }
     }

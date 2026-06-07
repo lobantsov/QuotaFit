@@ -4,6 +4,9 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.quotafit.app.data.local.datastore.AppPreferencesRepository
+import com.quotafit.app.data.local.entity.UserEntity
+import com.quotafit.app.domain.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -11,20 +14,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import com.quotafit.app.domain.repository.UserRepository
-import com.quotafit.app.data.local.entity.UserEntity
-import com.quotafit.app.data.repository.AppPreferencesRepository
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val userRepository: UserRepository,
+    private val repository: UserRepository,
     private val appPreferences: AppPreferencesRepository
 ) : ViewModel() {
 
     private val _user = MutableStateFlow<UserEntity?>(null)
     val user = _user.asStateFlow()
 
-    // Слухаємо налаштування з DataStore
     val currentTheme = appPreferences.themeFlow.stateIn(viewModelScope, SharingStarted.Eagerly, "System")
     val currentLanguage = appPreferences.languageFlow.stateIn(viewModelScope, SharingStarted.Eagerly, "System")
 
@@ -34,7 +33,7 @@ class SettingsViewModel @Inject constructor(
 
     private fun loadUser() {
         viewModelScope.launch {
-            userRepository.getUser().collect { currentUser ->
+            repository.getUser().collect { currentUser ->
                 _user.value = currentUser
             }
         }
@@ -54,7 +53,7 @@ class SettingsViewModel @Inject constructor(
                         name = newName, gender = newGender, heightCm = height,
                         currentWeightKg = weight, activityLevel = newActivityLevel, goal = newGoal
                     )
-                    userRepository.updateUser(updatedUser)
+                    repository.updateUser(updatedUser)
                 }
             }
         }

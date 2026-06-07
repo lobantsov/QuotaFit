@@ -33,20 +33,27 @@ private val LightColorScheme = lightColorScheme(
     error = ErrorRed
 )
 
+@Suppress("DEPRECATION")
 @Composable
 fun QuotaFitTheme(
+    themePreference: String = "System",
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val useDarkTheme = when (themePreference) {
+        "Dark" -> true
+        "Light" -> false
+        else -> darkTheme
+    }
+
+    val colorScheme = if (useDarkTheme) DarkColorScheme else LightColorScheme
 
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as Activity).window
+            val window = (view.context as android.app.Activity).window
             window.statusBarColor = colorScheme.background.toArgb()
-
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            androidx.core.view.WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !useDarkTheme
         }
     }
 
