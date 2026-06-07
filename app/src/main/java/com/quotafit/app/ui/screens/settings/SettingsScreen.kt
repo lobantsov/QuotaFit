@@ -7,7 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -27,12 +27,23 @@ fun SettingsScreen(
 ) {
     val user by viewModel.user.collectAsState()
 
+    val savedTheme by viewModel.currentTheme.collectAsState()
+    val savedLanguage by viewModel.currentLanguage.collectAsState()
+
     var nameInput by remember { mutableStateOf("") }
     var genderInput by remember { mutableStateOf("") }
     var heightInput by remember { mutableStateOf("") }
     var weightInput by remember { mutableStateOf("") }
     var activityInput by remember { mutableStateOf("") }
     var goalInput by remember { mutableStateOf("") }
+
+    var themeInput by remember { mutableStateOf(savedTheme) }
+    var languageInput by remember { mutableStateOf(savedLanguage) }
+
+    LaunchedEffect(savedTheme, savedLanguage) {
+        themeInput = savedTheme
+        languageInput = savedLanguage
+    }
 
     val genderOptions = listOf(
         stringResource(id = R.string.gender_male) to "Male",
@@ -49,9 +60,20 @@ fun SettingsScreen(
         stringResource(id = R.string.goal_gain_muscle) to "GainMuscle"
     )
 
+    val themeOptions = listOf(
+        stringResource(id = R.string.theme_light) to "Light",
+        stringResource(id = R.string.theme_dark) to "Dark",
+        stringResource(id = R.string.theme_system) to "System"
+    )
+    val languageOptions = listOf(
+        stringResource(id = R.string.lang_uk) to "uk",
+        stringResource(id = R.string.lang_en) to "en",
+        stringResource(id = R.string.lang_system) to "System"
+    )
+
     LaunchedEffect(user) {
         user?.let {
-            nameInput = it.name ?: ""
+            nameInput = it.name
             genderInput = it.gender
             heightInput = it.heightCm.toString()
             weightInput = it.currentWeightKg.toString()
@@ -67,7 +89,7 @@ fun SettingsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(id = R.string.action_back)
                         )
                     }
@@ -181,6 +203,39 @@ fun SettingsScreen(
                         }
                     )
                 }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = stringResource(id = R.string.settings_app_prefs_title),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                QuotaFitCard {
+                    QuotaFitDropdown(
+                        label = stringResource(id = R.string.settings_theme_label),
+                        options = themeOptions.map { it.first },
+                        selectedOption = themeOptions.find { it.second == themeInput }?.first ?: "",
+                        onOptionSelected = { selectedUiText ->
+                            themeInput = themeOptions.find { it.first == selectedUiText }?.second ?: "System"
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    QuotaFitDropdown(
+                        label = stringResource(id = R.string.settings_language_label),
+                        options = languageOptions.map { it.first },
+                        selectedOption = languageOptions.find { it.second == languageInput }?.first ?: "",
+                        onOptionSelected = { selectedUiText ->
+                            languageInput = languageOptions.find { it.first == selectedUiText }?.second ?: "System"
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
             Box(
@@ -198,6 +253,7 @@ fun SettingsScreen(
                             newActivityLevel = activityInput,
                             newGoal = goalInput
                         )
+                        viewModel.updateAppPreferences(themeInput, languageInput)
                         onNavigateBack()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
