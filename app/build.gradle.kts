@@ -63,4 +63,5 @@ dependencies {
     implementation(libs.hilt.android)
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     ksp(libs.hilt.compiler)
+    implementation(libs.androidx.compose.material.icons.extended)
 }

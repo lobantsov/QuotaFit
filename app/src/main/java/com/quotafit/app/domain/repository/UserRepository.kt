@@ -7,4 +7,6 @@ interface UserRepository {
     fun getUser(): Flow<UserEntity?>
     suspend fun saveUser(user: UserEntity)
     fun calculateDailyCalories(user: UserEntity): Int
+
+    suspend fun updateUser(user: UserEntity)
 }

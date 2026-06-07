@@ -1,8 +1,10 @@
 <resources>
+    <!-- Загальне -->
     <string name="app_name">QuotaFit</string>
+    <string name="action_back">Назад</string>
 
+    <!-- Онбординг -->
     <string name="onboarding_step">Крок %1$d з %2$d</string>
-
     <string name="onboarding_title_1">Давай познайомимось</string>
     <string name="onboarding_title_2">Твої параметри</string>
     <string name="onboarding_title_3">Яка твоя головна мета?</string>
@@ -11,10 +13,40 @@
     <string name="onboarding_height_label">Зріст (см)</string>
     <string name="onboarding_weight_label">Вага (кг)</string>
 
+    <!-- Кнопки -->
+    <string name="btn_next">Далі</string>
+    <string name="btn_start">Почати</string>
+    <string name="settings_save_button">Зберегти зміни</string>
+
+    <!-- Налаштування: Заголовки та поля -->
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_personal_data">Особисті дані</string>
+    <string name="settings_basic_info_title">Основна інформація</string>
+    <string name="settings_physical_params_title">Фізичні параметри та цілі</string>
+
+    <string name="settings_name_label">Ім\'я</string>
+    <string name="settings_gender_label">Стать</string>
+    <string name="settings_height_label">Зріст (см)</string>
+    <string name="settings_weight_label">Вага (кг)</string>
+    <string name="settings_activity_level_label">Рівень активності</string>
+    <string name="settings_goal_label">Головна ціль</string>
+
+    <!-- Значення для випадаючих списків (Dropdowns) -->
+    <!-- Стать -->
+    <string name="gender_male">Чоловіча</string>
+    <string name="gender_female">Жіноча</string>
+
+    <!-- Активність -->
+    <string name="activity_low">Низький</string>
+    <string name="activity_medium">Середній</string>
+    <string name="activity_high">Високий</string>
+
+    <!-- Цілі (включає твої старі ключі та нові для налаштувань) -->
     <string name="goal_lose">Схуднути</string>
     <string name="goal_maintain">Підтримувати форму</string>
     <string name="goal_gain">Набрати масу</string>
 
-    <string name="btn_next">Далі</string>
-    <string name="btn_start">Почати</string>
+    <!-- Специфічні цілі для відображення в налаштуваннях -->
+    <string name="goal_lose_weight">Схуднення</string>
+    <string name="goal_gain_muscle">Набір маси</string>
 </resources>

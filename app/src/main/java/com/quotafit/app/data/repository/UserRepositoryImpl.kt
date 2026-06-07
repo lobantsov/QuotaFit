@@ -49,4 +49,8 @@ class UserRepositoryImpl @Inject constructor(
             else -> tdee.toInt()
         }
     }
+
+    override suspend fun updateUser(user: UserEntity) {
+        userDao.updateUser(user)
+    }
 }
