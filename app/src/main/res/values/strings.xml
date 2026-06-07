@@ -72,4 +72,13 @@
     <string name="calories_consumed">Спожито ккал</string>
     <string name="target_format">Ціль: %1$d</string>
     <string name="left_format">Залишилось: %1$d</string>
+
+    <string name="add_food_title">Додати прийом їжі</string>
+    <string name="add_food_hint">Виберіть спосіб додавання їжі.</string>
+    <string name="action_search">Пошук</string>
+    <string name="action_add_custom">Створити страву</string>
+    <string name="tab_my_foods">Моя їжа</string>
+    <string name="tab_my_meals">Мої страви</string>
+    <string name="empty_my_foods">Немає доданої їжі</string>
+    <string name="empty_my_meals">Немає збережених страв</string>
 </resources>

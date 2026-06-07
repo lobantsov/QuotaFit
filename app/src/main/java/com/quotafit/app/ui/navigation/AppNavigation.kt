@@ -17,6 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import com.quotafit.app.ui.screens.onboarding.OnboardingScreen
 import com.quotafit.app.ui.screens.settings.SettingsScreen
 import com.quotafit.app.ui.screens.dashboard.DashboardScreen
+import com.quotafit.app.ui.screens.food.AddFoodScreen
 
 @Composable
 fun AppNavigation(
@@ -56,12 +57,23 @@ fun AppNavigation(
                 DashboardScreen(
                     onNavigateToSettings = {
                         navController.navigate(Screen.Settings.route)
+                    },
+                    onNavigateToAddFood = {
+                        navController.navigate("add_food")
                     }
                 )
             }
 
             composable(Screen.Settings.route) {
                 SettingsScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable("add_food") {
+                AddFoodScreen(
                     onNavigateBack = {
                         navController.popBackStack()
                     }

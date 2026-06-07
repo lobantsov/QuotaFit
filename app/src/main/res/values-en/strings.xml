@@ -63,4 +63,13 @@
     <string name="calories_consumed">Kcal consumed</string>
     <string name="target_format">Target: %1$d</string>
     <string name="left_format">Left: %1$d</string>
+
+    <string name="add_food_title">Add meal</string>
+    <string name="add_food_hint">Choose how you want to log this meal.</string>
+    <string name="action_search">Search</string>
+    <string name="action_add_custom">Create meal</string>
+    <string name="tab_my_foods">My foods</string>
+    <string name="tab_my_meals">My meals</string>
+    <string name="empty_my_foods">No custom foods</string>
+    <string name="empty_my_meals">No saved meals</string>
 </resources>
