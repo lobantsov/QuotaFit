@@ -287,13 +287,7 @@ fun AddFoodScreen(
                                     shape = RoundedCornerShape(16.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable {
-                                            if (isSelected) {
-                                                viewModel.deselectProduct(product.id)
-                                            } else {
-                                                onNavigateToSetPortion(product.id)
-                                            }
-                                        }
+                                        .clickable { onNavigateToSetPortion(product.id) }
                                 ) {
                                     Row(
                                         modifier = Modifier
