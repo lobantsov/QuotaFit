@@ -2,6 +2,8 @@ package com.quotafit.app.data.local
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.quotafit.app.data.local.dao.MealLogDao
+import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.dao.QuotaDao
 import com.quotafit.app.data.local.dao.UserDao
 import com.quotafit.app.data.local.entity.*
@@ -27,4 +29,6 @@ import com.quotafit.app.data.local.entity.*
 abstract class AppDatabase : RoomDatabase() {
     abstract fun quotaDao(): QuotaDao
     abstract fun userDao(): UserDao
+    abstract fun productDao() : ProductDao
+    abstract fun mealLogDao() : MealLogDao
 }

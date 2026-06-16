@@ -94,4 +94,32 @@
     <string name="target_protein_hint">Білки (г)</string>
     <string name="target_fats_hint">Жири (г)</string>
     <string name="target_carbs_hint">Вуглеводи (г)</string>
+
+    <string name="food_detail_title">Харчування</string>
+    <string name="action_charts">Статистика</string>
+    <string name="nutrition_info_title">Макронутрієнти</string>
+    <string name="log_meal_title">Прийоми їжі</string>
+    <string name="target_label">Ціль:</string>
+    <string name="cal_label">ккал</string>
+    <string name="action_edit_meal">Редагувати прийом їжі</string>
+
+    <string name="day_mon">Пн</string>
+    <string name="day_tue">Вт</string>
+    <string name="day_wed">Ср</string>
+    <string name="day_thu">Чт</string>
+    <string name="day_fri">Пт</string>
+    <string name="day_sat">Сб</string>
+    <string name="day_sun">Нд</string>
+
+    <string name="create_food_title">Нова страва</string>
+    <string name="food_name_hint">Назва страви (напр., Куряче філе)</string>
+    <string name="food_calories_hint">Калорійність на 100г (ккал)</string>
+    <string name="food_protein_hint">Білки на 100г (г)</string>
+    <string name="food_fats_hint">Жири на 100г (г)</string>
+    <string name="food_carbs_hint">Вуглеводи на 100г (г)</string>
+    <string name="meal_type_label">Прийом їжі</string>
+    <string name="meal_breakfast">Сніданок</string>
+    <string name="meal_lunch">Обід</string>
+    <string name="meal_dinner">Вечеря</string>
+    <string name="meal_snack">Перекус</string>
 </resources>

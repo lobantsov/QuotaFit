@@ -85,4 +85,32 @@
     <string name="target_protein_hint">Protein (g)</string>
     <string name="target_fats_hint">Fats (g)</string>
     <string name="target_carbs_hint">Carbs (g)</string>
+
+    <string name="food_detail_title">Food</string>
+    <string name="action_charts">Charts</string>
+    <string name="nutrition_info_title">Nutrition info</string>
+    <string name="log_meal_title">Log meal</string>
+    <string name="target_label">Target:</string>
+    <string name="cal_label">cal</string>
+    <string name="action_edit_meal">Edit meal</string>
+
+    <string name="day_mon">M</string>
+    <string name="day_tue">T</string>
+    <string name="day_wed">W</string>
+    <string name="day_thu">T</string>
+    <string name="day_fri">F</string>
+    <string name="day_sat">S</string>
+    <string name="day_sun">S</string>
+
+    <string name="create_food_title">New food</string>
+    <string name="food_name_hint">Food name (e.g., Chicken fillet)</string>
+    <string name="food_calories_hint">Calories per 100g (kcal)</string>
+    <string name="food_protein_hint">Protein per 100g (g)</string>
+    <string name="food_fats_hint">Fats per 100g (g)</string>
+    <string name="food_carbs_hint">Carbs per 100g (g)</string>
+    <string name="meal_type_label">Meal type</string>
+    <string name="meal_breakfast">Breakfast</string>
+    <string name="meal_lunch">Lunch</string>
+    <string name="meal_dinner">Dinner</string>
+    <string name="meal_snack">Snack</string>
 </resources>

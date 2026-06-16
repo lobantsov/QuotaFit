@@ -3,6 +3,8 @@ package com.quotafit.app.di
 import android.content.Context
 import androidx.room.Room
 import com.quotafit.app.data.local.AppDatabase
+import com.quotafit.app.data.local.dao.MealLogDao
+import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.dao.QuotaDao
 import com.quotafit.app.data.local.dao.UserDao
 import dagger.Module
@@ -38,5 +40,17 @@ object DatabaseModule {
     @Singleton
     fun provideUserDao(database: AppDatabase): UserDao {
         return database.userDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideProductDao(database: AppDatabase): ProductDao {
+        return database.productDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideMealLogDao(database: AppDatabase): MealLogDao {
+        return database.mealLogDao()
     }
 }
