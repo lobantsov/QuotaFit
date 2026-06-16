@@ -14,27 +14,37 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitTextField
+import com.quotafit.app.ui.viewmodels.food.CreateFoodViewModel
+import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateFoodScreen(
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    viewModel: CreateFoodViewModel = hiltViewModel()
 ) {
-    var foodName by remember { mutableStateOf("") }
-    var calories by remember { mutableStateOf("") }
-    var protein by remember { mutableStateOf("") }
-    var fats by remember { mutableStateOf("") }
-    var carbs by remember { mutableStateOf("") }
+    LaunchedEffect(key1 = true) {
+        viewModel.saveSuccess.collectLatest { success ->
+            if (success) {
+                onNavigateBack()
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = stringResource(id = R.string.create_food_title),
+                        text = if (viewModel.isEditMode) {
+                            "Редагувати продукт"
+                        } else {
+                            stringResource(id = R.string.create_food_title)
+                        },
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -70,8 +80,8 @@ fun CreateFoodScreen(
 
                 QuotaFitCard {
                     QuotaFitTextField(
-                        value = foodName,
-                        onValueChange = { foodName = it },
+                        value = viewModel.foodName,
+                        onValueChange = { viewModel.foodName = it },
                         label = stringResource(id = R.string.food_name_hint),
                         keyboardType = KeyboardType.Text
                     )
@@ -79,8 +89,8 @@ fun CreateFoodScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     QuotaFitTextField(
-                        value = calories,
-                        onValueChange = { calories = it },
+                        value = viewModel.calories,
+                        onValueChange = { viewModel.calories = it },
                         label = stringResource(id = R.string.food_calories_hint),
                         keyboardType = KeyboardType.Number
                     )
@@ -88,8 +98,8 @@ fun CreateFoodScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     QuotaFitTextField(
-                        value = protein,
-                        onValueChange = { protein = it },
+                        value = viewModel.protein,
+                        onValueChange = { viewModel.protein = it },
                         label = stringResource(id = R.string.food_protein_hint),
                         keyboardType = KeyboardType.Number
                     )
@@ -97,8 +107,8 @@ fun CreateFoodScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     QuotaFitTextField(
-                        value = fats,
-                        onValueChange = { fats = it },
+                        value = viewModel.fats,
+                        onValueChange = { viewModel.fats = it },
                         label = stringResource(id = R.string.food_fats_hint),
                         keyboardType = KeyboardType.Number
                     )
@@ -106,8 +116,8 @@ fun CreateFoodScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     QuotaFitTextField(
-                        value = carbs,
-                        onValueChange = { carbs = it },
+                        value = viewModel.carbs,
+                        onValueChange = { viewModel.carbs = it },
                         label = stringResource(id = R.string.food_carbs_hint),
                         keyboardType = KeyboardType.Number
                     )
@@ -115,10 +125,8 @@ fun CreateFoodScreen(
             }
 
             Button(
-                onClick = {
-                    // TODO: Сюди підключимо збереження через ProductDao
-                    onNavigateBack()
-                },
+                onClick = { viewModel.saveProduct() },
+                enabled = viewModel.foodName.isNotBlank(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 24.dp)

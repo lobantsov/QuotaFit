@@ -1,5 +1,8 @@
 package com.quotafit.app.ui.screens.food
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,6 +15,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Search
@@ -20,11 +25,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -33,18 +45,29 @@ import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
 fun AddFoodScreen(
     onNavigateBack: () -> Unit,
-    onNavigateToCreateFood: () -> Unit,
+    onNavigateToCreateFood: (Long) -> Unit,
     viewModel: AddFoodViewModel = hiltViewModel()
 ) {
     val pagerState = rememberPagerState(pageCount = { 2 })
     val coroutineScope = rememberCoroutineScope()
 
     var showMenu by remember { mutableStateOf(false) }
+
+    var isSearchActive by remember { mutableStateOf(false) }
+    val searchQuery by viewModel.searchQuery.collectAsState()
     val productsList by viewModel.products.collectAsState()
+
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    BackHandler(enabled = isSearchActive) {
+        isSearchActive = false
+        viewModel.onSearchQueryChanged("")
+    }
 
     Scaffold(
         topBar = {
@@ -64,7 +87,7 @@ fun AddFoodScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onNavigateToCreateFood) {
+                    IconButton(onClick = { onNavigateToCreateFood(-1L) }) {
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = stringResource(id = R.string.create_food_title),
@@ -88,9 +111,7 @@ fun AddFoodScreen(
                         ) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(id = R.string.action_custom_target)) },
-                                onClick = {
-                                    showMenu = false
-                                }
+                                onClick = { showMenu = false }
                             )
                         }
                     }
@@ -111,41 +132,112 @@ fun AddFoodScreen(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                ),
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(vertical = 24.dp, horizontal = 16.dp)
-                ) {
-                    Text(
-                        text = stringResource(id = R.string.add_food_hint),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(bottom = 24.dp)
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
+            AnimatedContent(
+                targetState = isSearchActive,
+                transitionSpec = {
+                    if (targetState) {
+                        (slideInHorizontally(animationSpec = tween(300)) { width -> width } + fadeIn()).togetherWith(
+                            slideOutHorizontally(animationSpec = tween(300)) { width -> -width } + fadeOut())
+                    } else {
+                        (slideInHorizontally(animationSpec = tween(300)) { width -> -width } + fadeIn()).togetherWith(
+                            slideOutHorizontally(animationSpec = tween(300)) { width -> width } + fadeOut())
+                    }
+                },
+                label = "SearchAnimation"
+            ) { searchActive ->
+                if (searchActive) {
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                        ),
+                        shape = RoundedCornerShape(24.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .height(128.dp)
                     ) {
-                        ActionItem(
-                            icon = Icons.Default.Search,
-                            text = stringResource(id = R.string.action_search),
-                            onClick = { /* TODO: Відкрити пошук */ }
-                        )
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            OutlinedTextField(
+                                value = searchQuery,
+                                onValueChange = { viewModel.onSearchQueryChanged(it) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                                    .focusRequester(focusRequester),
+                                placeholder = {
+                                    Text(if (pagerState.currentPage == 0) "Search products..." else "Search meals...")
+                                },
+                                leadingIcon = {
+                                    IconButton(onClick = {
+                                        isSearchActive = false
+                                        viewModel.onSearchQueryChanged("")
+                                        keyboardController?.hide()
+                                    }) {
+                                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                    }
+                                },
+                                trailingIcon = {
+                                    if (searchQuery.isNotEmpty()) {
+                                        IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
+                                            Icon(Icons.Default.Clear, contentDescription = "Clear")
+                                        }
+                                    }
+                                },
+                                shape = RoundedCornerShape(16.dp),
+                                singleLine = true,
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                    unfocusedBorderColor = Color.Transparent,
+                                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                                )
+                            )
 
-                        ActionItem(
-                            icon = Icons.Default.Restaurant,
-                            text = stringResource(id = R.string.action_add_custom),
-                            onClick = { /* TODO: Відкрити форму створення страви порційно */ }
-                        )
+                            LaunchedEffect(Unit) {
+                                focusRequester.requestFocus()
+                            }
+                        }
+                    }
+                } else {
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                        ),
+                        shape = RoundedCornerShape(24.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .height(128.dp)
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Text(
+                                text = stringResource(id = R.string.add_food_hint),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(bottom = 16.dp)
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            ) {
+                                ActionItem(
+                                    icon = Icons.Default.Search,
+                                    text = stringResource(id = R.string.action_search),
+                                    onClick = { isSearchActive = true }
+                                )
+
+                                ActionItem(
+                                    icon = Icons.Default.Restaurant,
+                                    text = stringResource(id = R.string.action_add_custom),
+                                    onClick = { }
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -165,14 +257,16 @@ fun AddFoodScreen(
                     if (productsList.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(
-                                text = stringResource(id = R.string.empty_my_foods),
+                                text = if (searchQuery.isNotEmpty()) "No results found" else stringResource(id = R.string.empty_my_foods),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 16.sp
                             )
                         }
                     } else {
                         LazyColumn(
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             items(productsList, key = { it.id }) { product ->
@@ -181,33 +275,37 @@ fun AddFoodScreen(
                                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                                     ),
                                     shape = RoundedCornerShape(16.dp),
-                                    modifier = Modifier.fillMaxWidth().clickable { /* TODO: Клік для логування */ }
+                                    modifier = Modifier.fillMaxWidth().clickable { }
                                 ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth().padding(16.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Column {
-                                            Text(
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            HighlightedText(
                                                 text = product.name,
-                                                style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onSurface
+                                                query = searchQuery,
+                                                style = MaterialTheme.typography.titleMedium.copy(
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
                                             )
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Text(
-                                                text = "B: ${product.proteins.toInt()}g | F: ${product.fats.toInt()}g | C: ${product.carbohydrates.toInt()}g",
+                                                text = "${product.calories.toInt()} kcal | B: ${product.proteins.toInt()}g | F: ${product.fats.toInt()}g | C: ${product.carbohydrates.toInt()}g",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
-                                        Text(
-                                            text = "${product.calories.toInt()} cal",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
+
+                                        IconButton(onClick = { onNavigateToCreateFood(product.id) }) {
+                                            Icon(
+                                                imageVector = Icons.Default.Edit,
+                                                contentDescription = "Edit product",
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -216,7 +314,7 @@ fun AddFoodScreen(
                 } else {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = stringResource(id = R.string.empty_my_meals),
+                            text = if (searchQuery.isNotEmpty()) "No meals found" else stringResource(id = R.string.empty_my_meals),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 16.sp
                         )
@@ -224,6 +322,28 @@ fun AddFoodScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun HighlightedText(text: String, query: String, style: androidx.compose.ui.text.TextStyle) {
+    if (query.isBlank()) {
+        Text(text = text, style = style)
+        return
+    }
+
+    val startIndex = text.indexOf(query, ignoreCase = true)
+    if (startIndex >= 0) {
+        val annotatedString = buildAnnotatedString {
+            append(text.substring(0, startIndex))
+            withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) {
+                append(text.substring(startIndex, startIndex + query.length))
+            }
+            append(text.substring(startIndex + query.length))
+        }
+        Text(text = annotatedString, style = style)
+    } else {
+        Text(text = text, style = style)
     }
 }
 

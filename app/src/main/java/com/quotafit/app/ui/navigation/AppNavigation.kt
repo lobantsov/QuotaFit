@@ -10,9 +10,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 
 import com.quotafit.app.ui.screens.onboarding.OnboardingScreen
 import com.quotafit.app.ui.screens.settings.SettingsScreen
@@ -94,13 +96,21 @@ fun AppNavigation(
                     onNavigateBack = {
                         navController.popBackStack()
                     },
-                    onNavigateToCreateFood = {
-                        navController.navigate("create_food")
+                    onNavigateToCreateFood = { id ->
+                        navController.navigate("create_food?productId=$id")
                     }
                 )
             }
 
-            composable("create_food") {
+            composable(
+                route = "create_food?productId={productId}",
+                arguments = listOf(
+                    navArgument("productId") {
+                        type = NavType.LongType
+                        defaultValue = -1L
+                    }
+                )
+            ) {
                 CreateFoodScreen(
                     onNavigateBack = {
                         navController.popBackStack()
