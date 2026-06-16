@@ -3,12 +3,15 @@ package com.quotafit.app.ui.screens.food
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Search
@@ -24,7 +27,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
+import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -32,12 +37,14 @@ import kotlinx.coroutines.launch
 @Composable
 fun AddFoodScreen(
     onNavigateBack: () -> Unit,
-    onNavigateToEditTarget: () -> Unit
+    onNavigateToCreateFood: () -> Unit,
+    viewModel: AddFoodViewModel = hiltViewModel()
 ) {
     val pagerState = rememberPagerState(pageCount = { 2 })
     val coroutineScope = rememberCoroutineScope()
 
     var showMenu by remember { mutableStateOf(false) }
+    val productsList by viewModel.products.collectAsState()
 
     Scaffold(
         topBar = {
@@ -57,6 +64,14 @@ fun AddFoodScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onNavigateToCreateFood) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(id = R.string.create_food_title),
+                            tint = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+
                     Box {
                         IconButton(onClick = { showMenu = true }) {
                             Icon(
@@ -75,7 +90,6 @@ fun AddFoodScreen(
                                 text = { Text(stringResource(id = R.string.action_custom_target)) },
                                 onClick = {
                                     showMenu = false
-                                    onNavigateToEditTarget()
                                 }
                             )
                         }
@@ -97,7 +111,6 @@ fun AddFoodScreen(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Головна картка дій
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
@@ -131,7 +144,7 @@ fun AddFoodScreen(
                         ActionItem(
                             icon = Icons.Default.Restaurant,
                             text = stringResource(id = R.string.action_add_custom),
-                            onClick = { /* TODO: Відкрити форму створення страви */ }
+                            onClick = { /* TODO: Відкрити форму створення страви порційно */ }
                         )
                     }
                 }
@@ -148,15 +161,66 @@ fun AddFoodScreen(
                     .fillMaxWidth()
                     .padding(top = 16.dp)
             ) { page ->
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = if (page == 0) stringResource(id = R.string.empty_my_foods) else stringResource(id = R.string.empty_my_meals),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 16.sp
-                    )
+                if (page == 0) {
+                    if (productsList.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = stringResource(id = R.string.empty_my_foods),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 16.sp
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(productsList, key = { it.id }) { product ->
+                                Card(
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                                    ),
+                                    shape = RoundedCornerShape(16.dp),
+                                    modifier = Modifier.fillMaxWidth().clickable { /* TODO: Клік для логування */ }
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column {
+                                            Text(
+                                                text = product.name,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Text(
+                                                text = "B: ${product.proteins.toInt()}g | F: ${product.fats.toInt()}g | C: ${product.carbohydrates.toInt()}g",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Text(
+                                            text = "${product.calories.toInt()} cal",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = stringResource(id = R.string.empty_my_meals),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 16.sp
+                        )
+                    }
                 }
             }
         }

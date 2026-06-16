@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -20,6 +19,7 @@ import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitDropdown
 import com.quotafit.app.ui.components.QuotaFitTextField
+import com.quotafit.app.ui.viewmodels.settings.SettingsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -94,7 +94,7 @@ fun AppNavigation(
                     onNavigateBack = {
                         navController.popBackStack()
                     },
-                    onNavigateToEditTarget = {
+                    onNavigateToCreateFood = {
                         navController.navigate("create_food")
                     }
                 )

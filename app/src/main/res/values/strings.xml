@@ -122,4 +122,6 @@
     <string name="meal_lunch">Обід</string>
     <string name="meal_dinner">Вечеря</string>
     <string name="meal_snack">Перекус</string>
+
+    <string name="empty_meal_log">Ще немає доданих прийомів їжі</string>
 </resources>

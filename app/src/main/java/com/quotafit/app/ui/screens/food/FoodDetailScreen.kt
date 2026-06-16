@@ -289,7 +289,7 @@ fun FoodDetailScreen(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "Ще немає доданих прийомів їжі",
+                        text = stringResource(id = R.string.empty_meal_log),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(vertical = 16.dp)

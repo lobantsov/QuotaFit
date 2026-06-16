@@ -23,6 +23,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.MacroNutrientCircle
 import com.quotafit.app.ui.components.QuotaFitCard
+import com.quotafit.app.ui.viewmodels.dashboard.DashboardViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

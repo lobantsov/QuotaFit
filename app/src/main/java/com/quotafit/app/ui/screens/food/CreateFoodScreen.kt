@@ -16,7 +16,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
-import com.quotafit.app.ui.components.QuotaFitDropdown
 import com.quotafit.app.ui.components.QuotaFitTextField
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -29,14 +28,6 @@ fun CreateFoodScreen(
     var protein by remember { mutableStateOf("") }
     var fats by remember { mutableStateOf("") }
     var carbs by remember { mutableStateOf("") }
-
-    val mealOptions = listOf(
-        stringResource(id = R.string.meal_breakfast),
-        stringResource(id = R.string.meal_lunch),
-        stringResource(id = R.string.meal_dinner),
-        stringResource(id = R.string.meal_snack)
-    )
-    var selectedMealType by remember { mutableStateOf(mealOptions[0]) }
 
     Scaffold(
         topBar = {
@@ -87,15 +78,6 @@ fun CreateFoodScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    QuotaFitDropdown(
-                        label = stringResource(id = R.string.meal_type_label),
-                        options = mealOptions,
-                        selectedOption = selectedMealType,
-                        onOptionSelected = { selectedMealType = it }
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
                     QuotaFitTextField(
                         value = calories,
                         onValueChange = { calories = it },
@@ -134,7 +116,7 @@ fun CreateFoodScreen(
 
             Button(
                 onClick = {
-                    // TODO: Сюди підключимо ViewModel для запису об'єкта в Room DB
+                    // TODO: Сюди підключимо збереження через ProductDao
                     onNavigateBack()
                 },
                 modifier = Modifier

@@ -1,4 +1,4 @@
-package com.quotafit.app.ui.screens.settings
+package com.quotafit.app.ui.viewmodels.settings
 
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat

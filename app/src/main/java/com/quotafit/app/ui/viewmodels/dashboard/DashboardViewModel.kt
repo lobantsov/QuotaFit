@@ -1,4 +1,4 @@
-package com.quotafit.app.ui.screens.dashboard
+package com.quotafit.app.ui.viewmodels.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

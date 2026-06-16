@@ -1,4 +1,4 @@
-package com.quotafit.app.ui.screens.onboarding
+package com.quotafit.app.ui.viewmodels.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

@@ -113,4 +113,6 @@
     <string name="meal_lunch">Lunch</string>
     <string name="meal_dinner">Dinner</string>
     <string name="meal_snack">Snack</string>
+
+    <string name="empty_meal_log">No meals logged yet</string>
 </resources>
