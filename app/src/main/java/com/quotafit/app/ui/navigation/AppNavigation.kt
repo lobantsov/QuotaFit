@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -20,6 +21,7 @@ import com.quotafit.app.ui.screens.dashboard.DashboardScreen
 import com.quotafit.app.ui.screens.food.AddFoodScreen
 import com.quotafit.app.ui.screens.food.CreateFoodScreen
 import com.quotafit.app.ui.screens.food.FoodDetailScreen
+import com.quotafit.app.ui.screens.food.LogMealScreen
 import com.quotafit.app.ui.screens.food.SetPortionScreen
 import com.quotafit.app.ui.screens.onboarding.OnboardingScreen
 import com.quotafit.app.ui.screens.settings.SettingsScreen
@@ -93,39 +95,46 @@ fun AppNavigation(
                     }
                 )
             }
-
             composable("add_food") { backStackEntry ->
-                val viewModel: AddFoodViewModel = hiltViewModel()
+                val viewModel: AddFoodViewModel = hiltViewModel(backStackEntry)
                 val savedStateHandle = backStackEntry.savedStateHandle
 
-                // Отримуємо значення як StateFlow (це вбудовано в Compose і не потребує сторонніх ліб)
                 val returnedId by savedStateHandle.getStateFlow<Long?>("returned_product_id", null).collectAsState()
                 val returnedServings by savedStateHandle.getStateFlow<Double?>("returned_servings", null).collectAsState()
 
                 LaunchedEffect(returnedId, returnedServings) {
                     val id = returnedId
                     val servings = returnedServings
-
                     if (id != null && servings != null) {
                         viewModel.selectProduct(id, servings)
-
                         savedStateHandle["returned_product_id"] = null
                         savedStateHandle["returned_servings"] = null
                     }
                 }
 
                 AddFoodScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onNavigateToCreateFood = { id ->
-                        navController.navigate("create_food?productId=$id")
-                    },
-                    onNavigateToSetPortion = { id ->
-                        navController.navigate("set_portion/$id")
-                    },
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToCreateFood = { id -> navController.navigate("create_food?productId=$id") },
+                    onNavigateToSetPortion = { id -> navController.navigate("set_portion/$id") },
+                    onNavigateToLogMeal = { navController.navigate("log_meal") },
                     viewModel = viewModel
                 )
+            }
+
+            composable("log_meal") {
+                val previousEntry = remember(it) { navController.previousBackStackEntry }
+                if (previousEntry != null) {
+                    val sharedViewModel: AddFoodViewModel = hiltViewModel(previousEntry)
+
+                    LogMealScreen(
+                        onNavigateBack = { navController.popBackStack() },
+                        onAddMoreFood = { navController.popBackStack() },
+                        onDone = {
+                            navController.popBackStack(Screen.Dashboard.route, inclusive = false)
+                        },
+                        viewModel = sharedViewModel
+                    )
+                }
             }
 
             composable(
