@@ -44,12 +44,14 @@ import com.quotafit.app.R
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
 fun AddFoodScreen(
     onNavigateBack: () -> Unit,
     onNavigateToCreateFood: (Long) -> Unit,
+    onNavigateToSetPortion: (Long) -> Unit,
     viewModel: AddFoodViewModel = hiltViewModel()
 ) {
     val pagerState = rememberPagerState(pageCount = { 2 })
@@ -60,6 +62,7 @@ fun AddFoodScreen(
     var isSearchActive by remember { mutableStateOf(false) }
     val searchQuery by viewModel.searchQuery.collectAsState()
     val productsList by viewModel.products.collectAsState()
+    val selectedProducts by viewModel.selectedProducts.collectAsState()
 
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -74,7 +77,7 @@ fun AddFoodScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = stringResource(id = R.string.add_food_title),
+                        text = if (selectedProducts.isNotEmpty()) "${selectedProducts.size} selected" else stringResource(id = R.string.add_food_title),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -270,33 +273,77 @@ fun AddFoodScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             items(productsList, key = { it.id }) { product ->
+                                val isSelected = selectedProducts.containsKey(product.id)
+                                val servingSize = selectedProducts[product.id]
+
                                 Card(
                                     colors = CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                                        containerColor = if (isSelected) {
+                                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                                        }
                                     ),
                                     shape = RoundedCornerShape(16.dp),
-                                    modifier = Modifier.fillMaxWidth().clickable { }
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            if (isSelected) {
+                                                viewModel.deselectProduct(product.id)
+                                            } else {
+                                                onNavigateToSetPortion(product.id)
+                                            }
+                                        }
                                 ) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            HighlightedText(
-                                                text = product.name,
-                                                query = searchQuery,
-                                                style = MaterialTheme.typography.titleMedium.copy(
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.onSurface
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Checkbox(
+                                                checked = isSelected,
+                                                onCheckedChange = { checked ->
+                                                    if (checked) {
+                                                        onNavigateToSetPortion(product.id)
+                                                    } else {
+                                                        viewModel.deselectProduct(product.id)
+                                                    }
+                                                },
+                                                colors = CheckboxDefaults.colors(
+                                                    checkedColor = Color(0xFF00E676),
+                                                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             )
-                                            Spacer(modifier = Modifier.height(4.dp))
-                                            Text(
-                                                text = "${product.calories.toInt()} kcal | B: ${product.proteins.toInt()}g | F: ${product.fats.toInt()}g | C: ${product.carbohydrates.toInt()}g",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
+
+                                            Spacer(modifier = Modifier.width(8.dp))
+
+                                            Column {
+                                                HighlightedText(
+                                                    text = product.name,
+                                                    query = searchQuery,
+                                                    style = MaterialTheme.typography.titleMedium.copy(
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = MaterialTheme.colorScheme.onSurface
+                                                    )
+                                                )
+                                                Spacer(modifier = Modifier.height(4.dp))
+
+                                                Text(
+                                                    text = if (isSelected && servingSize != null) {
+                                                        "${(product.calories * servingSize).toInt()} Cal, ${String.format(Locale.US, "%.2f", servingSize)} serving"
+                                                    } else {
+                                                        "${product.calories.toInt()} kcal | B: ${product.proteins.toInt()}g | F: ${product.fats.toInt()}g | C: ${product.carbohydrates.toInt()}g"
+                                                    },
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
                                         }
 
                                         IconButton(onClick = { onNavigateToCreateFood(product.id) }) {

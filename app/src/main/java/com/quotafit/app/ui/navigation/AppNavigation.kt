@@ -1,11 +1,12 @@
 package com.quotafit.app.ui.navigation
 
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,14 +16,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-
-import com.quotafit.app.ui.screens.onboarding.OnboardingScreen
-import com.quotafit.app.ui.screens.settings.SettingsScreen
 import com.quotafit.app.ui.screens.dashboard.DashboardScreen
 import com.quotafit.app.ui.screens.food.AddFoodScreen
-import com.quotafit.app.ui.screens.food.FoodDetailScreen
 import com.quotafit.app.ui.screens.food.CreateFoodScreen
+import com.quotafit.app.ui.screens.food.FoodDetailScreen
+import com.quotafit.app.ui.screens.food.SetPortionScreen
+import com.quotafit.app.ui.screens.onboarding.OnboardingScreen
+import com.quotafit.app.ui.screens.settings.SettingsScreen
 import com.quotafit.app.ui.screens.target.EditTargetScreen
+import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
+
 
 @Composable
 fun AppNavigation(
@@ -91,14 +94,37 @@ fun AppNavigation(
                 )
             }
 
-            composable("add_food") {
+            composable("add_food") { backStackEntry ->
+                val viewModel: AddFoodViewModel = hiltViewModel()
+                val savedStateHandle = backStackEntry.savedStateHandle
+
+                // Отримуємо значення як StateFlow (це вбудовано в Compose і не потребує сторонніх ліб)
+                val returnedId by savedStateHandle.getStateFlow<Long?>("returned_product_id", null).collectAsState()
+                val returnedServings by savedStateHandle.getStateFlow<Double?>("returned_servings", null).collectAsState()
+
+                LaunchedEffect(returnedId, returnedServings) {
+                    val id = returnedId
+                    val servings = returnedServings
+
+                    if (id != null && servings != null) {
+                        viewModel.selectProduct(id, servings)
+
+                        savedStateHandle["returned_product_id"] = null
+                        savedStateHandle["returned_servings"] = null
+                    }
+                }
+
                 AddFoodScreen(
                     onNavigateBack = {
                         navController.popBackStack()
                     },
                     onNavigateToCreateFood = { id ->
                         navController.navigate("create_food?productId=$id")
-                    }
+                    },
+                    onNavigateToSetPortion = { id ->
+                        navController.navigate("set_portion/$id")
+                    },
+                    viewModel = viewModel
                 )
             }
 
@@ -113,6 +139,29 @@ fun AppNavigation(
             ) {
                 CreateFoodScreen(
                     onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable(
+                route = "set_portion/{productId}",
+                arguments = listOf(
+                    navArgument("productId") { type = NavType.LongType }
+                )
+            ) { backStackEntry ->
+                val productId = backStackEntry.arguments?.getLong("productId") ?: -1L
+
+                SetPortionScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    },
+                    onConfirmSelection = { prodId, servings ->
+                        val previousEntry = navController.previousBackStackEntry
+                        if (previousEntry != null) {
+                            previousEntry.savedStateHandle["returned_product_id"] = prodId
+                            previousEntry.savedStateHandle["returned_servings"] = servings
+                        }
                         navController.popBackStack()
                     }
                 )

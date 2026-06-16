@@ -17,6 +17,9 @@ class AddFoodViewModel @Inject constructor(
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
+    private val _selectedProducts = MutableStateFlow<Map<Long, Double>>(emptyMap())
+    val selectedProducts: StateFlow<Map<Long, Double>> = _selectedProducts.asStateFlow()
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val products: StateFlow<List<ProductEntity>> = _searchQuery
         .flatMapLatest { query ->
@@ -30,5 +33,17 @@ class AddFoodViewModel @Inject constructor(
 
     fun onSearchQueryChanged(query: String) {
         _searchQuery.value = query
+    }
+
+    fun selectProduct(productId: Long, servings: Double) {
+        val current = _selectedProducts.value.toMutableMap()
+        current[productId] = servings
+        _selectedProducts.value = current
+    }
+
+    fun deselectProduct(productId: Long) {
+        val current = _selectedProducts.value.toMutableMap()
+        current.remove(productId)
+        _selectedProducts.value = current
     }
 }

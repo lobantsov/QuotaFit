@@ -1,0 +1,282 @@
+package com.quotafit.app.ui.screens.food
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.quotafit.app.ui.components.QuotaFitCard
+import com.quotafit.app.ui.viewmodels.food.SetPortionViewModel
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+
+@Composable
+fun MacroLegendItem(color: Color, label: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(color)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SetPortionScreen(
+    onNavigateBack: () -> Unit,
+    onConfirmSelection: (Long, Double) -> Unit,
+    viewModel: SetPortionViewModel = hiltViewModel()
+) {
+    val product = viewModel.product ?: return
+
+    val carbsColor = Color(0xFF29B6F6)
+    val fatsColor = Color(0xFFFFB300)
+    val proteinColor = Color(0xFF00E676)
+
+    val currentCalories = (product.calories * viewModel.servings).toInt()
+    val currentCarbs = (product.carbohydrates * viewModel.servings).toInt()
+    val currentFats = (product.fats * viewModel.servings).toInt()
+    val currentProtein = (product.proteins * viewModel.servings).toInt()
+
+    val totalMacros = product.carbohydrates + product.fats + product.proteins
+    val carbsWeight = if (totalMacros > 0) (product.carbohydrates / totalMacros).toFloat() else 0f
+    val fatsWeight = if (totalMacros > 0) (product.fats / totalMacros).toFloat() else 0f
+    val proteinWeight = if (totalMacros > 0) (product.proteins / totalMacros).toFloat() else 0f
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Set portion size", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(paddingValues)
+                .padding(horizontal = 16.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.height(16.dp))
+
+                QuotaFitCard {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(text = product.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "$currentCalories Cal",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        OutlinedTextField(
+                            value = viewModel.servingsInputText,
+                            onValueChange = { viewModel.onTextChanged(it) },
+                            label = { Text("Servings amount") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp)
+                        )
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        RulerPortionPicker(
+                            currentValue = viewModel.servings,
+                            onValueChange = { viewModel.onSliderChanged(it.toFloat()) }
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                QuotaFitCard {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(text = "Macronutrients", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            MacroLegendItem(color = carbsColor, label = "Carb: ${currentCarbs}g")
+                            MacroLegendItem(color = fatsColor, label = "Fat: ${currentFats}g")
+                            MacroLegendItem(color = proteinColor, label = "Protein: ${currentProtein}g")
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(12.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                        ) {
+                            if (totalMacros > 0) {
+                                if (carbsWeight > 0) Box(modifier = Modifier.weight(carbsWeight).fillMaxHeight().background(carbsColor))
+                                if (fatsWeight > 0) Box(modifier = Modifier.weight(fatsWeight).fillMaxHeight().background(fatsColor))
+                                if (proteinWeight > 0) Box(modifier = Modifier.weight(proteinWeight).fillMaxHeight().background(proteinColor))
+                            } else {
+                                Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant))
+                            }
+                        }
+                    }
+                }
+            }
+
+            Button(
+                onClick = { onConfirmSelection(product.id, viewModel.servings) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 24.dp)
+                    .height(56.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676))
+            ) {
+                Text("Save portion", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.Black)
+            }
+        }
+    }
+}
+
+@Composable
+fun RulerPortionPicker(
+    currentValue: Double,
+    onValueChange: (Double) -> Unit
+) {
+    val maxStep = 200
+    val itemWidth = 15.dp
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val itemWidthPx = with(density) { itemWidth.toPx() }
+
+    val listState = rememberLazyListState()
+    val flingBehavior = rememberSnapFlingBehavior(lazyListState = listState)
+
+    LaunchedEffect(Unit) {
+        val initialIndex = (currentValue * 10).toInt().coerceIn(0, maxStep)
+        listState.scrollToItem(initialIndex)
+    }
+
+    LaunchedEffect(listState.isScrollInProgress) {
+        if (listState.isScrollInProgress) {
+            snapshotFlow {
+                val firstVisible = listState.firstVisibleItemIndex
+                val offset = listState.firstVisibleItemScrollOffset
+                firstVisible + (offset / itemWidthPx)
+            }.collect { virtualIndex ->
+                val calculatedValue = virtualIndex / 10.0
+                val rounded = String.format(Locale.US, "%.1f", calculatedValue).toDouble() // Стабільний крок 0.1
+                if (rounded != currentValue && rounded <= (maxStep / 10.0)) {
+                    onValueChange(rounded)
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(currentValue) {
+        if (!listState.isScrollInProgress) {
+            val targetIndex = (currentValue * 10).toInt().coerceIn(0, maxStep)
+            if (listState.firstVisibleItemIndex != targetIndex) {
+                listState.scrollToItem(targetIndex)
+            }
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(70.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        LazyRow(
+            state = listState,
+            flingBehavior = flingBehavior,
+            contentPadding = PaddingValues(horizontal = 160.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            items(maxStep + 1) { index ->
+                val isMajor = index % 10 == 0
+                val isHalf = index % 5 == 0
+
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.width(itemWidth)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(if (isMajor) 2.dp else 1.dp)
+                            .height(if (isMajor) 24.dp else if (isHalf) 16.dp else 10.dp)
+                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (isMajor) 0.8f else 0.3f))
+                    )
+                    if (isMajor) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = (index / 10).toString(),
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f))
+                .align(Alignment.TopCenter)
+        )
+
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .height(32.dp)
+                .align(Alignment.TopCenter)
+                .background(Color(0xFF00E676), shape = RoundedCornerShape(1.dp))
+        )
+    }
+}
