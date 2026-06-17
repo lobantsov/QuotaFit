@@ -201,7 +201,13 @@ fun AddFoodScreen(
                                     .padding(horizontal = 16.dp)
                                     .focusRequester(focusRequester),
                                 placeholder = {
-                                    Text(if (pagerState.currentPage == 0) "Search products..." else "Search meals...")
+                                    Text(
+                                        text = if (pagerState.currentPage == 0) {
+                                            stringResource(id = R.string.search_products)
+                                        } else {
+                                            stringResource(id = R.string.search_meals)
+                                        }
+                                    )
                                 },
                                 leadingIcon = {
                                     IconButton(onClick = {
@@ -363,9 +369,22 @@ fun AddFoodScreen(
 
                                                 Text(
                                                     text = if (isSelected && servingSize != null) {
-                                                        "${(product.calories * servingSize).toInt()} Cal, ${String.format(Locale.US, "%.2f", servingSize)} serving"
+                                                        stringResource(
+                                                            id = R.string.food_selected_subtitle,
+                                                            (product.calories * servingSize).toInt(),
+                                                            stringResource(id = R.string.calories_suffix), // використовує "ккал" або "Cal" залежно від налаштувань
+                                                            servingSize,
+                                                            stringResource(id = R.string.serving_full)
+                                                        )
                                                     } else {
-                                                        "${product.calories.toInt()} kcal | B: ${product.proteins.toInt()}g | F: ${product.fats.toInt()}g | C: ${product.carbohydrates.toInt()}g"
+                                                        stringResource(
+                                                            id = R.string.food_unselected_subtitle,
+                                                            product.calories.toInt(),
+                                                            stringResource(id = R.string.calories_kcal),
+                                                            product.proteins.toInt(),
+                                                            product.fats.toInt(),
+                                                            product.carbohydrates.toInt()
+                                                        )
                                                     },
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant

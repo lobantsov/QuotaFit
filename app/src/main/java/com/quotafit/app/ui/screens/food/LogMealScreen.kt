@@ -18,10 +18,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quotafit.app.R
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 import java.util.Calendar
 import java.util.Locale
@@ -38,19 +40,31 @@ fun LogMealScreen(
     val allProducts by viewModel.products.collectAsState()
     val context = LocalContext.current
 
-    var mealType by remember { mutableStateOf("Breakfast") }
-    var mealTime by remember { mutableStateOf("00:54") }
+    // Ініціалізація поточного часу
+    val calendar = remember { Calendar.getInstance() }
+    var mealTime by remember {
+        mutableStateOf(
+            String.format(
+                Locale.US,
+                "%02d:%02d",
+                calendar.get(Calendar.HOUR_OF_DAY),
+                calendar.get(Calendar.MINUTE)
+            )
+        )
+    }
 
-    val calendar = Calendar.getInstance()
-    val timePickerDialog = TimePickerDialog(
-        context,
-        { _, hour: Int, minute: Int ->
-            mealTime = String.format(Locale.US, "%02d:%02d", hour, minute)
-        },
-        calendar.get(Calendar.HOUR_OF_DAY),
-        calendar.get(Calendar.MINUTE),
-        true
-    )
+    // Налаштування тайм-пікера
+    val timePickerDialog = remember {
+        TimePickerDialog(
+            context,
+            { _, hour: Int, minute: Int ->
+                mealTime = String.format(Locale.US, "%02d:%02d", hour, minute)
+            },
+            calendar.get(Calendar.HOUR_OF_DAY),
+            calendar.get(Calendar.MINUTE),
+            true // 24-годинний формат
+        )
+    }
 
     var totalCalories = 0
     var totalCarbs = 0.0
@@ -70,7 +84,12 @@ fun LogMealScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Log meal", fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        stringResource(id = R.string.log_meal),
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -89,20 +108,9 @@ fun LogMealScreen(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
-                text = "$mealType  ▼",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                modifier = Modifier
-                    .clickable { /* todo Тут можна відкрити дропдаун типів їжі */ }
-                    .padding(8.dp)
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
+            // Кнопка з часом (Викликає TimePicker)
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -112,7 +120,12 @@ fun LogMealScreen(
                     .background(Color(0xFF2C2C2C))
                     .clickable { timePickerDialog.show() }
             ) {
-                Text(text = mealTime, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = mealTime,
+                    color = Color.White,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -123,127 +136,217 @@ fun LogMealScreen(
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E))
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    Text(text = "Total calories: $totalCalories Cal", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(
+                        text = "${stringResource(id = R.string.total_calories)}: $totalCalories ${
+                            stringResource(
+                                id = R.string.calories_suffix
+                            )
+                        }",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Carb ${String.format(Locale.US, "%.1f", totalCarbs)} g, Fat ${String.format(Locale.US, "%.1f", totalFats)} g, Protein ${String.format(Locale.US, "%.1f", totalProtein)} g",
+                        text = stringResource(
+                            id = R.string.meal_summary_macros,
+                            totalCarbs,
+                            totalFats,
+                            totalProtein
+                        ),
                         fontSize = 13.sp,
                         color = Color.Gray
                     )
                 }
-            }
 
-            Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
-            Text(
-                text = "Foods",
-                fontSize = 14.sp,
-                color = Color.Gray,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                fontWeight = FontWeight.Medium
-            )
+                Text(
+                    text = stringResource(id = R.string.foods),
+                    fontSize = 14.sp,
+                    color = Color.Gray,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    fontWeight = FontWeight.Medium
+                )
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E))
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    selectedProducts.forEach { (id, servings) ->
-                        val prod = allProducts.find { it.id == id }
-                        if (prod != null) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(text = prod.name, fontWeight = FontWeight.SemiBold, color = Color.White, fontSize = 15.sp)
-                                    Text(
-                                        text = "${(prod.calories * servings).toInt()} Cal, ${String.format(Locale.US, "%.1f", servings)} serving",
-                                        fontSize = 12.sp,
-                                        color = Color.Gray
-                                    )
-                                }
-
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E))
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        selectedProducts.forEach { (id, servings) ->
+                            val prod = allProducts.find { it.id == id }
+                            if (prod != null) {
                                 Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    FilledIconButton(
-                                        onClick = {
-                                            if (servings > 0.1) viewModel.selectProduct(id, servings - 0.1)
-                                            else viewModel.deselectProduct(id)
-                                        },
-                                        modifier = Modifier.size(32.dp),
-                                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFF2C2C2C))
-                                    ) {
-                                        Icon(Icons.Default.Remove, contentDescription = "Decrease", tint = Color.White, modifier = Modifier.size(16.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = prod.name,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Color.White,
+                                            fontSize = 15.sp
+                                        )
+                                        Text(
+                                            text = stringResource(
+                                                id = R.string.food_item_summary,
+                                                (prod.calories * servings).toInt(),
+                                                stringResource(id = R.string.calories_suffix),
+                                                servings,
+                                                stringResource(id = R.string.serving_suffix)
+                                            ),
+                                            fontSize = 12.sp,
+                                            color = Color.Gray
+                                        )
                                     }
 
-                                    FilledIconButton(
-                                        onClick = { viewModel.selectProduct(id, servings + 0.1) },
-                                        modifier = Modifier.size(32.dp),
-                                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFF2C2C2C))
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                        Icon(Icons.Default.Add, contentDescription = "Increase", tint = Color.White, modifier = Modifier.size(16.dp))
+                                        FilledIconButton(
+                                            onClick = {
+                                                if (servings > 0.1) viewModel.selectProduct(
+                                                    id,
+                                                    servings - 0.1
+                                                )
+                                                else viewModel.deselectProduct(id)
+                                            },
+                                            modifier = Modifier.size(32.dp),
+                                            colors = IconButtonDefaults.filledIconButtonColors(
+                                                containerColor = Color(0xFF2C2C2C)
+                                            )
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Remove,
+                                                contentDescription = "Decrease",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+
+                                        FilledIconButton(
+                                            onClick = {
+                                                viewModel.selectProduct(
+                                                    id,
+                                                    servings + 0.1
+                                                )
+                                            },
+                                            modifier = Modifier.size(32.dp),
+                                            colors = IconButtonDefaults.filledIconButtonColors(
+                                                containerColor = Color(0xFF2C2C2C)
+                                            )
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Add,
+                                                contentDescription = "Increase",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
                                     }
                                 }
+                                HorizontalDivider(
+                                    color = Color(0xFF2C2C2C),
+                                    modifier = Modifier.padding(horizontal = 16.dp)
+                                )
                             }
-                            HorizontalDivider(color = Color(0xFF2C2C2C), modifier = Modifier.padding(horizontal = 16.dp))
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onAddMoreFood() }
+                                .padding(horizontal = 16.dp, vertical = 16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(id = R.string.add_food),
+                                color = Color.White,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Icon(
+                                Icons.Default.Add,
+                                contentDescription = "Add",
+                                tint = Color.Gray,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+
+                        HorizontalDivider(
+                            color = Color(0xFF2C2C2C),
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { /* todo логіка для кастомних калорій */ }
+                                .padding(horizontal = 16.dp, vertical = 16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(id = R.string.add_calories),
+                                color = Color.White,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Icon(
+                                Icons.Default.Add,
+                                contentDescription = "Add cal",
+                                tint = Color.Gray,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
                     }
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onAddMoreFood() }
-                            .padding(horizontal = 16.dp, vertical = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(text = "Add food", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                        Icon(Icons.Default.Add, contentDescription = "Add", tint = Color.Gray, modifier = Modifier.size(20.dp))
-                    }
-
-                    HorizontalDivider(color = Color(0xFF2C2C2C), modifier = Modifier.padding(horizontal = 16.dp))
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { /* todo Add calories logic */ }
-                            .padding(horizontal = 16.dp, vertical = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(text = "Add calories", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                        Icon(Icons.Default.Add, contentDescription = "Add cal", tint = Color.Gray, modifier = Modifier.size(20.dp))
-                    }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-            Button(
-                onClick = { /* todo Save as custom meal */ },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C1C1E)),
-                shape = RoundedCornerShape(24.dp)
-            ) {
-                Text("Save as custom meal", color = Color.White, fontSize = 14.sp)
-            }
+                Button(
+                    onClick = { /* todo логіка збереження як кастомного шаблону */ },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C1C1E)),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Text(
+                        stringResource(id = R.string.save_as_custom_meal),
+                        color = Color.White,
+                        fontSize = 14.sp
+                    )
+                }
 
-            Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-            Button(
-                onClick = onDone,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp).height(56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676)),
-                shape = RoundedCornerShape(24.dp)
-            ) {
-                Text("Done", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.Black, textAlign = TextAlign.Center)
+                Button(
+                    onClick = onDone,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 24.dp)
+                        .height(56.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676)),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Text(
+                        stringResource(id = R.string.done),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
     }

@@ -17,37 +17,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.viewmodels.food.SetPortionViewModel
 import java.util.Locale
-
-@OptIn(ExperimentalMaterial3Api::class)
-
-@Composable
-fun MacroLegendItem(color: Color, label: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(color)
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,7 +54,7 @@ fun SetPortionScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Set portion size", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(id = R.string.set_portion_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -115,7 +94,7 @@ fun SetPortionScreen(
                         OutlinedTextField(
                             value = viewModel.servingsInputText,
                             onValueChange = { viewModel.onTextChanged(it) },
-                            label = { Text("Servings amount") },
+                            label = { Text(stringResource(id = R.string.servings_amount)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth(),
@@ -137,13 +116,22 @@ fun SetPortionScreen(
 
                 QuotaFitCard {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(text = "Macronutrients", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(text = stringResource(id = R.string.macronutrients), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(16.dp))
 
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            MacroLegendItem(color = carbsColor, label = "Carb: ${currentCarbs}g")
-                            MacroLegendItem(color = fatsColor, label = "Fat: ${currentFats}g")
-                            MacroLegendItem(color = proteinColor, label = "Protein: ${currentProtein}g")
+                            MacroLegendItem(
+                                color = carbsColor,
+                                label = "${stringResource(id = R.string.macro_carb)}: ${currentCarbs}g"
+                            )
+                            MacroLegendItem(
+                                color = fatsColor,
+                                label = "${stringResource(id = R.string.macro_fat)}: ${currentFats}g"
+                            )
+                            MacroLegendItem(
+                                color = proteinColor,
+                                label = "${stringResource(id = R.string.macro_protein)}: ${currentProtein}g"
+                            )
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -175,9 +163,31 @@ fun SetPortionScreen(
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676))
             ) {
-                Text("Save portion", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.Black)
+                Text(stringResource(id = R.string.save_portion), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.Black)
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MacroLegendItem(color: Color, label: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(color)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

@@ -124,4 +124,34 @@
     <string name="meal_snack">Перекус</string>
 
     <string name="empty_meal_log">Ще немає доданих прийомів їжі</string>
+
+    <string name="set_portion_title">Налаштування розміру порції</string>
+    <string name="servings_amount">Кількість порцій</string>
+    <string name="macronutrients">Макронутрієнти</string>
+    <string name="save_portion">Зберегти порцію</string>
+
+    <string name="log_meal">Записати прийом їжі</string>
+    <string name="total_calories">Всього калорій</string>
+    <string name="foods">Продукти</string>
+    <string name="add_food">Додати їжу</string>
+    <string name="add_calories">Додати калорії</string>
+    <string name="save_as_custom_meal">Зберегти як власну страву</string>
+    <string name="done">Готово</string>
+
+    <string name="search_products">Пошук продуктів…</string>
+    <string name="search_meals">Пошук страв…</string>
+
+    <string name="macro_carb">Вугл</string>
+    <string name="macro_fat">Жири</string>
+    <string name="macro_protein">Білкі</string>
+
+    <string name="calories_suffix">ккал</string>
+    <string name="serving_suffix">порц</string>
+    <string name="meal_summary_macros">Вугл %.1f г, Жири %.1f г, Білки %.1f г</string>
+    <string name="food_item_summary">%1$d %2$s, %3$.1f %4$s</string>
+
+    <string name="food_selected_subtitle">%1$d %2$s, %3$.2f %4$s</string>
+    <string name="food_unselected_subtitle">%1$d %2$s | Б: %3$dг | Ж: %4$dг | В: %5$dг</string>
+    <string name="calories_kcal">ккал</string>
+    <string name="serving_full">порція</string>
 </resources>
