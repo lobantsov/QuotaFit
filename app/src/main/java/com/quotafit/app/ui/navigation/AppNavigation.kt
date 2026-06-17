@@ -161,7 +161,7 @@ fun AppNavigation(
                         onNavigateBack = { navController.popBackStack() },
                         onAddMoreFood = { navController.popBackStack() },
                         onDone = {
-                            navController.popBackStack(Screen.Dashboard.route, inclusive = false)
+                            navController.popBackStack("food_detail", inclusive = false)
                         },
                         viewModel = sharedViewModel,
                         initialTime = time
@@ -190,8 +190,7 @@ fun AppNavigation(
                 arguments = listOf(
                     navArgument("productId") { type = NavType.LongType }
                 )
-            ) { backStackEntry ->
-                val productId = backStackEntry.arguments?.getLong("productId") ?: -1L
+            ) { _ ->
 
                 SetPortionScreen(
                     onNavigateBack = {

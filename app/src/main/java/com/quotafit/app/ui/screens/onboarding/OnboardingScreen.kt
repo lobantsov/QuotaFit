@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,7 +28,6 @@ fun OnboardingScreen(
 ) {
     var currentStep by remember { mutableIntStateOf(1) }
 
-    // Зв'язуємо UI з твоєю існуючою ViewModel
     val name by viewModel.name.collectAsState()
     val height by viewModel.heightCm.collectAsState()
     val weight by viewModel.weightKg.collectAsState()
@@ -55,7 +54,7 @@ fun OnboardingScreen(
                     modifier = Modifier.size(32.dp).padding(end = 8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(id = R.string.action_back),
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -151,7 +150,6 @@ fun OnboardingScreen(
                 if (currentStep < 3) {
                     currentStep += 1
                 } else {
-                    // Викликаємо функцію з твого ViewModel, яка збереже в БД і перекине на Дашборд
                     viewModel.saveProfile(onFinished = onNavigateToDashboard)
                 }
             },

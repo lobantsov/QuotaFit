@@ -255,7 +255,7 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().height(56.dp)
                 ) {
                     Text(
-                        text = stringResource(id = R.string.settings_save_button),
+                        text = stringResource(id = R.string.action_save),
                         color = MaterialTheme.colorScheme.onPrimary,
                         style = MaterialTheme.typography.titleMedium
                     )

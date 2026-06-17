@@ -23,7 +23,7 @@ class MainActivity : AppCompatActivity() {
             val themePref by appPreferences.themeFlow.collectAsState(initial = "System")
 
             QuotaFitTheme(themePreference = themePref) {
-                AppNavigation() // Твій навігаційний граф
+                AppNavigation()
             }
         }
     }

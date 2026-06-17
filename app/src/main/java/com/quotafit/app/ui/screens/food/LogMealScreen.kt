@@ -18,12 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quotafit.app.R
+import com.quotafit.app.ui.components.QuotaFitPrimaryButton
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 import java.util.Calendar
 import java.util.Locale
@@ -115,7 +116,7 @@ fun LogMealScreen(
                     .width(180.dp)
                     .height(46.dp)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(Color(0xFF2C2C2C))
+                    .background(colorResource(id = R.color.qf_surface_dark))
                     .clickable { timePickerDialog.show() }
             ) {
                 Text(
@@ -131,7 +132,7 @@ fun LogMealScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E))
+                colors = CardDefaults.cardColors(containerColor = colorResource(id = R.color.qf_card_dark))
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
@@ -165,6 +166,7 @@ fun LogMealScreen(
                     color = Color.Gray,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
                         .padding(bottom = 8.dp),
                     fontWeight = FontWeight.Medium
                 )
@@ -172,7 +174,7 @@ fun LogMealScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E))
+                    colors = CardDefaults.cardColors(containerColor = colorResource(id = R.color.qf_card_dark))
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         selectedProducts.forEach { (id, servings) ->
@@ -219,7 +221,7 @@ fun LogMealScreen(
                                             },
                                             modifier = Modifier.size(32.dp),
                                             colors = IconButtonDefaults.filledIconButtonColors(
-                                                containerColor = Color(0xFF2C2C2C)
+                                                containerColor = colorResource(id = R.color.qf_surface_dark)
                                             )
                                         ) {
                                             Icon(
@@ -239,7 +241,7 @@ fun LogMealScreen(
                                             },
                                             modifier = Modifier.size(32.dp),
                                             colors = IconButtonDefaults.filledIconButtonColors(
-                                                containerColor = Color(0xFF2C2C2C)
+                                                containerColor = colorResource(id = R.color.qf_surface_dark)
                                             )
                                         ) {
                                             Icon(
@@ -252,7 +254,7 @@ fun LogMealScreen(
                                     }
                                 }
                                 HorizontalDivider(
-                                    color = Color(0xFF2C2C2C),
+                                    color = colorResource(id = R.color.qf_surface_dark),
                                     modifier = Modifier.padding(horizontal = 16.dp)
                                 )
                             }
@@ -281,7 +283,7 @@ fun LogMealScreen(
                         }
 
                         HorizontalDivider(
-                            color = Color(0xFF2C2C2C),
+                            color = colorResource(id = R.color.qf_surface_dark),
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
 
@@ -328,26 +330,14 @@ fun LogMealScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                Button(
+                QuotaFitPrimaryButton(
+                    text = stringResource(id = R.string.done),
                     onClick = {
                         viewModel.saveLoggedMeal(mealTime)
                         onDone()
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 24.dp)
-                        .height(56.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676)),
-                    shape = RoundedCornerShape(24.dp)
-                ) {
-                    Text(
-                        text = stringResource(id = R.string.done),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black,
-                        textAlign = TextAlign.Center
-                    )
-                }
+                    modifier = Modifier.padding(bottom = 24.dp)
+                )
             }
         }
     }

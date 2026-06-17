@@ -3,7 +3,6 @@ package com.quotafit.app.ui.screens.food
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -17,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
+import com.quotafit.app.ui.components.QuotaFitPrimaryButton
 import com.quotafit.app.ui.components.QuotaFitTextField
 import com.quotafit.app.ui.viewmodels.food.CreateFoodViewModel
 import kotlinx.coroutines.flow.collectLatest
@@ -124,21 +124,12 @@ fun CreateFoodScreen(
                 }
             }
 
-            Button(
-                onClick = { viewModel.saveProduct() },
+            QuotaFitPrimaryButton(
+                text = stringResource(id = R.string.action_save),
                 enabled = viewModel.foodName.isNotBlank(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 24.dp)
-                    .height(56.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text(
-                    text = stringResource(id = R.string.action_save),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+                onClick = { viewModel.saveProduct() },
+                modifier = Modifier.padding(vertical = 24.dp)
+            )
         }
     }
 }

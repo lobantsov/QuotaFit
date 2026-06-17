@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -18,7 +19,9 @@ fun QuotaFitMacroCircle(
     value: Int,
     target: Int,
     color: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    size: Dp = 80.dp,
+    strokeWidth: Dp = 8.dp
 ) {
     val progress = if (target > 0) (value.toFloat() / target.toFloat()).coerceIn(0f, 1f) else 0f
 
@@ -28,20 +31,20 @@ fun QuotaFitMacroCircle(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyMedium,
+            style = if (size < 70.dp) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 8.dp)
         )
 
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(80.dp)
+            modifier = Modifier.size(size)
         ) {
             CircularProgressIndicator(
                 progress = { 1f },
                 modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                strokeWidth = 8.dp,
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                strokeWidth = strokeWidth,
                 strokeCap = StrokeCap.Round
             )
 
@@ -49,13 +52,13 @@ fun QuotaFitMacroCircle(
                 progress = { progress },
                 modifier = Modifier.fillMaxSize(),
                 color = color,
-                strokeWidth = 8.dp,
+                strokeWidth = strokeWidth,
                 strokeCap = StrokeCap.Round
             )
 
             Text(
-                text = "${value}g",
-                style = MaterialTheme.typography.titleMedium,
+                text = "${value}г",
+                style = if (size < 70.dp) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )

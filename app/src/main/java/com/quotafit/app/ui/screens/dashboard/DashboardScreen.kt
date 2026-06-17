@@ -21,8 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
-import com.quotafit.app.ui.components.MacroNutrientCircle
 import com.quotafit.app.ui.components.QuotaFitCard
+import com.quotafit.app.ui.components.QuotaFitMacroCircle
 import com.quotafit.app.ui.viewmodels.dashboard.DashboardViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -129,23 +129,29 @@ fun DashboardScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        MacroNutrientCircle(
-                            name = stringResource(id = R.string.protein),
-                            consumedAmount = consumedProtein,
-                            targetAmount = targetProtein,
-                            color = Color(0xFF00E676)
+                        QuotaFitMacroCircle(
+                            title = stringResource(id = R.string.carbs),
+                            value = consumedCarbs,
+                            target = targetCarbs,
+                            color = Color(0xFF29B6F6),
+                            size = 64.dp,
+                            strokeWidth = 6.dp
                         )
-                        MacroNutrientCircle(
-                            name = stringResource(id = R.string.fats),
-                            consumedAmount = consumedFats,
-                            targetAmount = targetFats,
-                            color = Color(0xFFFFB300)
+                        QuotaFitMacroCircle(
+                            title = stringResource(id = R.string.fats),
+                            value = consumedFats,
+                            target = targetFats,
+                            color = Color(0xFFFFB300),
+                            size = 64.dp,
+                            strokeWidth = 6.dp
                         )
-                        MacroNutrientCircle(
-                            name = stringResource(id = R.string.carbs),
-                            consumedAmount = consumedCarbs,
-                            targetAmount = targetCarbs,
-                            color = Color(0xFF29B6F6)
+                        QuotaFitMacroCircle(
+                            title = stringResource(id = R.string.protein),
+                            value = consumedProtein,
+                            target = targetProtein,
+                            color = Color(0xFF00E676),
+                            size = 64.dp,
+                            strokeWidth = 6.dp
                         )
                     }
                 }

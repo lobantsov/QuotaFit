@@ -24,8 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,7 +45,7 @@ fun FoodDetailScreen(
     onNavigateBack: () -> Unit,
     onNavigateToEditTarget: () -> Unit,
     onNavigateToAddFood: () -> Unit,
-    onAddFoodToMeal: (String, List<Long>) -> Unit, // ТЕПЕР ПЕРЕДАЄМО І ЧАС, І ID ЛОГІВ
+    onAddFoodToMeal: (String, List<Long>) -> Unit,
     viewModel: FoodDetailViewModel = hiltViewModel()
 ) {
     var showMenu by remember { mutableStateOf(false) }
@@ -105,13 +107,20 @@ fun FoodDetailScreen(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            // === КАЛЕНДАР ===
             HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { page ->
                 val weekOffset = page - initialPage
                 val mondayOfWeeks = currentMonday.plusWeeks(weekOffset.toLong())
 
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    val daysLabels = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд")
+                    val daysLabels = listOf(
+                        stringResource(id = R.string.day_mon),
+                        stringResource(id = R.string.day_tue),
+                        stringResource(id = R.string.day_wed),
+                        stringResource(id = R.string.day_thu),
+                        stringResource(id = R.string.day_fri),
+                        stringResource(id = R.string.day_sat),
+                        stringResource(id = R.string.day_sun)
+                    )
 
                     for (i in 0..6) {
                         val dateForDay = mondayOfWeeks.plusDays(i.toLong())
@@ -159,10 +168,9 @@ fun FoodDetailScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // === КАЛОРІЇ ТА МАКРОСИ ЗАЛИШАЮТЬСЯ БЕЗ ЗМІН ===
             QuotaFitCard {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${summary.consumedCalories} ккал", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 12.dp))
+                    Text("${summary.consumedCalories} ${stringResource(id = R.string.calories_suffix)}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 12.dp))
                     LinearProgressIndicator(
                         progress = { calProgress },
                         modifier = Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(4.dp)),
@@ -170,21 +178,20 @@ fun FoodDetailScreen(
                         trackColor = MaterialTheme.colorScheme.surfaceVariant,
                         strokeCap = StrokeCap.Round
                     )
-                    Text("Ціль: ${summary.targetCalories}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 12.dp))
+                    Text("${stringResource(id = R.string.target_label)} ${summary.targetCalories}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 12.dp))
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
             QuotaFitCard {
                 Text(stringResource(id = R.string.nutrition_info_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 16.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    QuotaFitMacroCircle("Вуглеводи", summary.consumedCarbs, summary.targetCarbs, Color(0xFF29B6F6))
-                    QuotaFitMacroCircle("Жири", summary.consumedFats, summary.targetFats, Color(0xFFFFB300))
-                    QuotaFitMacroCircle("Білки", summary.consumedProtein, summary.targetProtein, Color(0xFF00E676))
+                    QuotaFitMacroCircle(stringResource(id = R.string.carbs), summary.consumedCarbs, summary.targetCarbs, colorResource(id = R.color.qf_macro_carbs))
+                    QuotaFitMacroCircle(stringResource(id = R.string.fats), summary.consumedFats, summary.targetFats, colorResource(id = R.color.qf_macro_fats))
+                    QuotaFitMacroCircle(stringResource(id = R.string.protein), summary.consumedProtein, summary.targetProtein, colorResource(id = R.color.qf_macro_protein))
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
 
-            // === СПИСОК ЇЖІ ===
             QuotaFitCard {
                 Row(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(id = R.string.log_meal_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -196,7 +203,6 @@ fun FoodDetailScreen(
                                 viewModel.deleteMealGroups(idsToDelete)
                                 selectedGroups = emptySet()
                             },
-                            // 1) ТЕПЕР КНОПКА ВИДАЛЕННЯ СІРА
                             modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant, CircleShape).size(40.dp)
                         ) {
                             Icon(Icons.Default.Delete, contentDescription = "Delete Selected", tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -214,6 +220,10 @@ fun FoodDetailScreen(
                             Text(stringResource(id = R.string.empty_meal_log), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                         }
                     } else {
+                        val pLabel = stringResource(id = R.string.macro_protein_short)
+                        val fLabel = stringResource(id = R.string.macro_fat_short)
+                        val cLabel = stringResource(id = R.string.macro_carb_short)
+
                         mealGroups.forEach { group ->
                             val isSelected = selectedGroups.contains(group.timeString)
 
@@ -230,7 +240,6 @@ fun FoodDetailScreen(
                                             if (selectedGroups.isNotEmpty()) {
                                                 selectedGroups = if (isSelected) selectedGroups - group.timeString else selectedGroups + group.timeString
                                             } else {
-                                                // 2) РЕДАГУВАННЯ ПО КЛІКУ НА ВСЮ КАРТКУ
                                                 onAddFoodToMeal(group.timeString, group.logIds)
                                             }
                                         }
@@ -238,34 +247,67 @@ fun FoodDetailScreen(
                                     .padding(vertical = 12.dp, horizontal = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(modifier = Modifier.size(56.dp).clip(CircleShape).background(Color(0xFF2C2C2C)), contentAlignment = Alignment.Center) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("${group.totalCalories}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                        Text("ккал", color = Color.Gray, fontSize = 10.sp)
+                                Box(
+                                    modifier = Modifier
+                                        .size(64.dp)
+                                        .clip(CircleShape)
+                                        .background(colorResource(id = R.color.qf_surface_dark)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
+                                        modifier = Modifier.padding(4.dp)
+                                    ) {
+                                        Text(
+                                            text = "${group.totalCalories}",
+                                            color = colorResource(id = R.color.white),
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 15.sp,
+                                            maxLines = 1,
+                                            textAlign = TextAlign.Center
+                                        )
+                                        Text(
+                                            text = stringResource(id = R.string.calories_suffix),
+                                            color = colorResource(id = R.color.qf_text_gray_light),
+                                            fontSize = 10.sp,
+                                            maxLines = 1,
+                                            textAlign = TextAlign.Center
+                                        )
                                     }
                                 }
-                                Spacer(modifier = Modifier.width(16.dp))
+
+                                Spacer(modifier = Modifier.width(10.dp))
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(text = group.timeString, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(text = group.foodsList, color = Color.Gray, fontSize = 13.sp, maxLines = 2, lineHeight = 16.sp, overflow = TextOverflow.Ellipsis)
                                     Spacer(modifier = Modifier.height(4.dp))
-                                    Text(text = "Б: ${group.totalProtein}г • Ж: ${group.totalFats}г • В: ${group.totalCarbs}г", color = Color(0xFFAAAAAA), fontSize = 11.sp)
+
+                                    Text(
+                                        text = "$pLabel:${group.totalProtein}g • $fLabel:${group.totalFats}g • $cLabel:${group.totalCarbs}g",
+                                        color = colorResource(id = R.color.qf_text_gray_light),
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
 
-                                Spacer(modifier = Modifier.width(12.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
 
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(modifier = Modifier.width(1.dp).height(32.dp).background(Color(0xFF3C3C3E)))
+                                    Box(modifier = Modifier.width(1.dp).height(32.dp).background(colorResource(id = R.color.qf_divider_dark)))
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    // 2) І ПО КЛІКУ НА ПЛЮСИК ТАКОЖ
                                     IconButton(
                                         onClick = { if (selectedGroups.isEmpty()) onAddFoodToMeal(group.timeString, group.logIds) },
                                         enabled = selectedGroups.isEmpty()
                                     ) {
-                                        Icon(Icons.Default.Add, contentDescription = "Add to this meal", tint = if (selectedGroups.isEmpty()) Color.Gray else Color.DarkGray)
-                                    }
+                                        Icon(
+                                            Icons.Default.Add,
+                                            contentDescription = stringResource(id = R.string.action_add_to_meal),
+                                            tint = if (selectedGroups.isEmpty()) Color.Gray else Color.DarkGray
+                                        )                                    }
                                 }
                             }
                             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))

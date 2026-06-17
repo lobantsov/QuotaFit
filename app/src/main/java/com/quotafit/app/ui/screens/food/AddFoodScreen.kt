@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -44,7 +45,6 @@ import com.quotafit.app.R
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
@@ -78,7 +78,11 @@ fun AddFoodScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (selectedProducts.isNotEmpty()) "${selectedProducts.size} selected" else stringResource(id = R.string.add_food_title),
+                        text = if (selectedProducts.isNotEmpty()) {
+                            stringResource(id = R.string.items_selected, selectedProducts.size)
+                        } else {
+                            stringResource(id = R.string.add_food_title)
+                        },
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -145,13 +149,13 @@ fun AddFoodScreen(
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                             .height(50.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF1E1E1E),
+                            containerColor = colorResource(id = R.color.qf_card_dark),
                             contentColor = Color.White
                         ),
                         shape = RoundedCornerShape(24.dp)
                     ) {
                         Text(
-                            text = "Next",
+                            text = stringResource(id = R.string.btn_next),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -192,7 +196,10 @@ fun AddFoodScreen(
                             .padding(horizontal = 16.dp)
                             .height(128.dp)
                     ) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
                             OutlinedTextField(
                                 value = searchQuery,
                                 onValueChange = { viewModel.onSearchQueryChanged(it) },
@@ -215,7 +222,10 @@ fun AddFoodScreen(
                                         viewModel.onSearchQueryChanged("")
                                         keyboardController?.hide()
                                     }) {
-                                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                        Icon(
+                                            Icons.AutoMirrored.Filled.ArrowBack,
+                                            contentDescription = "Back"
+                                        )
                                     }
                                 },
                                 trailingIcon = {
@@ -297,9 +307,14 @@ fun AddFoodScreen(
             ) { page ->
                 if (page == 0) {
                     if (productsList.isEmpty()) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Text(
-                                text = if (searchQuery.isNotEmpty()) "No results found" else stringResource(id = R.string.empty_my_foods),
+                                text = if (searchQuery.isNotEmpty()) stringResource(id = R.string.no_search_results) else stringResource(
+                                    id = R.string.empty_my_foods
+                                ),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 16.sp
                             )
@@ -349,7 +364,7 @@ fun AddFoodScreen(
                                                     }
                                                 },
                                                 colors = CheckboxDefaults.colors(
-                                                    checkedColor = Color(0xFF00E676),
+                                                    checkedColor = colorResource(id = R.color.qf_green_primary),
                                                     uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             )
@@ -372,7 +387,7 @@ fun AddFoodScreen(
                                                         stringResource(
                                                             id = R.string.food_selected_subtitle,
                                                             (product.calories * servingSize).toInt(),
-                                                            stringResource(id = R.string.calories_suffix), // використовує "ккал" або "Cal" залежно від налаштувань
+                                                            stringResource(id = R.string.calories_suffix),
                                                             servingSize,
                                                             stringResource(id = R.string.serving_full)
                                                         )
@@ -380,7 +395,7 @@ fun AddFoodScreen(
                                                         stringResource(
                                                             id = R.string.food_unselected_subtitle,
                                                             product.calories.toInt(),
-                                                            stringResource(id = R.string.calories_kcal),
+                                                            stringResource(id = R.string.calories_suffix),
                                                             product.proteins.toInt(),
                                                             product.fats.toInt(),
                                                             product.carbohydrates.toInt()
@@ -407,7 +422,9 @@ fun AddFoodScreen(
                 } else {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = if (searchQuery.isNotEmpty()) "No meals found" else stringResource(id = R.string.empty_my_meals),
+                            text = if (searchQuery.isNotEmpty()) "No meals found" else stringResource(
+                                id = R.string.empty_my_meals
+                            ),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 16.sp
                         )
@@ -477,7 +494,9 @@ fun SlidingTabs(
     val spacing = 8.dp
 
     val page = pagerState.currentPage
-    val fraction = pagerState.currentPageOffsetFraction
+    val fraction by remember {
+        derivedStateOf { pagerState.currentPageOffsetFraction }
+    }
     val targetPage = if (fraction > 0) (page + 1).coerceAtMost(1) else (page - 1).coerceAtLeast(0)
 
     val currentWidth = if (page == 0) tab0Width else tab1Width

@@ -16,7 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -24,7 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
+import com.quotafit.app.ui.components.MacroLegendItem
 import com.quotafit.app.ui.components.QuotaFitCard
+import com.quotafit.app.ui.components.QuotaFitPrimaryButton
 import com.quotafit.app.ui.viewmodels.food.SetPortionViewModel
 import java.util.Locale
 
@@ -37,9 +39,9 @@ fun SetPortionScreen(
 ) {
     val product = viewModel.product ?: return
 
-    val carbsColor = Color(0xFF29B6F6)
-    val fatsColor = Color(0xFFFFB300)
-    val proteinColor = Color(0xFF00E676)
+    val carbsColor = colorResource(id = R.color.qf_macro_carbs)
+    val fatsColor = colorResource(id = R.color.qf_macro_fats)
+    val proteinColor = colorResource(id = R.color.qf_macro_protein)
 
     val currentCalories = (product.calories * viewModel.servings).toInt()
     val currentCarbs = (product.carbohydrates * viewModel.servings).toInt()
@@ -54,7 +56,12 @@ fun SetPortionScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(id = R.string.set_portion_title), fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        stringResource(id = R.string.set_portion_title),
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -81,7 +88,11 @@ fun SetPortionScreen(
 
                 QuotaFitCard {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(text = product.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = product.name,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold
+                        )
                         Text(
                             text = "$currentCalories Cal",
                             style = MaterialTheme.typography.titleLarge,
@@ -116,21 +127,25 @@ fun SetPortionScreen(
 
                 QuotaFitCard {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(text = stringResource(id = R.string.macronutrients), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = stringResource(id = R.string.macronutrients),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                         Spacer(modifier = Modifier.height(16.dp))
 
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             MacroLegendItem(
                                 color = carbsColor,
-                                label = "${stringResource(id = R.string.macro_carb)}: ${currentCarbs}g"
+                                label = "${stringResource(id = R.string.carbs)}: ${currentCarbs}g"
                             )
                             MacroLegendItem(
                                 color = fatsColor,
-                                label = "${stringResource(id = R.string.macro_fat)}: ${currentFats}g"
+                                label = "${stringResource(id = R.string.fats)}: ${currentFats}g"
                             )
                             MacroLegendItem(
                                 color = proteinColor,
-                                label = "${stringResource(id = R.string.macro_protein)}: ${currentProtein}g"
+                                label = "${stringResource(id = R.string.protein)}: ${currentProtein}g"
                             )
                         }
 
@@ -143,51 +158,42 @@ fun SetPortionScreen(
                                 .clip(RoundedCornerShape(6.dp))
                         ) {
                             if (totalMacros > 0) {
-                                if (carbsWeight > 0) Box(modifier = Modifier.weight(carbsWeight).fillMaxHeight().background(carbsColor))
-                                if (fatsWeight > 0) Box(modifier = Modifier.weight(fatsWeight).fillMaxHeight().background(fatsColor))
-                                if (proteinWeight > 0) Box(modifier = Modifier.weight(proteinWeight).fillMaxHeight().background(proteinColor))
+                                if (carbsWeight > 0) Box(
+                                    modifier = Modifier
+                                        .weight(carbsWeight)
+                                        .fillMaxHeight()
+                                        .background(carbsColor)
+                                )
+                                if (fatsWeight > 0) Box(
+                                    modifier = Modifier
+                                        .weight(fatsWeight)
+                                        .fillMaxHeight()
+                                        .background(fatsColor)
+                                )
+                                if (proteinWeight > 0) Box(
+                                    modifier = Modifier
+                                        .weight(proteinWeight)
+                                        .fillMaxHeight()
+                                        .background(proteinColor)
+                                )
                             } else {
-                                Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant))
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                                )
                             }
                         }
                     }
                 }
             }
 
-            Button(
+            QuotaFitPrimaryButton(
+                text = stringResource(id = R.string.save_portion),
                 onClick = { onConfirmSelection(product.id, viewModel.servings) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 24.dp)
-                    .height(56.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676))
-            ) {
-                Text(stringResource(id = R.string.save_portion), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.Black)
-            }
+                modifier = Modifier.padding(vertical = 24.dp)
+            )
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MacroLegendItem(color: Color, label: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(color)
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 
@@ -217,7 +223,8 @@ fun RulerPortionPicker(
                 firstVisible + (offset / itemWidthPx)
             }.collect { virtualIndex ->
                 val calculatedValue = virtualIndex / 10.0
-                val rounded = String.format(Locale.US, "%.1f", calculatedValue).toDouble() // Стабільний крок 0.1
+                val rounded = String.format(Locale.US, "%.1f", calculatedValue)
+                    .toDouble()
                 if (rounded != currentValue && rounded <= (maxStep / 10.0)) {
                     onValueChange(rounded)
                 }
@@ -286,7 +293,10 @@ fun RulerPortionPicker(
                 .width(3.dp)
                 .height(32.dp)
                 .align(Alignment.TopCenter)
-                .background(Color(0xFF00E676), shape = RoundedCornerShape(1.dp))
+                .background(
+                    colorResource(id = R.color.qf_green_primary),
+                    shape = RoundedCornerShape(1.dp)
+                )
         )
     }
 }

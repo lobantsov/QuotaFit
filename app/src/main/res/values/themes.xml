@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="Theme.QuotaFit" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/qf_green_primary</item>
+        <item name="colorPrimaryDark">@color/qf_background_dark</item>
+        <item name="colorAccent">@color/qf_purple_secondary</item>
 
-    <style name="Theme.QuotaFit" parent="Theme.AppCompat.DayNight.NoActionBar" />
+        <item name="android:windowBackground">@color/qf_background_dark</item>
+        <item name="android:colorBackground">@color/qf_background_dark</item>
+
+        <item name="android:statusBarColor">@color/qf_background_dark</item>
+    </style>
 </resources>
