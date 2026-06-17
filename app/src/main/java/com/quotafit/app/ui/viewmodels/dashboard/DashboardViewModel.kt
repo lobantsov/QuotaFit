@@ -2,16 +2,19 @@ package com.quotafit.app.ui.viewmodels.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.domain.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.util.Calendar
 import javax.inject.Inject
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val productDao: ProductDao
 ) : ViewModel() {
 
     private val _targetCalories = MutableStateFlow(0)
@@ -26,17 +29,62 @@ class DashboardViewModel @Inject constructor(
     private val _targetCarbs = MutableStateFlow(0)
     val targetCarbs = _targetCarbs.asStateFlow()
 
-    private val _consumedCalories = MutableStateFlow(0)
-    val consumedCalories = _consumedCalories.asStateFlow()
+    private val dayBounds = flow<Pair<Long, Long>> {
+        val calendar = Calendar.getInstance()
 
-    private val _consumedProtein = MutableStateFlow(0)
-    val consumedProtein = _consumedProtein.asStateFlow()
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        val start = calendar.timeInMillis
 
-    private val _consumedFats = MutableStateFlow(0)
-    val consumedFats = _consumedFats.asStateFlow()
+        calendar.set(Calendar.HOUR_OF_DAY, 23)
+        calendar.set(Calendar.MINUTE, 59)
+        calendar.set(Calendar.SECOND, 59)
+        calendar.set(Calendar.MILLISECOND, 999)
+        val end = calendar.timeInMillis
 
-    private val _consumedCarbs = MutableStateFlow(0)
-    val consumedCarbs = _consumedCarbs.asStateFlow()
+        emit(Pair(start, end))
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val todaysLogs = dayBounds.flatMapLatest { (start, end) ->
+        productDao.getMealLogsForDay(start, end)
+    }
+
+    private val allProducts = productDao.getAllProducts()
+
+    private val consumedNutrition = todaysLogs.combine(allProducts) { logs, products ->
+        var calories = 0.0
+        var proteins = 0.0
+        var fats = 0.0
+        var carbs = 0.0
+
+        logs.forEach { log ->
+            val product = products.find { it.id == log.productId }
+            if (product != null) {
+                val ratio = log.weightGrams / 100.0
+                calories += product.calories * ratio
+                proteins += product.proteins * ratio
+                fats += product.fats * ratio
+                carbs += product.carbohydrates * ratio
+            }
+        }
+
+        NutritionSummary(calories.toInt(), proteins.toInt(), fats.toInt(), carbs.toInt())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), NutritionSummary(0, 0, 0, 0))
+
+    val consumedCalories = consumedNutrition.map { it.calories }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    val consumedProtein = consumedNutrition.map { it.proteins }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    val consumedFats = consumedNutrition.map { it.fats }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    val consumedCarbs = consumedNutrition.map { it.carbohydrates }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     init {
         loadUserData()
@@ -49,7 +97,6 @@ class DashboardViewModel @Inject constructor(
                     val calories = userRepository.calculateDailyCalories(it)
                     _targetCalories.value = calories
 
-                    // Розрахунок БЖВ: Білки (30%), Жири (30%), Вуглеводи (40%)
                     _targetProtein.value = ((calories * 0.30) / 4).toInt()
                     _targetFats.value = ((calories * 0.30) / 9).toInt()
                     _targetCarbs.value = ((calories * 0.40) / 4).toInt()
@@ -58,3 +105,10 @@ class DashboardViewModel @Inject constructor(
         }
     }
 }
+
+data class NutritionSummary(
+    val calories: Int,
+    val proteins: Int,
+    val fats: Int,
+    val carbohydrates: Int
+)

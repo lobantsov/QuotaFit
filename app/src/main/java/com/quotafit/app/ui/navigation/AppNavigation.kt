@@ -28,7 +28,6 @@ import com.quotafit.app.ui.screens.settings.SettingsScreen
 import com.quotafit.app.ui.screens.target.EditTargetScreen
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 
-
 @Composable
 fun AppNavigation(
     mainViewModel: MainViewModel = hiltViewModel()
@@ -84,20 +83,36 @@ fun AppNavigation(
 
             composable("food_detail") {
                 FoodDetailScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onNavigateToEditTarget = {
-                        navController.navigate("edit_target")
-                    },
-                    onNavigateToAddFood = {
-                        navController.navigate("add_food")
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToEditTarget = { navController.navigate("edit_target") },
+                    onNavigateToAddFood = { navController.navigate("add_food") },
+                    onAddFoodToMeal = { time, logIds ->
+                        val idsStr = logIds.joinToString(",")
+                        navController.navigate("add_food?time=$time&logIds=$idsStr")
                     }
                 )
             }
-            composable("add_food") { backStackEntry ->
+
+            composable(
+                route = "add_food?time={time}&logIds={logIds}",
+                arguments = listOf(
+                    navArgument("time") { type = NavType.StringType; nullable = true },
+                    navArgument("logIds") { type = NavType.StringType; nullable = true }
+                )
+            ) { backStackEntry ->
+                val time = backStackEntry.arguments?.getString("time")
+                val logIdsStr = backStackEntry.arguments?.getString("logIds")
+
+                val logIds = logIdsStr?.split(",")?.mapNotNull { it.toLongOrNull() } ?: emptyList()
+
                 val viewModel: AddFoodViewModel = hiltViewModel(backStackEntry)
                 val savedStateHandle = backStackEntry.savedStateHandle
+
+                LaunchedEffect(logIds) {
+                    if (logIds.isNotEmpty()) {
+                        viewModel.loadMealLogs(logIds)
+                    }
+                }
 
                 val returnedId by savedStateHandle.getStateFlow<Long?>("returned_product_id", null).collectAsState()
                 val returnedServings by savedStateHandle.getStateFlow<Double?>("returned_servings", null).collectAsState()
@@ -116,13 +131,29 @@ fun AppNavigation(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToCreateFood = { id -> navController.navigate("create_food?productId=$id") },
                     onNavigateToSetPortion = { id -> navController.navigate("set_portion/$id") },
-                    onNavigateToLogMeal = { navController.navigate("log_meal") },
+                    onNavigateToLogMeal = {
+                        if (time != null) {
+                            navController.navigate("log_meal?time=$time")
+                        } else {
+                            navController.navigate("log_meal")
+                        }
+                    },
                     viewModel = viewModel
                 )
             }
 
-            composable("log_meal") {
-                val previousEntry = remember(it) { navController.previousBackStackEntry }
+            composable(
+                route = "log_meal?time={time}",
+                arguments = listOf(
+                    navArgument("time") {
+                        type = NavType.StringType
+                        nullable = true
+                    }
+                )
+            ) { backStackEntry ->
+                val time = backStackEntry.arguments?.getString("time")
+                val previousEntry = remember(backStackEntry) { navController.previousBackStackEntry }
+
                 if (previousEntry != null) {
                     val sharedViewModel: AddFoodViewModel = hiltViewModel(previousEntry)
 
@@ -132,7 +163,8 @@ fun AppNavigation(
                         onDone = {
                             navController.popBackStack(Screen.Dashboard.route, inclusive = false)
                         },
-                        viewModel = sharedViewModel
+                        viewModel = sharedViewModel,
+                        initialTime = time
                     )
                 }
             }

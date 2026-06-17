@@ -34,17 +34,17 @@ fun LogMealScreen(
     onNavigateBack: () -> Unit,
     onAddMoreFood: () -> Unit,
     onDone: () -> Unit,
-    viewModel: AddFoodViewModel
+    viewModel: AddFoodViewModel,
+    initialTime: String? = null
 ) {
     val selectedProducts by viewModel.selectedProducts.collectAsState()
     val allProducts by viewModel.products.collectAsState()
     val context = LocalContext.current
 
-    // Ініціалізація поточного часу
     val calendar = remember { Calendar.getInstance() }
     var mealTime by remember {
         mutableStateOf(
-            String.format(
+            initialTime ?: String.format(
                 Locale.US,
                 "%02d:%02d",
                 calendar.get(Calendar.HOUR_OF_DAY),
@@ -53,7 +53,6 @@ fun LogMealScreen(
         )
     }
 
-    // Налаштування тайм-пікера
     val timePickerDialog = remember {
         TimePickerDialog(
             context,
@@ -62,7 +61,7 @@ fun LogMealScreen(
             },
             calendar.get(Calendar.HOUR_OF_DAY),
             calendar.get(Calendar.MINUTE),
-            true // 24-годинний формат
+            true
         )
     }
 
@@ -110,7 +109,6 @@ fun LogMealScreen(
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Кнопка з часом (Викликає TimePicker)
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -331,7 +329,10 @@ fun LogMealScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Button(
-                    onClick = onDone,
+                    onClick = {
+                        viewModel.saveLoggedMeal(mealTime)
+                        onDone()
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 24.dp)
@@ -340,7 +341,7 @@ fun LogMealScreen(
                     shape = RoundedCornerShape(24.dp)
                 ) {
                     Text(
-                        stringResource(id = R.string.done),
+                        text = stringResource(id = R.string.done),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.Black,
