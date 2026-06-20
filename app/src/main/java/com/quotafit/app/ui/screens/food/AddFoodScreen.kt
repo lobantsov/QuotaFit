@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
+import com.quotafit.app.ui.components.QuotaFitPrimaryButton
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -142,24 +143,14 @@ fun AddFoodScreen(
                     color = MaterialTheme.colorScheme.background,
                     tonalElevation = 8.dp
                 ) {
-                    Button(
+                    QuotaFitPrimaryButton(
+                        text = stringResource(id = R.string.btn_next),
                         onClick = onNavigateToLogMeal,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
-                            .height(50.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colorResource(id = R.color.qf_card_dark),
-                            contentColor = Color.White
-                        ),
-                        shape = RoundedCornerShape(24.dp)
-                    ) {
-                        Text(
-                            text = stringResource(id = R.string.btn_next),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                            .navigationBarsPadding()
+                            .padding(16.dp)
+                    )
                 }
             }
         }

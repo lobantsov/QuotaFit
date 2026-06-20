@@ -16,9 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -116,12 +114,12 @@ fun LogMealScreen(
                     .width(180.dp)
                     .height(46.dp)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(colorResource(id = R.color.qf_surface_dark))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable { timePickerDialog.show() }
             ) {
                 Text(
                     text = mealTime,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -132,7 +130,10 @@ fun LogMealScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = colorResource(id = R.color.qf_card_dark))
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
@@ -142,8 +143,7 @@ fun LogMealScreen(
                             )
                         }",
                         fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -154,7 +154,7 @@ fun LogMealScreen(
                             totalProtein
                         ),
                         fontSize = 13.sp,
-                        color = Color.Gray
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -163,7 +163,7 @@ fun LogMealScreen(
                 Text(
                     text = stringResource(id = R.string.foods),
                     fontSize = 14.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp)
@@ -174,7 +174,9 @@ fun LogMealScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = colorResource(id = R.color.qf_card_dark))
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    )
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         selectedProducts.forEach { (id, servings) ->
@@ -191,7 +193,6 @@ fun LogMealScreen(
                                         Text(
                                             text = prod.name,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = Color.White,
                                             fontSize = 15.sp
                                         )
                                         Text(
@@ -203,7 +204,7 @@ fun LogMealScreen(
                                                 stringResource(id = R.string.serving_suffix)
                                             ),
                                             fontSize = 12.sp,
-                                            color = Color.Gray
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
 
@@ -221,13 +222,13 @@ fun LogMealScreen(
                                             },
                                             modifier = Modifier.size(32.dp),
                                             colors = IconButtonDefaults.filledIconButtonColors(
-                                                containerColor = colorResource(id = R.color.qf_surface_dark)
+                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         ) {
                                             Icon(
                                                 Icons.Default.Remove,
                                                 contentDescription = "Decrease",
-                                                tint = Color.White,
                                                 modifier = Modifier.size(16.dp)
                                             )
                                         }
@@ -241,20 +242,20 @@ fun LogMealScreen(
                                             },
                                             modifier = Modifier.size(32.dp),
                                             colors = IconButtonDefaults.filledIconButtonColors(
-                                                containerColor = colorResource(id = R.color.qf_surface_dark)
+                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         ) {
                                             Icon(
                                                 Icons.Default.Add,
                                                 contentDescription = "Increase",
-                                                tint = Color.White,
                                                 modifier = Modifier.size(16.dp)
                                             )
                                         }
                                     }
                                 }
                                 HorizontalDivider(
-                                    color = colorResource(id = R.color.qf_surface_dark),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                                     modifier = Modifier.padding(horizontal = 16.dp)
                                 )
                             }
@@ -270,20 +271,19 @@ fun LogMealScreen(
                         ) {
                             Text(
                                 text = stringResource(id = R.string.add_food),
-                                color = Color.White,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium
                             )
                             Icon(
                                 Icons.Default.Add,
                                 contentDescription = "Add",
-                                tint = Color.Gray,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
 
                         HorizontalDivider(
-                            color = colorResource(id = R.color.qf_surface_dark),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
 
@@ -297,14 +297,13 @@ fun LogMealScreen(
                         ) {
                             Text(
                                 text = stringResource(id = R.string.add_calories),
-                                color = Color.White,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium
                             )
                             Icon(
                                 Icons.Default.Add,
                                 contentDescription = "Add cal",
-                                tint = Color.Gray,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -318,13 +317,16 @@ fun LogMealScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C1C1E)),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ),
                     shape = RoundedCornerShape(24.dp)
                 ) {
                     Text(
                         stringResource(id = R.string.save_as_custom_meal),
-                        color = Color.White,
-                        fontSize = 14.sp
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
                     )
                 }
 
