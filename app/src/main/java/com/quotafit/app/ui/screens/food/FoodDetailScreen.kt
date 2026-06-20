@@ -352,10 +352,9 @@ fun FoodDetailScreen(
                                         },
                                         onClick = {
                                             if (selectedGroups.isNotEmpty()) {
-                                                selectedGroups =
-                                                    if (isSelected) selectedGroups - group.timeString else selectedGroups + group.timeString
+                                                selectedGroups = if (isSelected) selectedGroups - group.timeString else selectedGroups + group.timeString
                                             } else {
-                                                onAddFoodToMeal(group.timeString, group.logIds)
+                                                onAddFoodToMeal(group.timeString, emptyList())
                                             }
                                         }
                                     )
@@ -366,7 +365,7 @@ fun FoodDetailScreen(
                                     modifier = Modifier
                                         .size(64.dp)
                                         .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.surfaceVariant), // Світло-сірий у світлій, темний у темній
+                                        .background(MaterialTheme.colorScheme.surfaceVariant),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Column(
@@ -437,7 +436,7 @@ fun FoodDetailScreen(
                                         onClick = {
                                             if (selectedGroups.isEmpty()) onAddFoodToMeal(
                                                 group.timeString,
-                                                group.logIds
+                                                emptyList()
                                             )
                                         },
                                         enabled = selectedGroups.isEmpty()

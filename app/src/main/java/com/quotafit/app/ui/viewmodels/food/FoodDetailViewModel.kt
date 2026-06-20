@@ -24,6 +24,16 @@ data class MealGroupUiItem(
     val logIds: List<Long>
 )
 
+private data class MappedLog(
+    val logId: Long,
+    val timeString: String,
+    val calories: Int,
+    val carbs: Int,
+    val fats: Int,
+    val protein: Int,
+    val name: String
+)
+
 data class DailyNutritionSummary(
     val consumedCalories: Int = 0,
     val consumedCarbs: Int = 0,
@@ -91,17 +101,29 @@ class FoodDetailViewModel @Inject constructor(
 
     val mealGroupsUiList = dailyLogs.combine(allProducts) { logs, products ->
         val mappedLogs = logs.mapNotNull { log ->
-            val product = products.find { it.id == log.productId } ?: return@mapNotNull null
-            val ratio = log.weightGrams / 100.0
+            if (log.productId != null) {
+                val product = products.find { it.id == log.productId } ?: return@mapNotNull null
+                val ratio = log.weightGrams / 100.0
 
-            object {
-                val logId = log.id
-                val timeString = timeFormatter.format(log.timestamp)
-                val calories = (product.calories * ratio).toInt()
-                val carbs = (product.carbohydrates * ratio).toInt()
-                val fats = (product.fats * ratio).toInt()
-                val protein = (product.proteins * ratio).toInt()
-                val name = product.name
+                MappedLog(
+                    logId = log.id,
+                    timeString = timeFormatter.format(log.timestamp),
+                    calories = (product.calories * ratio).toInt(),
+                    carbs = (product.carbohydrates * ratio).toInt(),
+                    fats = (product.fats * ratio).toInt(),
+                    protein = (product.proteins * ratio).toInt(),
+                    name = product.name
+                )
+            } else {
+                MappedLog(
+                    logId = log.id,
+                    timeString = timeFormatter.format(log.timestamp),
+                    calories = (log.customCalories ?: 0.0).toInt(),
+                    carbs = (log.customCarbohydrates ?: 0.0).toInt(),
+                    fats = (log.customFats ?: 0.0).toInt(),
+                    protein = (log.customProteins ?: 0.0).toInt(),
+                    name = "Швидке КБЖВ"
+                )
             }
         }
 
@@ -125,13 +147,20 @@ class FoodDetailViewModel @Inject constructor(
         var carbs = 0.0
 
         logs.forEach { log ->
-            val product = products.find { it.id == log.productId }
-            if (product != null) {
-                val ratio = log.weightGrams / 100.0
-                calories += product.calories * ratio
-                proteins += product.proteins * ratio
-                fats += product.fats * ratio
-                carbs += product.carbohydrates * ratio
+            if (log.productId != null) {
+                val product = products.find { it.id == log.productId }
+                if (product != null) {
+                    val ratio = log.weightGrams / 100.0
+                    calories += product.calories * ratio
+                    proteins += product.proteins * ratio
+                    fats += product.fats * ratio
+                    carbs += product.carbohydrates * ratio
+                }
+            } else {
+                calories += log.customCalories ?: 0.0
+                proteins += log.customProteins ?: 0.0
+                fats += log.customFats ?: 0.0
+                carbs += log.customCarbohydrates ?: 0.0
             }
         }
 
