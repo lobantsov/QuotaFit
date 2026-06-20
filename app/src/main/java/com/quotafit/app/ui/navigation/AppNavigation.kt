@@ -22,6 +22,7 @@ import com.quotafit.app.ui.screens.food.AddFoodScreen
 import com.quotafit.app.ui.screens.food.CreateFoodScreen
 import com.quotafit.app.ui.screens.food.FoodDetailScreen
 import com.quotafit.app.ui.screens.food.LogMealScreen
+import com.quotafit.app.ui.screens.food.QuickAddMacroScreen
 import com.quotafit.app.ui.screens.food.SetPortionScreen
 import com.quotafit.app.ui.screens.onboarding.OnboardingScreen
 import com.quotafit.app.ui.screens.settings.SettingsScreen
@@ -93,6 +94,18 @@ fun AppNavigation(
                 )
             }
 
+            composable("quick_add_macro") {
+                val viewModel: AddFoodViewModel = hiltViewModel()
+
+                QuickAddMacroScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onSave = { cal, p, f, c ->
+                        viewModel.saveQuickMacrosLog(cal, p, f, c)
+                        navController.popBackStack("food_detail", inclusive = false)
+                    }
+                )
+            }
+
             composable(
                 route = "add_food?time={time}&logIds={logIds}",
                 arguments = listOf(
@@ -114,8 +127,12 @@ fun AppNavigation(
                     }
                 }
 
-                val returnedId by savedStateHandle.getStateFlow<Long?>("returned_product_id", null).collectAsState()
-                val returnedServings by savedStateHandle.getStateFlow<Double?>("returned_servings", null).collectAsState()
+                val returnedId by savedStateHandle.getStateFlow<Long?>("returned_product_id", null)
+                    .collectAsState()
+                val returnedServings by savedStateHandle.getStateFlow<Double?>(
+                    "returned_servings",
+                    null
+                ).collectAsState()
 
                 LaunchedEffect(returnedId, returnedServings) {
                     val id = returnedId
@@ -138,6 +155,9 @@ fun AppNavigation(
                             navController.navigate("log_meal")
                         }
                     },
+                    onNavigateToQuickAdd = {
+                        navController.navigate("quick_add_macro")
+                    },
                     viewModel = viewModel
                 )
             }
@@ -152,7 +172,8 @@ fun AppNavigation(
                 )
             ) { backStackEntry ->
                 val time = backStackEntry.arguments?.getString("time")
-                val previousEntry = remember(backStackEntry) { navController.previousBackStackEntry }
+                val previousEntry =
+                    remember(backStackEntry) { navController.previousBackStackEntry }
 
                 if (previousEntry != null) {
                     val sharedViewModel: AddFoodViewModel = hiltViewModel(previousEntry)

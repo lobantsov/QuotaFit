@@ -33,7 +33,9 @@ class AddFoodViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun onSearchQueryChanged(query: String) { _searchQuery.value = query }
+    fun onSearchQueryChanged(query: String) {
+        _searchQuery.value = query
+    }
 
     fun selectProduct(productId: Long, servings: Double) {
         val current = _selectedProducts.value.toMutableMap()
@@ -78,7 +80,6 @@ class AddFoodViewModel @Inject constructor(
             val logsToSave = _selectedProducts.value.mapNotNull { (productId, servings) ->
                 val calculatedWeight = servings * 100.0
                 MealLogEntity(
-                    mealType = "Meal",
                     timestamp = targetTimestamp,
                     weightGrams = calculatedWeight,
                     productId = productId
@@ -97,6 +98,27 @@ class AddFoodViewModel @Inject constructor(
                 editingLogIds = emptyList()
                 isLoaded = false
             }
+        }
+    }
+
+    fun saveQuickMacrosLog(
+        calories: Double,
+        protein: Double,
+        fats: Double,
+        carbs: Double,
+    ) {
+        viewModelScope.launch {
+            val quickLog = MealLogEntity(
+                timestamp = System.currentTimeMillis(),
+                weightGrams = 1.0,
+                productId = null,
+                recipeId = null,
+                customCalories = calories,
+                customProteins = protein,
+                customFats = fats,
+                customCarbohydrates = carbs
+            )
+            productDao.insertMealLog(quickLog)
         }
     }
 }

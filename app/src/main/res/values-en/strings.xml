@@ -128,4 +128,7 @@
 
     <string name="items_selected">%1$d selected</string>
     <string name="no_search_results">No results found</string>
+
+    <string name="quick_add_title">Quick Macros</string>
+    <string name="quick_add_subtitle">Enter calories and macronutrients to add them directly to your diary.</string>
 </resources>

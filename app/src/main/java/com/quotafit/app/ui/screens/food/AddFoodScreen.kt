@@ -9,12 +9,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
@@ -24,28 +24,22 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
+import com.quotafit.app.ui.components.ActionItem
+import com.quotafit.app.ui.components.HighlightedText
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
+import com.quotafit.app.ui.components.QuotaFitSlidingTabs
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
@@ -54,6 +48,7 @@ fun AddFoodScreen(
     onNavigateToCreateFood: (Long) -> Unit,
     onNavigateToSetPortion: (Long) -> Unit,
     onNavigateToLogMeal: () -> Unit,
+    onNavigateToQuickAdd: () -> Unit,
     viewModel: AddFoodViewModel = hiltViewModel()
 ) {
     val pagerState = rememberPagerState(pageCount = { 2 })
@@ -265,19 +260,27 @@ fun AddFoodScreen(
                             )
 
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceEvenly
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 ActionItem(
                                     icon = Icons.Default.Search,
                                     text = stringResource(id = R.string.action_search),
-                                    onClick = { isSearchActive = true }
+                                    onClick = { isSearchActive = true },
+                                    modifier = Modifier.weight(1f)
                                 )
 
                                 ActionItem(
                                     icon = Icons.Default.Restaurant,
                                     text = stringResource(id = R.string.action_add_custom),
-                                    onClick = { }
+                                    onClick = { onNavigateToCreateFood(-1L) },
+                                    modifier = Modifier.weight(1f)
+                                )
+
+                                ActionItem(
+                                    icon = Icons.Default.Bolt,
+                                    text = stringResource(id = R.string.quick_add_title),
+                                    onClick = { onNavigateToQuickAdd() },
+                                    modifier = Modifier.weight(1f)
                                 )
                             }
                         }
@@ -287,7 +290,14 @@ fun AddFoodScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            SlidingTabs(pagerState = pagerState, coroutineScope = coroutineScope)
+            QuotaFitSlidingTabs(
+                pagerState = pagerState,
+                coroutineScope = coroutineScope,
+                titles = listOf(
+                    stringResource(id = R.string.tab_my_foods),
+                    stringResource(id = R.string.tab_my_meals)
+                )
+            )
 
             HorizontalPager(
                 state = pagerState,
@@ -421,139 +431,6 @@ fun AddFoodScreen(
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun HighlightedText(text: String, query: String, style: androidx.compose.ui.text.TextStyle) {
-    if (query.isBlank()) {
-        Text(text = text, style = style)
-        return
-    }
-
-    val startIndex = text.indexOf(query, ignoreCase = true)
-    if (startIndex >= 0) {
-        val annotatedString = buildAnnotatedString {
-            append(text.substring(0, startIndex))
-            withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) {
-                append(text.substring(startIndex, startIndex + query.length))
-            }
-            append(text.substring(startIndex + query.length))
-        }
-        Text(text = annotatedString, style = style)
-    } else {
-        Text(text = text, style = style)
-    }
-}
-
-@Composable
-fun ActionItem(icon: ImageVector, text: String, onClick: () -> Unit) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick() }
-            .padding(8.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = text,
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(32.dp)
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = text,
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium
-        )
-    }
-}
-
-@Composable
-fun SlidingTabs(
-    pagerState: PagerState,
-    coroutineScope: CoroutineScope
-) {
-    val density = LocalDensity.current
-    var tab0Width by remember { mutableStateOf(0.dp) }
-    var tab1Width by remember { mutableStateOf(0.dp) }
-    var tabHeight by remember { mutableStateOf(0.dp) }
-    val spacing = 8.dp
-
-    val page = pagerState.currentPage
-    val fraction by remember {
-        derivedStateOf { pagerState.currentPageOffsetFraction }
-    }
-    val targetPage = if (fraction > 0) (page + 1).coerceAtMost(1) else (page - 1).coerceAtLeast(0)
-
-    val currentWidth = if (page == 0) tab0Width else tab1Width
-    val targetWidth = if (targetPage == 0) tab0Width else tab1Width
-    val indicatorWidth = currentWidth + (targetWidth - currentWidth) * kotlin.math.abs(fraction)
-
-    val currentOffset = if (page == 0) 0.dp else (tab0Width + spacing)
-    val targetOffset = if (targetPage == 0) 0.dp else (tab0Width + spacing)
-    val indicatorOffset = currentOffset + (targetOffset - currentOffset) * kotlin.math.abs(fraction)
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-    ) {
-        if (tab0Width > 0.dp && tab1Width > 0.dp) {
-            Box(
-                modifier = Modifier
-                    .offset(x = indicatorOffset)
-                    .width(indicatorWidth)
-                    .height(tabHeight)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(24.dp))
-            )
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(24.dp))
-                    .clickable { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
-                    .onGloballyPositioned {
-                        val width = with(density) { it.size.width.toDp() }
-                        val height = with(density) { it.size.height.toDp() }
-                        if (tab0Width != width) tab0Width = width
-                        if (tabHeight != height) tabHeight = height
-                    }
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    text = stringResource(id = R.string.tab_my_foods),
-                    color = if (pagerState.currentPage == 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = if (pagerState.currentPage == 0) FontWeight.SemiBold else FontWeight.Normal,
-                    fontSize = 14.sp
-                )
-            }
-
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(24.dp))
-                    .clickable { coroutineScope.launch { pagerState.animateScrollToPage(1) } }
-                    .onGloballyPositioned {
-                        val width = with(density) { it.size.width.toDp() }
-                        val height = with(density) { it.size.height.toDp() }
-                        if (tab1Width != width) tab1Width = width
-                        if (tabHeight != height) tabHeight = height
-                    }
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    text = stringResource(id = R.string.tab_my_meals),
-                    color = if (pagerState.currentPage == 1) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = if (pagerState.currentPage == 1) FontWeight.SemiBold else FontWeight.Normal,
-                    fontSize = 14.sp
-                )
             }
         }
     }

@@ -128,4 +128,7 @@
 
     <string name="items_selected">Вибрано: %1$d</string>
     <string name="no_search_results">Нічого не знайдено</string>
+
+    <string name="quick_add_title">Швидке КБЖВ</string>
+    <string name="quick_add_subtitle">Введіть калорійність та макронутрієнти, щоб додати їх напряму в щоденник.</string>
 </resources>

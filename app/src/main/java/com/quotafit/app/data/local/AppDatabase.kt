@@ -23,7 +23,7 @@ import com.quotafit.app.data.local.entity.*
         SetLogEntity::class,
         UserEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

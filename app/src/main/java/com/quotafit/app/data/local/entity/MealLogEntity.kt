@@ -15,7 +15,6 @@ import androidx.room.PrimaryKey
 )
 data class MealLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val mealType: String,
     val timestamp: Long,
     val weightGrams: Double,
 
