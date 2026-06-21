@@ -86,8 +86,6 @@
     <string name="total_calories">Total Calories</string>
     <string name="foods">Foods</string>
     <string name="add_food">Add Food</string>
-    <string name="add_calories">Add Calories</string>
-    <string name="save_as_custom_meal">Save as Custom Meal</string>
     <string name="meal_summary_macros">Carbs %.1f g, Fats %.1f g, Protein %.1f g</string>
     <string name="food_item_summary">%1$d %2$s, %3$.1f %4$s</string>
     <string name="food_selected_subtitle">%1$d %2$s, %3$.2f %4$s</string>

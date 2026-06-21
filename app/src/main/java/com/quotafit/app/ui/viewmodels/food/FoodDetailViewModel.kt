@@ -15,6 +15,7 @@ import java.util.Locale
 import javax.inject.Inject
 
 data class MealGroupUiItem(
+    val groupId: String,
     val timeString: String,
     val totalCalories: Int,
     val totalCarbs: Int,
@@ -134,8 +135,9 @@ class FoodDetailViewModel @Inject constructor(
 
         mappedLogs.groupBy {
             if (it.isQuickLog) "${it.timeString}_quick_${it.logId}" else "${it.timeString}_normal"
-        }.map { (_, items) ->
+        }.map { (key, items) ->
             MealGroupUiItem(
+                groupId = key,
                 timeString = items.first().timeString,
                 totalCalories = items.sumOf { it.calories },
                 totalCarbs = items.sumOf { it.carbs },

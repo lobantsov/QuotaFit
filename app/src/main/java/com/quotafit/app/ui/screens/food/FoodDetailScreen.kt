@@ -275,7 +275,7 @@ fun FoodDetailScreen(
                         IconButton(
                             onClick = {
                                 val idsToDelete =
-                                    mealGroups.filter { selectedGroups.contains(it.timeString) }
+                                    mealGroups.filter { selectedGroups.contains(it.groupId) }
                                         .flatMap { it.logIds }
                                 viewModel.deleteMealGroups(idsToDelete)
                                 selectedGroups = emptySet()
@@ -328,7 +328,7 @@ fun FoodDetailScreen(
                         }
                     } else {
                         mealGroups.forEach { group ->
-                            val isSelected = selectedGroups.contains(group.timeString)
+                            val isSelected = selectedGroups.contains(group.groupId)
 
                             MealGroupItem(
                                 group = group,
@@ -336,12 +336,12 @@ fun FoodDetailScreen(
                                 isSelectionModeActive = selectedGroups.isNotEmpty(),
                                 onLongClick = {
                                     if (!isSelected) selectedGroups =
-                                        selectedGroups + group.timeString
+                                        selectedGroups + group.groupId
                                 },
                                 onClick = {
                                     if (selectedGroups.isNotEmpty()) {
                                         selectedGroups =
-                                            if (isSelected) selectedGroups - group.timeString else selectedGroups + group.timeString
+                                            if (isSelected) selectedGroups - group.groupId else selectedGroups + group.groupId
                                     } else {
                                         if (group.isQuickLogGroup) {
                                             onEditQuickMacro(group.logIds.first())

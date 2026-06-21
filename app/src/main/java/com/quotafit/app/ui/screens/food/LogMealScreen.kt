@@ -1,6 +1,5 @@
 package com.quotafit.app.ui.screens.food
 
-import android.app.TimePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,14 +14,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
+import com.quotafit.app.ui.components.QuotaFitTimePicker
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 import java.util.Calendar
 import java.util.Locale
@@ -38,7 +36,6 @@ fun LogMealScreen(
 ) {
     val selectedProducts by viewModel.selectedProducts.collectAsState()
     val allProducts by viewModel.products.collectAsState()
-    val context = LocalContext.current
 
     val calendar = remember { Calendar.getInstance() }
     var mealTime by remember {
@@ -49,18 +46,6 @@ fun LogMealScreen(
                 calendar.get(Calendar.HOUR_OF_DAY),
                 calendar.get(Calendar.MINUTE)
             )
-        )
-    }
-
-    val timePickerDialog = remember {
-        TimePickerDialog(
-            context,
-            { _, hour: Int, minute: Int ->
-                mealTime = String.format(Locale.US, "%02d:%02d", hour, minute)
-            },
-            calendar.get(Calendar.HOUR_OF_DAY),
-            calendar.get(Calendar.MINUTE),
-            true
         )
     }
 
@@ -108,22 +93,10 @@ fun LogMealScreen(
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .width(180.dp)
-                    .height(46.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable { timePickerDialog.show() }
-            ) {
-                Text(
-                    text = mealTime,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+            QuotaFitTimePicker(
+                timeString = mealTime,
+                onTimeSelected = { newTime -> mealTime = newTime }
+            )
 
             Spacer(modifier = Modifier.height(28.dp))
 
@@ -138,12 +111,11 @@ fun LogMealScreen(
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
                         text = "${stringResource(id = R.string.total_calories)}: $totalCalories ${
-                            stringResource(
-                                id = R.string.calories_suffix
-                            )
+                            stringResource(id = R.string.calories_suffix)
                         }",
                         fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -193,7 +165,8 @@ fun LogMealScreen(
                                         Text(
                                             text = prod.name,
                                             fontWeight = FontWeight.SemiBold,
-                                            fontSize = 15.sp
+                                            fontSize = 15.sp,
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = stringResource(
@@ -214,10 +187,7 @@ fun LogMealScreen(
                                     ) {
                                         FilledIconButton(
                                             onClick = {
-                                                if (servings > 0.1) viewModel.selectProduct(
-                                                    id,
-                                                    servings - 0.1
-                                                )
+                                                if (servings > 0.1) viewModel.selectProduct(id, servings - 0.1)
                                                 else viewModel.deselectProduct(id)
                                             },
                                             modifier = Modifier.size(32.dp),
@@ -234,12 +204,7 @@ fun LogMealScreen(
                                         }
 
                                         FilledIconButton(
-                                            onClick = {
-                                                viewModel.selectProduct(
-                                                    id,
-                                                    servings + 0.1
-                                                )
-                                            },
+                                            onClick = { viewModel.selectProduct(id, servings + 0.1) },
                                             modifier = Modifier.size(32.dp),
                                             colors = IconButtonDefaults.filledIconButtonColors(
                                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -272,7 +237,8 @@ fun LogMealScreen(
                             Text(
                                 text = stringResource(id = R.string.add_food),
                                 fontSize = 15.sp,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Icon(
                                 Icons.Default.Add,
@@ -281,53 +247,7 @@ fun LogMealScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                         }
-
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { /* todo логіка для кастомних калорій */ }
-                                .padding(horizontal = 16.dp, vertical = 16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(id = R.string.add_calories),
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Icon(
-                                Icons.Default.Add,
-                                contentDescription = "Add cal",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
                     }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Button(
-                    onClick = { /* todo логіка збереження як кастомного шаблону */ },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    ),
-                    shape = RoundedCornerShape(24.dp)
-                ) {
-                    Text(
-                        stringResource(id = R.string.save_as_custom_meal),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium
-                    )
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
