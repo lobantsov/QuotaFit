@@ -56,9 +56,16 @@ class AddFoodViewModel @Inject constructor(
 
         viewModelScope.launch {
             val logs = productDao.getMealLogsByIds(logIds)
-            val newSelected = logs.mapNotNull { log ->
-                log.productId?.let { id -> id to (log.weightGrams / 100.0) }
-            }.toMap()
+
+            val newSelected = mutableMapOf<Long, Double>()
+
+            logs.forEach { log ->
+                log.productId?.let { id ->
+                    val servings = log.weightGrams / 100.0
+                    newSelected[id] = (newSelected[id] ?: 0.0) + servings
+                }
+            }
+
             _selectedProducts.value = newSelected
         }
     }
@@ -101,24 +108,58 @@ class AddFoodViewModel @Inject constructor(
         }
     }
 
+    suspend fun getQuickMacroLog(logId: Long): MealLogEntity? {
+        return productDao.getMealLogById(logId)
+    }
+
     fun saveQuickMacrosLog(
-        calories: Double,
-        protein: Double,
-        fats: Double,
-        carbs: Double,
+        cal: Double,
+        p: Double,
+        f: Double,
+        c: Double,
+        timeString: String,
+        logId: Long?
     ) {
         viewModelScope.launch {
-            val quickLog = MealLogEntity(
-                timestamp = System.currentTimeMillis(),
-                weightGrams = 1.0,
-                productId = null,
-                recipeId = null,
-                customCalories = calories,
-                customProteins = protein,
-                customFats = fats,
-                customCarbohydrates = carbs
-            )
-            productDao.insertMealLog(quickLog)
+            val parts = timeString.split(":")
+            val hour = parts.getOrNull(0)?.toIntOrNull() ?: 0
+            val minute = parts.getOrNull(1)?.toIntOrNull() ?: 0
+
+            if (logId != null) {
+                val existingLog = productDao.getMealLogById(logId)
+                if (existingLog != null) {
+                    val calendar = Calendar.getInstance()
+                    calendar.timeInMillis = existingLog.timestamp
+                    calendar.set(Calendar.HOUR_OF_DAY, hour)
+                    calendar.set(Calendar.MINUTE, minute)
+
+                    val updatedLog = existingLog.copy(
+                        timestamp = calendar.timeInMillis,
+                        customCalories = cal,
+                        customProteins = p,
+                        customFats = f,
+                        customCarbohydrates = c
+                    )
+                    productDao.updateMealLog(updatedLog)
+                }
+            } else {
+                val calendar = Calendar.getInstance()
+                calendar.set(Calendar.HOUR_OF_DAY, hour)
+                calendar.set(Calendar.MINUTE, minute)
+                calendar.set(Calendar.SECOND, 0)
+
+                val newLog = MealLogEntity(
+                    timestamp = calendar.timeInMillis,
+                    weightGrams = 1.0,
+                    productId = null,
+                    recipeId = null,
+                    customCalories = cal,
+                    customProteins = p,
+                    customFats = f,
+                    customCarbohydrates = c
+                )
+                productDao.insertMealLog(newLog)
+            }
         }
     }
 }

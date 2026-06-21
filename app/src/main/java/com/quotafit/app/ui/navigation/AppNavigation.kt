@@ -90,17 +90,34 @@ fun AppNavigation(
                     onAddFoodToMeal = { time, logIds ->
                         val idsStr = logIds.joinToString(",")
                         navController.navigate("add_food?time=$time&logIds=$idsStr")
+                    },
+                    onEditMeal = { logIds ->
+                        val idsStr = logIds.joinToString(",")
+                        navController.navigate("add_food?logIds=$idsStr")
+                    },
+                    onEditQuickMacro = { logId ->
+                        navController.navigate("quick_add_macro?logId=$logId")
                     }
                 )
             }
 
-            composable("quick_add_macro") {
+            composable(
+                route = "quick_add_macro?logId={logId}",
+                arguments = listOf(
+                    navArgument("logId") { type = NavType.StringType; nullable = true }
+                )
+            ) { backStackEntry ->
+                val logIdStr = backStackEntry.arguments?.getString("logId")
+                val logId = logIdStr?.toLongOrNull()
+
                 val viewModel: AddFoodViewModel = hiltViewModel()
 
                 QuickAddMacroScreen(
+                    logId = logId,
+                    viewModel = viewModel,
                     onNavigateBack = { navController.popBackStack() },
-                    onSave = { cal, p, f, c ->
-                        viewModel.saveQuickMacrosLog(cal, p, f, c)
+                    onSave = { cal, p, f, c, time ->
+                        viewModel.saveQuickMacrosLog(cal, p, f, c, time, logId)
                         navController.popBackStack("food_detail", inclusive = false)
                     }
                 )

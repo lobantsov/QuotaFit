@@ -3,7 +3,6 @@ package com.quotafit.app.ui.screens.food
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -22,17 +21,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
+import com.quotafit.app.ui.components.MealGroupItem
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitMacroCircle
 import com.quotafit.app.ui.viewmodels.food.FoodDetailViewModel
@@ -46,6 +42,8 @@ fun FoodDetailScreen(
     onNavigateToEditTarget: () -> Unit,
     onNavigateToAddFood: () -> Unit,
     onAddFoodToMeal: (String, List<Long>) -> Unit,
+    onEditMeal: (List<Long>) -> Unit,
+    onEditQuickMacro: (Long) -> Unit,
     viewModel: FoodDetailViewModel = hiltViewModel()
 ) {
     var showMenu by remember { mutableStateOf(false) }
@@ -329,130 +327,34 @@ fun FoodDetailScreen(
                             )
                         }
                     } else {
-                        val pLabel = stringResource(id = R.string.macro_protein_short)
-                        val fLabel = stringResource(id = R.string.macro_fat_short)
-                        val cLabel = stringResource(id = R.string.macro_carb_short)
-
                         mealGroups.forEach { group ->
                             val isSelected = selectedGroups.contains(group.timeString)
 
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(
-                                        if (isSelected) MaterialTheme.colorScheme.surfaceVariant.copy(
-                                            alpha = 0.8f
-                                        ) else Color.Transparent
-                                    )
-                                    .combinedClickable(
-                                        onLongClick = {
-                                            if (!isSelected) selectedGroups =
-                                                selectedGroups + group.timeString
-                                        },
-                                        onClick = {
-                                            if (selectedGroups.isNotEmpty()) {
-                                                selectedGroups = if (isSelected) selectedGroups - group.timeString else selectedGroups + group.timeString
-                                            } else {
-                                                onAddFoodToMeal(group.timeString, emptyList())
-                                            }
+                            MealGroupItem(
+                                group = group,
+                                isSelected = isSelected,
+                                isSelectionModeActive = selectedGroups.isNotEmpty(),
+                                onLongClick = {
+                                    if (!isSelected) selectedGroups =
+                                        selectedGroups + group.timeString
+                                },
+                                onClick = {
+                                    if (selectedGroups.isNotEmpty()) {
+                                        selectedGroups =
+                                            if (isSelected) selectedGroups - group.timeString else selectedGroups + group.timeString
+                                    } else {
+                                        if (group.isQuickLogGroup) {
+                                            onEditQuickMacro(group.logIds.first())
+                                        } else {
+                                            onEditMeal(group.logIds)
                                         }
-                                    )
-                                    .padding(vertical = 12.dp, horizontal = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(64.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center,
-                                        modifier = Modifier.padding(4.dp)
-                                    ) {
-                                        Text(
-                                            text = "${group.totalCalories}",
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 15.sp,
-                                            maxLines = 1,
-                                            textAlign = TextAlign.Center
-                                        )
-                                        Text(
-                                            text = stringResource(id = R.string.calories_suffix),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                                alpha = 0.7f
-                                            ), // Адаптивний сірий
-                                            fontSize = 10.sp,
-                                            maxLines = 1,
-                                            textAlign = TextAlign.Center
-                                        )
+                                    }
+                                },
+                                onAddClick = {
+                                    if (selectedGroups.isEmpty()) {
+                                        onAddFoodToMeal(group.timeString, emptyList())
                                     }
                                 }
-
-                                Spacer(modifier = Modifier.width(10.dp))
-
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = group.timeString,
-                                        color = Color.White,
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = group.foodsList,
-                                        color = Color.Gray,
-                                        fontSize = 13.sp,
-                                        maxLines = 2,
-                                        lineHeight = 16.sp,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-
-                                    Text(
-                                        text = "$pLabel:${group.totalProtein}g • $fLabel:${group.totalFats}g • $cLabel:${group.totalCarbs}g",
-                                        color = colorResource(id = R.color.qf_text_gray_light),
-                                        fontSize = 11.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-
-                                Spacer(modifier = Modifier.width(8.dp))
-
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(
-                                        modifier = Modifier
-                                            .width(1.dp)
-                                            .height(32.dp)
-                                            .background(colorResource(id = R.color.qf_divider_dark))
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    IconButton(
-                                        onClick = {
-                                            if (selectedGroups.isEmpty()) onAddFoodToMeal(
-                                                group.timeString,
-                                                emptyList()
-                                            )
-                                        },
-                                        enabled = selectedGroups.isEmpty()
-                                    ) {
-                                        Icon(
-                                            Icons.Default.Add,
-                                            contentDescription = stringResource(id = R.string.action_add_to_meal),
-                                            tint = if (selectedGroups.isEmpty()) Color.Gray else Color.DarkGray
-                                        )
-                                    }
-                                }
-                            }
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(
-                                    alpha = 0.3f
-                                )
                             )
                         }
                     }

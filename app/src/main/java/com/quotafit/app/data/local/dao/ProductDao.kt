@@ -37,4 +37,10 @@ interface ProductDao {
 
     @Query("SELECT * FROM meal_logs WHERE id IN (:logIds)")
     suspend fun getMealLogsByIds(logIds: List<Long>): List<MealLogEntity>
+
+    @Query("SELECT * FROM meal_logs WHERE id = :logId LIMIT 1")
+    suspend fun getMealLogById(logId: Long): MealLogEntity?
+
+    @Update
+    suspend fun updateMealLog(mealLog: MealLogEntity)
 }
