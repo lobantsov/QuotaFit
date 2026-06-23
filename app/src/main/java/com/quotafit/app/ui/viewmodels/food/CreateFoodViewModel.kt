@@ -44,10 +44,10 @@ class CreateFoodViewModel @Inject constructor(
 
             product?.let {
                 foodName = it.name
-                calories = it.calories.toInt().toString()
-                protein = it.proteins.toInt().toString()
-                fats = it.fats.toInt().toString()
-                carbs = it.carbohydrates.toInt().toString()
+                calories = String.format(java.util.Locale.US, "%.2f", it.calories).trimEnd('0').trimEnd('.')
+                protein = String.format(java.util.Locale.US, "%.2f", it.proteins).trimEnd('0').trimEnd('.')
+                fats = String.format(java.util.Locale.US, "%.2f", it.fats).trimEnd('0').trimEnd('.')
+                carbs = String.format(java.util.Locale.US, "%.2f", it.carbohydrates).trimEnd('0').trimEnd('.')
             }
         }
     }

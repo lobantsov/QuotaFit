@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitTextField
@@ -64,28 +65,32 @@ fun EditTargetScreen(
             QuotaFitTextField(
                 value = calories,
                 onValueChange = { calories = it },
-                label = stringResource(id = R.string.target_calories_hint)
+                label = stringResource(id = R.string.target_calories_hint),
+                keyboardType = KeyboardType.Decimal
             )
             Spacer(modifier = Modifier.height(16.dp))
 
             QuotaFitTextField(
                 value = protein,
                 onValueChange = { protein = it },
-                label = stringResource(id = R.string.target_protein_hint)
+                label = stringResource(id = R.string.target_protein_hint),
+                keyboardType = KeyboardType.Decimal
             )
             Spacer(modifier = Modifier.height(16.dp))
 
             QuotaFitTextField(
                 value = fats,
                 onValueChange = { fats = it },
-                label = stringResource(id = R.string.target_fats_hint)
+                label = stringResource(id = R.string.target_fats_hint),
+                keyboardType = KeyboardType.Decimal
             )
             Spacer(modifier = Modifier.height(16.dp))
 
             QuotaFitTextField(
                 value = carbs,
                 onValueChange = { carbs = it },
-                label = stringResource(id = R.string.target_carbs_hint)
+                label = stringResource(id = R.string.target_carbs_hint),
+                keyboardType = KeyboardType.Decimal
             )
 
             Spacer(modifier = Modifier.weight(1f))

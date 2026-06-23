@@ -92,7 +92,7 @@ fun CreateFoodScreen(
                         value = viewModel.calories,
                         onValueChange = { viewModel.calories = it },
                         label = stringResource(id = R.string.food_calories_hint),
-                        keyboardType = KeyboardType.Number
+                        keyboardType = KeyboardType.Decimal
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -101,7 +101,7 @@ fun CreateFoodScreen(
                         value = viewModel.protein,
                         onValueChange = { viewModel.protein = it },
                         label = stringResource(id = R.string.food_protein_hint),
-                        keyboardType = KeyboardType.Number
+                        keyboardType = KeyboardType.Decimal
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -110,7 +110,7 @@ fun CreateFoodScreen(
                         value = viewModel.fats,
                         onValueChange = { viewModel.fats = it },
                         label = stringResource(id = R.string.food_fats_hint),
-                        keyboardType = KeyboardType.Number
+                        keyboardType = KeyboardType.Decimal
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -119,7 +119,7 @@ fun CreateFoodScreen(
                         value = viewModel.carbs,
                         onValueChange = { viewModel.carbs = it },
                         label = stringResource(id = R.string.food_carbs_hint),
-                        keyboardType = KeyboardType.Number
+                        keyboardType = KeyboardType.Decimal
                     )
                 }
             }

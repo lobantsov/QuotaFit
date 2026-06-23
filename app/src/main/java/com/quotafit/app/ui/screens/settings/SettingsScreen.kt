@@ -164,6 +164,7 @@ fun SettingsScreen(
                             value = heightInput,
                             onValueChange = { heightInput = it },
                             label = stringResource(id = R.string.settings_height_label),
+                            keyboardType = KeyboardType.Decimal,
                             modifier = Modifier.weight(1f)
                         )
 
@@ -171,6 +172,7 @@ fun SettingsScreen(
                             value = weightInput,
                             onValueChange = { weightInput = it },
                             label = stringResource(id = R.string.settings_weight_label),
+                            keyboardType = KeyboardType.Decimal,
                             modifier = Modifier.weight(1f)
                         )
                     }

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
+import com.quotafit.app.ui.components.QuotaFitTextField
 import com.quotafit.app.ui.components.QuotaFitTimePicker
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 import java.text.SimpleDateFormat
@@ -44,10 +45,10 @@ fun QuickAddMacroScreen(
         if (logId != null) {
             val log = viewModel.getQuickMacroLog(logId)
             log?.let {
-                calories = (it.customCalories ?: 0.0).toInt().toString()
-                protein = (it.customProteins ?: 0.0).toInt().toString()
-                fats = (it.customFats ?: 0.0).toInt().toString()
-                carbs = (it.customCarbohydrates ?: 0.0).toInt().toString()
+                calories = (it.customCalories ?: 0.0).toString().removeSuffix(".0")
+                protein = (it.customProteins ?: 0.0).toString().removeSuffix(".0")
+                fats = (it.customFats ?: 0.0).toString().removeSuffix(".0")
+                carbs = (it.customCarbohydrates ?: 0.0).toString().removeSuffix(".0")
                 selectedTime =
                     SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it.timestamp))
             }
@@ -85,10 +86,10 @@ fun QuickAddMacroScreen(
                 QuotaFitPrimaryButton(
                     text = stringResource(id = R.string.action_save),
                     onClick = {
-                        val cal = calories.toDoubleOrNull() ?: 0.0
-                        val p = protein.toDoubleOrNull() ?: 0.0
-                        val f = fats.toDoubleOrNull() ?: 0.0
-                        val c = carbs.toDoubleOrNull() ?: 0.0
+                        val cal = calories.replace(',', '.').toDoubleOrNull() ?: 0.0
+                        val p = protein.replace(',', '.').toDoubleOrNull() ?: 0.0
+                        val f = fats.replace(',', '.').toDoubleOrNull() ?: 0.0
+                        val c = carbs.replace(',', '.').toDoubleOrNull() ?: 0.0
 
                         if (cal > 0 || p > 0 || f > 0 || c > 0) {
                             onSave(cal, p, f, c, selectedTime)
@@ -130,52 +131,43 @@ fun QuickAddMacroScreen(
                     .align(Alignment.Start)
             )
 
-            OutlinedTextField(
+            QuotaFitTextField(
                 value = calories,
                 onValueChange = { calories = it },
-                label = { Text(stringResource(id = R.string.target_calories_hint)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium
+                label = stringResource(id = R.string.target_calories_hint),
+                keyboardType = KeyboardType.Decimal
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                OutlinedTextField(
+                QuotaFitTextField(
                     value = protein,
                     onValueChange = { protein = it },
-                    label = { Text(stringResource(id = R.string.target_protein_hint)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.shapes.medium
+                    label = stringResource(id = R.string.target_protein_hint),
+                    keyboardType = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f)
                 )
-                OutlinedTextField(
+                QuotaFitTextField(
                     value = fats,
                     onValueChange = { fats = it },
-                    label = { Text(stringResource(id = R.string.target_fats_hint)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.shapes.medium
+                    label = stringResource(id = R.string.target_fats_hint),
+                    keyboardType = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f)
                 )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            OutlinedTextField(
+            QuotaFitTextField(
                 value = carbs,
                 onValueChange = { carbs = it },
-                label = { Text(stringResource(id = R.string.target_carbs_hint)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
+                label = stringResource(id = R.string.target_carbs_hint),
+                keyboardType = KeyboardType.Decimal,
                 modifier = Modifier
                     .fillMaxWidth(0.5f)
                     .padding(end = 8.dp)
-                    .align(Alignment.Start),
-                shape = MaterialTheme.shapes.medium
+                    .align(Alignment.Start)
             )
         }
     }

@@ -19,11 +19,24 @@ fun QuotaFitTextField(
 ) {
     OutlinedTextField(
         value = value,
-        onValueChange = {
-            if (keyboardType == KeyboardType.Number || keyboardType == KeyboardType.NumberPassword) {
-                if (it.all { char -> char.isDigit() }) onValueChange(it)
-            } else {
-                onValueChange(it)
+        onValueChange = { input ->
+            when (keyboardType) {
+                KeyboardType.Number, KeyboardType.NumberPassword -> {
+                    if (input.all { it.isDigit() }) onValueChange(input)
+                }
+                KeyboardType.Decimal -> {
+                    val sanitized = input.replace(',', '.')
+                    if (sanitized.isEmpty()) {
+                        onValueChange("")
+                    } else {
+                        // Regex: optional digits, optional dot, up to 2 decimal places
+                        val regex = Regex("^\\d*\\.?\\d{0,2}$")
+                        if (sanitized.matches(regex)) {
+                            onValueChange(sanitized)
+                        }
+                    }
+                }
+                else -> onValueChange(input)
             }
         },
         label = { Text(label) },

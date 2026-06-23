@@ -27,6 +27,7 @@ import com.quotafit.app.R
 import com.quotafit.app.ui.components.MacroLegendItem
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
+import com.quotafit.app.ui.components.QuotaFitTextField
 import com.quotafit.app.ui.viewmodels.food.SetPortionViewModel
 import java.util.Locale
 
@@ -102,14 +103,11 @@ fun SetPortionScreen(
 
                         Spacer(modifier = Modifier.height(24.dp))
 
-                        OutlinedTextField(
+                        QuotaFitTextField(
                             value = viewModel.servingsInputText,
                             onValueChange = { viewModel.onTextChanged(it) },
-                            label = { Text(stringResource(id = R.string.servings_amount)) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp)
+                            label = stringResource(id = R.string.servings_amount),
+                            keyboardType = KeyboardType.Decimal
                         )
 
                         Spacer(modifier = Modifier.height(24.dp))

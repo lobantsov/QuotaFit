@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
+import com.quotafit.app.ui.components.QuotaFitTextField
 import com.quotafit.app.ui.viewmodels.onboarding.OnboardingViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,27 +100,19 @@ fun OnboardingScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        OutlinedTextField(
+                        QuotaFitTextField(
                             value = height,
                             onValueChange = { viewModel.heightCm.value = it },
-                            label = { Text(stringResource(id = R.string.onboarding_height_label)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                focusedLabelColor = MaterialTheme.colorScheme.primary
-                            )
+                            label = stringResource(id = R.string.onboarding_height_label),
+                            keyboardType = KeyboardType.Decimal,
+                            modifier = Modifier.weight(1f)
                         )
-                        OutlinedTextField(
+                        QuotaFitTextField(
                             value = weight,
                             onValueChange = { viewModel.weightKg.value = it },
-                            label = { Text(stringResource(id = R.string.onboarding_weight_label)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.weight(1f),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                focusedLabelColor = MaterialTheme.colorScheme.primary
-                            )
+                            label = stringResource(id = R.string.onboarding_weight_label),
+                            keyboardType = KeyboardType.Decimal,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
