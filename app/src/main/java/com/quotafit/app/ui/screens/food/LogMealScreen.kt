@@ -35,7 +35,7 @@ fun LogMealScreen(
     initialTime: String? = null
 ) {
     val selectedProducts by viewModel.selectedProducts.collectAsState()
-    val allProducts by viewModel.products.collectAsState()
+    val allProducts by viewModel.allProducts.collectAsState()
 
     val calendar = remember { Calendar.getInstance() }
     var mealTime by remember {

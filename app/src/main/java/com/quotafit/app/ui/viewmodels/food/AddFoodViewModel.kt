@@ -26,8 +26,11 @@ class AddFoodViewModel @Inject constructor(
     private var editingLogIds: List<Long> = emptyList()
     private var isLoaded = false
 
+    val allProducts: StateFlow<List<ProductEntity>> = productDao.getAllProducts()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    val products: StateFlow<List<ProductEntity>> = _searchQuery
+    val filteredProducts: StateFlow<List<ProductEntity>> = _searchQuery
         .flatMapLatest { query ->
             if (query.isBlank()) productDao.getAllProducts() else productDao.searchProducts(query)
         }

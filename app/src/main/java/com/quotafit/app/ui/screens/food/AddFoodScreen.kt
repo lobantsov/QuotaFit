@@ -58,7 +58,7 @@ fun AddFoodScreen(
 
     var isSearchActive by remember { mutableStateOf(false) }
     val searchQuery by viewModel.searchQuery.collectAsState()
-    val productsList by viewModel.products.collectAsState()
+    val productsList by viewModel.filteredProducts.collectAsState()
     val selectedProducts by viewModel.selectedProducts.collectAsState()
 
     val focusRequester = remember { FocusRequester() }
