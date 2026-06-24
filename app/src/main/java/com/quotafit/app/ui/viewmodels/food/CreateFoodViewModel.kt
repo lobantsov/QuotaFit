@@ -70,7 +70,7 @@ class CreateFoodViewModel @Inject constructor(
                     fats = fatVal,
                     carbohydrates = carbVal
                 )
-                productDao.updateProduct(updatedProduct)
+                productDao.update(updatedProduct)
             } else {
                 val newProduct = ProductEntity(
                     name = foodName.trim(),
@@ -79,7 +79,7 @@ class CreateFoodViewModel @Inject constructor(
                     fats = fatVal,
                     carbohydrates = carbVal
                 )
-                productDao.insertProduct(newProduct)
+                productDao.insert(newProduct)
             }
             _saveSuccess.emit(true)
         }

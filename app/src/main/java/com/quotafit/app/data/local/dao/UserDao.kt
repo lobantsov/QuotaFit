@@ -9,16 +9,10 @@ import com.quotafit.app.data.local.entity.UserEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface UserDao {
+interface UserDao : BaseDao<UserEntity> {
     @Query("SELECT * FROM users WHERE id = 1")
     fun getUser(): Flow<UserEntity?>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveUser(user: UserEntity)
-
     @Query("DELETE FROM users")
     suspend fun deleteUser()
-
-    @Update
-    suspend fun updateUser(user: UserEntity)
 }

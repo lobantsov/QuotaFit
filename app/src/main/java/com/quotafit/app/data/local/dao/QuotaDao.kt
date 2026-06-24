@@ -10,10 +10,7 @@ import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface QuotaDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertProduct(product: ProductEntity): Long
-
+interface QuotaDao : BaseDao<ProductEntity> {
     @Query("SELECT * FROM products ORDER BY name ASC")
     fun getAllProducts(): Flow<List<ProductEntity>>
 

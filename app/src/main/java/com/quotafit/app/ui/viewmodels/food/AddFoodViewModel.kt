@@ -2,6 +2,7 @@ package com.quotafit.app.ui.viewmodels.food
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.quotafit.app.data.local.dao.MealLogDao
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.data.local.entity.MealLogEntity
@@ -14,7 +15,8 @@ import java.util.Calendar
 
 @HiltViewModel
 class AddFoodViewModel @Inject constructor(
-    private val productDao: ProductDao
+    private val productDao: ProductDao,
+    private val mealLogDao: MealLogDao
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -98,7 +100,7 @@ class AddFoodViewModel @Inject constructor(
 
             if (logsToSave.isNotEmpty()) {
                 editingLogIds.forEach { productDao.deleteMealLog(it) }
-                logsToSave.forEach { log -> productDao.insertMealLog(log) }
+                logsToSave.forEach { log -> mealLogDao.insert(log) }
 
                 _selectedProducts.value = emptyMap()
                 editingLogIds = emptyList()
@@ -143,7 +145,7 @@ class AddFoodViewModel @Inject constructor(
                         customFats = f,
                         customCarbohydrates = c
                     )
-                    productDao.updateMealLog(updatedLog)
+                    mealLogDao.update(updatedLog)
                 }
             } else {
                 val calendar = Calendar.getInstance()
@@ -161,7 +163,7 @@ class AddFoodViewModel @Inject constructor(
                     customFats = f,
                     customCarbohydrates = c
                 )
-                productDao.insertMealLog(newLog)
+                mealLogDao.insert(newLog)
             }
         }
     }
