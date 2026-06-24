@@ -29,11 +29,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.MealGroupItem
+import com.quotafit.app.ui.components.QuotaFitCalendar
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitMacroCircle
 import com.quotafit.app.ui.viewmodels.food.FoodDetailViewModel
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -53,16 +53,6 @@ fun FoodDetailScreen(
     val mealGroups by viewModel.mealGroupsUiList.collectAsState()
 
     var selectedGroups by remember { mutableStateOf(setOf<String>()) }
-
-    val calProgress = if (summary.targetCalories > 0) {
-        (summary.consumedCalories.toFloat() / summary.targetCalories.toFloat()).coerceIn(0f, 1f)
-    } else 0f
-
-    val initialPage = 5000
-    val pagerState = rememberPagerState(initialPage = initialPage) { 10000 }
-
-    val today = remember { LocalDate.now() }
-    val currentMonday = remember { today.minusDays((today.dayOfWeek.value - 1).toLong()) }
 
     LaunchedEffect(selectedDate) {
         selectedGroups = emptySet()
@@ -120,80 +110,18 @@ fun FoodDetailScreen(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { page ->
-                val weekOffset = page - initialPage
-                val mondayOfWeeks = currentMonday.plusWeeks(weekOffset.toLong())
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    val daysLabels = listOf(
-                        stringResource(id = R.string.day_mon),
-                        stringResource(id = R.string.day_tue),
-                        stringResource(id = R.string.day_wed),
-                        stringResource(id = R.string.day_thu),
-                        stringResource(id = R.string.day_fri),
-                        stringResource(id = R.string.day_sat),
-                        stringResource(id = R.string.day_sun)
-                    )
-
-                    for (i in 0..6) {
-                        val dateForDay = mondayOfWeeks.plusDays(i.toLong())
-                        val isSelected = dateForDay == selectedDate
-                        val isToday = dateForDay == today
-                        val dateString = dateForDay.format(DateTimeFormatter.ofPattern("dd/MM"))
-
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                text = daysLabels[i],
-                                style = MaterialTheme.typography.labelMedium,
-                                color = when {
-                                    isSelected -> MaterialTheme.colorScheme.primary
-                                    isToday -> MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal
-                            )
-
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        when {
-                                            isSelected -> MaterialTheme.colorScheme.primary
-                                            isToday -> MaterialTheme.colorScheme.primaryContainer.copy(
-                                                alpha = 0.4f
-                                            )
-
-                                            else -> MaterialTheme.colorScheme.surfaceVariant
-                                        }
-                                    )
-                                    .clickable { viewModel.setSelectedDate(dateForDay) }
-                            ) {
-                                Text(
-                                    text = dateString,
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            QuotaFitCalendar(
+                selectedDate = selectedDate,
+                onDateSelected = { viewModel.setSelectedDate(it) }
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             QuotaFitCard {
+                val calProgress = if (summary.targetCalories > 0) {
+                    (summary.consumedCalories.toFloat() / summary.targetCalories.toFloat()).coerceIn(0f, 1f)
+                } else 0f
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -258,6 +186,10 @@ fun FoodDetailScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             QuotaFitCard {
+                val calProgress = if (summary.targetCalories > 0) {
+                    (summary.consumedCalories.toFloat() / summary.targetCalories.toFloat()).coerceIn(0f, 1f)
+                } else 0f
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

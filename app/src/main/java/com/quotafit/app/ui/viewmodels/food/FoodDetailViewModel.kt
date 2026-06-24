@@ -4,14 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.domain.repository.UserRepository
+import com.quotafit.app.utils.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.time.LocalDate
-import java.time.ZoneId
-import java.util.Locale
 import javax.inject.Inject
 
 data class MealGroupUiItem(
@@ -89,19 +87,14 @@ class FoodDetailViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val dayBounds = _selectedDate.map { date ->
-        val startOfDay = date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val endOfDay =
-            date.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() - 1
-        Pair(startOfDay, endOfDay)
+        Pair(DateUtils.getStartOfDay(date), DateUtils.getEndOfDay(date))
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     private val dailyLogs = dayBounds.flatMapLatest { (start, end) ->
         productDao.getMealLogsForDay(start, end)
     }
 
     private val allProducts = productDao.getAllProducts()
-    private val timeFormatter = SimpleDateFormat("HH:mm", Locale.getDefault())
 
     val mealGroupsUiList = dailyLogs.combine(allProducts) { logs, products ->
         val mappedLogs = logs.mapNotNull { log ->
@@ -111,7 +104,7 @@ class FoodDetailViewModel @Inject constructor(
 
                 MappedLog(
                     logId = log.id,
-                    timeString = timeFormatter.format(log.timestamp),
+                    timeString = DateUtils.formatTime(log.timestamp),
                     calories = (product.calories * ratio).toInt(),
                     carbs = (product.carbohydrates * ratio).toInt(),
                     fats = (product.fats * ratio).toInt(),
@@ -122,7 +115,7 @@ class FoodDetailViewModel @Inject constructor(
             } else {
                 MappedLog(
                     logId = log.id,
-                    timeString = timeFormatter.format(log.timestamp),
+                    timeString = DateUtils.formatTime(log.timestamp),
                     calories = (log.customCalories ?: 0.0).toInt(),
                     carbs = (log.customCarbohydrates ?: 0.0).toInt(),
                     fats = (log.customFats ?: 0.0).toInt(),

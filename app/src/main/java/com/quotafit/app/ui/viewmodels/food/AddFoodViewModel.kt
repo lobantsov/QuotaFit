@@ -6,12 +6,12 @@ import com.quotafit.app.data.local.dao.MealLogDao
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.data.local.entity.MealLogEntity
+import com.quotafit.app.utils.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import java.util.Calendar
 
 @HiltViewModel
 class AddFoodViewModel @Inject constructor(
@@ -81,12 +81,7 @@ class AddFoodViewModel @Inject constructor(
             val hour = timeParts.getOrNull(0)?.toIntOrNull() ?: 0
             val minute = timeParts.getOrNull(1)?.toIntOrNull() ?: 0
 
-            val calendar = Calendar.getInstance().apply {
-                set(Calendar.HOUR_OF_DAY, hour)
-                set(Calendar.MINUTE, minute)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
-            }
+            val calendar = DateUtils.getCalendarWithTime(hour, minute)
             val targetTimestamp = calendar.timeInMillis
 
             val logsToSave = _selectedProducts.value.mapNotNull { (productId, servings) ->
@@ -133,10 +128,9 @@ class AddFoodViewModel @Inject constructor(
             if (logId != null) {
                 val existingLog = productDao.getMealLogById(logId)
                 if (existingLog != null) {
-                    val calendar = Calendar.getInstance()
-                    calendar.timeInMillis = existingLog.timestamp
-                    calendar.set(Calendar.HOUR_OF_DAY, hour)
-                    calendar.set(Calendar.MINUTE, minute)
+                    val calendar = DateUtils.getCalendarWithTime(hour, minute).apply {
+                        timeInMillis = existingLog.timestamp
+                    }
 
                     val updatedLog = existingLog.copy(
                         timestamp = calendar.timeInMillis,
@@ -148,10 +142,7 @@ class AddFoodViewModel @Inject constructor(
                     mealLogDao.update(updatedLog)
                 }
             } else {
-                val calendar = Calendar.getInstance()
-                calendar.set(Calendar.HOUR_OF_DAY, hour)
-                calendar.set(Calendar.MINUTE, minute)
-                calendar.set(Calendar.SECOND, 0)
+                val calendar = DateUtils.getCalendarWithTime(hour, minute)
 
                 val newLog = MealLogEntity(
                     timestamp = calendar.timeInMillis,
