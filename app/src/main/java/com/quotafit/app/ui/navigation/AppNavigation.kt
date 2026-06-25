@@ -27,6 +27,8 @@ import com.quotafit.app.ui.screens.food.SetPortionScreen
 import com.quotafit.app.ui.screens.onboarding.OnboardingScreen
 import com.quotafit.app.ui.screens.settings.SettingsScreen
 import com.quotafit.app.ui.screens.target.EditTargetScreen
+import com.quotafit.app.ui.screens.water.AddWaterScreen
+import com.quotafit.app.ui.screens.water.WaterMainScreen
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 
 @Composable
@@ -70,6 +72,9 @@ fun AppNavigation(
                     },
                     onNavigateToAddFood = {
                         navController.navigate("food_detail")
+                    },
+                    onNavigateToWater = {
+                        navController.navigate(Screen.Water.route)
                     }
                 )
             }
@@ -250,6 +255,35 @@ fun AppNavigation(
                     onNavigateBack = {
                         navController.popBackStack()
                     }
+                )
+            }
+
+            composable(Screen.Water.route) {
+                WaterMainScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToAddWater = { date ->
+                        navController.navigate(Screen.AddWater.createRoute(date))
+                    },
+                    onNavigateToEditWater = { id, date ->
+                        navController.navigate(Screen.AddWater.createRoute(date, id))
+                    }
+                )
+            }
+
+            composable(
+                route = Screen.AddWater.route,
+                arguments = listOf(
+                    navArgument("date") { type = NavType.LongType },
+                    navArgument("logId") { type = NavType.LongType; defaultValue = -1L }
+                )
+            ) { backStackEntry ->
+                val date = backStackEntry.arguments?.getLong("date") ?: System.currentTimeMillis()
+                val logId = backStackEntry.arguments?.getLong("logId")
+
+                AddWaterScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    selectedDateMillis = date,
+                    editingLogId = if (logId == -1L) null else logId
                 )
             }
         }

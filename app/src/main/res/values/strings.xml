@@ -129,4 +129,15 @@
 
     <string name="quick_add_title">Швидке КБЖВ</string>
     <string name="quick_add_subtitle">Введіть калорійність та макронутрієнти, щоб додати їх напряму в щоденник.</string>
+
+    <!-- Water Tracking -->
+    <string name="water_tracking_title">Трекінг води</string>
+    <string name="log_water_hint">Стежте за водним балансом</string>
+    <string name="add_water_title">Додати воду</string>
+    <string name="edit_water_title">Редагувати запис</string>
+    <string name="water_amount_label">Кількість води</string>
+    <string name="water_history_title">Історія за день</string>
+    <string name="empty_water_log">Ви ще не пили воду сьогодні</string>
+    <string name="ml_suffix">мл</string>
+    <string name="save_action">Зберегти</string>
 </resources>

@@ -7,6 +7,7 @@ import com.quotafit.app.data.local.dao.MealLogDao
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.dao.QuotaDao
 import com.quotafit.app.data.local.dao.UserDao
+import com.quotafit.app.data.local.dao.WaterLogDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -52,5 +53,11 @@ object DatabaseModule {
     @Singleton
     fun provideMealLogDao(database: AppDatabase): MealLogDao {
         return database.mealLogDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideWaterLogDao(database: AppDatabase): WaterLogDao {
+        return database.waterLogDao()
     }
 }

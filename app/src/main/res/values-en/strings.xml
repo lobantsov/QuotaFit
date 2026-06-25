@@ -129,4 +129,15 @@
 
     <string name="quick_add_title">Quick Macros</string>
     <string name="quick_add_subtitle">Enter calories and macronutrients to add them directly to your diary.</string>
+
+    <!-- Water Tracking -->
+    <string name="water_tracking_title">Water Tracking</string>
+    <string name="log_water_hint">Stay hydrated during the day</string>
+    <string name="add_water_title">Add Water</string>
+    <string name="edit_water_title">Edit Entry</string>
+    <string name="water_amount_label">Water Amount</string>
+    <string name="water_history_title">Daily History</string>
+    <string name="empty_water_log">You haven\'t drank water today</string>
+    <string name="ml_suffix">ml</string>
+    <string name="save_action">Save</string>
 </resources>

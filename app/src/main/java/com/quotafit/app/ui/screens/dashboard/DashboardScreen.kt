@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,6 +31,7 @@ import com.quotafit.app.ui.viewmodels.dashboard.DashboardViewModel
 fun DashboardScreen(
     onNavigateToSettings: () -> Unit,
     onNavigateToAddFood: () -> Unit,
+    onNavigateToWater: () -> Unit,
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val targetCalories by viewModel.targetCalories.collectAsState()
@@ -41,6 +43,8 @@ fun DashboardScreen(
     val consumedProtein by viewModel.consumedProtein.collectAsState()
     val consumedFats by viewModel.consumedFats.collectAsState()
     val consumedCarbs by viewModel.consumedCarbs.collectAsState()
+    val consumedWater by viewModel.consumedWater.collectAsState()
+    val targetWater by viewModel.targetWater.collectAsState()
 
     val caloriesLeft = (targetCalories - consumedCalories).coerceAtLeast(0)
 
@@ -153,6 +157,72 @@ fun DashboardScreen(
                             size = 64.dp,
                             strokeWidth = 6.dp
                         )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            QuotaFitCard(
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.large)
+                    .clickable { onNavigateToWater() }
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(id = R.string.water_tracking_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = stringResource(id = R.string.log_water_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.size(64.dp)
+                    ) {
+                        val waterProgress = if (targetWater > 0) {
+                            (consumedWater.toFloat() / targetWater.toFloat()).coerceIn(0f, 1f)
+                        } else 0f
+
+                        CircularProgressIndicator(
+                            progress = { 1f },
+                            modifier = Modifier.fillMaxSize(),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            strokeWidth = 6.dp,
+                            strokeCap = StrokeCap.Round
+                        )
+
+                        CircularProgressIndicator(
+                            progress = { waterProgress },
+                            modifier = Modifier.fillMaxSize(),
+                            color = MaterialTheme.colorScheme.primary,
+                            strokeWidth = 6.dp,
+                            strokeCap = StrokeCap.Round
+                        )
+
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "$consumedWater",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(id = R.string.ml_suffix),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }

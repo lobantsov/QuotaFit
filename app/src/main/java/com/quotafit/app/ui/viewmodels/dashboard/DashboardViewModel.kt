@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.domain.repository.UserRepository
+import com.quotafit.app.domain.repository.WaterRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -14,7 +15,8 @@ import javax.inject.Inject
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val userRepository: UserRepository,
-    private val productDao: ProductDao
+    private val productDao: ProductDao,
+    private val waterRepository: WaterRepository
 ) : ViewModel() {
 
     private val _targetCalories = MutableStateFlow(0)
@@ -92,6 +94,15 @@ class DashboardViewModel @Inject constructor(
 
     val consumedCarbs = consumedNutrition.map { it.carbohydrates }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val consumedWater = dayBounds.flatMapLatest { (start, _) ->
+        waterRepository.getWaterLogsForDay(start)
+    }.map { logs ->
+        logs.sumOf { it.amountMl }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    val targetWater = MutableStateFlow(2000).asStateFlow()
 
     init {
         loadUserData()

@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.MealGroupItem
-import com.quotafit.app.ui.components.QuotaFitCalendar
+import com.quotafit.app.ui.components.QuotaFitWeekCalendar
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitMacroCircle
 import com.quotafit.app.ui.viewmodels.food.FoodDetailViewModel
@@ -106,7 +106,7 @@ fun FoodDetailScreen(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            QuotaFitCalendar(
+            QuotaFitWeekCalendar(
                 selectedDate = selectedDate,
                 onDateSelected = { viewModel.setSelectedDate(it) }
             )

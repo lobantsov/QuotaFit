@@ -6,6 +6,7 @@ import com.quotafit.app.data.local.dao.MealLogDao
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.dao.QuotaDao
 import com.quotafit.app.data.local.dao.UserDao
+import com.quotafit.app.data.local.dao.WaterLogDao
 import com.quotafit.app.data.local.entity.*
 
 @Database(
@@ -31,4 +32,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun productDao() : ProductDao
     abstract fun mealLogDao() : MealLogDao
+    abstract fun waterLogDao() : WaterLogDao
 }
