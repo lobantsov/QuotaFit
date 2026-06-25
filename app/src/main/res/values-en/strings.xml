@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">QuotaFit</string>
     <string name="action_back">Back</string>
+    <string name="action_delete">Delete</string>
     <string name="action_more">More options</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
@@ -140,4 +141,7 @@
     <string name="empty_water_log">You haven\'t drank water today</string>
     <string name="ml_suffix">ml</string>
     <string name="save_action">Save</string>
+
+    <string name="delete_volume_title">Delete volume?</string>
+    <string name="delete_volume_message">Are you sure you want to delete %1$d ml from the quick-add list?</string>
 </resources>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -28,78 +29,68 @@ fun QuotaFitWeekCalendar(
     onDateSelected: (LocalDate) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val initialPage = 5000
-    val pagerState = rememberPagerState(initialPage = initialPage) { 10000 }
+    val initialPage = 10000
+    val pagerState = rememberPagerState(initialPage = initialPage) { 10001 }
 
     val today = remember { LocalDate.now() }
-    val currentMonday = remember { today.minusDays((today.dayOfWeek.value - 1).toLong()) }
 
-    HorizontalPager(state = pagerState, modifier = modifier.fillMaxWidth()) { page ->
-        val weekOffset = page - initialPage
-        val mondayOfWeeks = currentMonday.plusWeeks(weekOffset.toLong())
+    HorizontalPager(
+        state = pagerState,
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 0.dp),
+        pageSize = PageSize.Fixed(56.dp), // Adjust width to fit approximately 7 days on screen
+        beyondViewportPageCount = 10,
+        pageSpacing = 8.dp
+    ) { page ->
+        val dateOffset = page - initialPage
+        val dateForDay = today.plusDays(dateOffset.toLong())
+        
+        val isSelected = dateForDay == selectedDate
+        val isToday = dateForDay == today
+        
+        val dateString = dateForDay.format(DateTimeFormatter.ofPattern("dd/MM"))
+        val dayLabel = when (dateForDay.dayOfWeek.value) {
+            1 -> stringResource(id = R.string.day_mon)
+            2 -> stringResource(id = R.string.day_tue)
+            3 -> stringResource(id = R.string.day_wed)
+            4 -> stringResource(id = R.string.day_thu)
+            5 -> stringResource(id = R.string.day_fri)
+            6 -> stringResource(id = R.string.day_sat)
+            else -> stringResource(id = R.string.day_sun)
+        }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.width(56.dp)
         ) {
-            val daysLabels = listOf(
-                stringResource(id = R.string.day_mon),
-                stringResource(id = R.string.day_tue),
-                stringResource(id = R.string.day_wed),
-                stringResource(id = R.string.day_thu),
-                stringResource(id = R.string.day_fri),
-                stringResource(id = R.string.day_sat),
-                stringResource(id = R.string.day_sun)
+            Text(
+                text = dayLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal
             )
 
-            for (i in 0..6) {
-                val dateForDay = mondayOfWeeks.plusDays(i.toLong())
-                val isSelected = dateForDay == selectedDate
-                val isToday = dateForDay == today
-                val dateString = dateForDay.format(DateTimeFormatter.ofPattern("dd/MM"))
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = daysLabels[i],
-                        style = MaterialTheme.typography.labelMedium,
-                        color = when {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(
+                        when {
                             isSelected -> MaterialTheme.colorScheme.primary
-                            isToday -> MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal
+                            isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                            else -> MaterialTheme.colorScheme.surfaceVariant
+                        }
                     )
-
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(
-                                when {
-                                    isSelected -> MaterialTheme.colorScheme.primary
-                                    isToday -> MaterialTheme.colorScheme.primaryContainer.copy(
-                                        alpha = 0.4f
-                                    )
-                                    else -> MaterialTheme.colorScheme.surfaceVariant
-                                }
-                            )
-                            .clickable { onDateSelected(dateForDay) }
-                    ) {
-                        Text(
-                            text = dateString,
-                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+                    .clickable { onDateSelected(dateForDay) }
+            ) {
+                Text(
+                    text = dateString,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }

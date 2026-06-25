@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">QuotaFit</string>
     <string name="action_back">Назад</string>
+    <string name="action_delete">Видалити</string>
     <string name="action_more">Більше опцій</string>
     <string name="action_save">Зберегти</string>
     <string name="action_cancel">Скасувати</string>
@@ -140,4 +141,7 @@
     <string name="empty_water_log">Ви ще не пили воду сьогодні</string>
     <string name="ml_suffix">мл</string>
     <string name="save_action">Зберегти</string>
+
+    <string name="delete_volume_title">Видалити об\'єм?</string>
+    <string name="delete_volume_message">Ви впевнені, що хочете видалити %1$d мл зі списку швидкого додавання?</string>
 </resources>

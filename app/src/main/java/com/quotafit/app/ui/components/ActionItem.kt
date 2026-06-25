@@ -37,7 +37,7 @@ fun ActionItem(
             imageVector = icon,
             contentDescription = text,
             tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(

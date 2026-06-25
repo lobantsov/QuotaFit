@@ -43,10 +43,10 @@ fun SetPortionScreen(
     val fatsColor = colorResource(id = R.color.qf_macro_fats)
     val proteinColor = colorResource(id = R.color.qf_macro_protein)
 
-    val currentCalories = (product.calories * viewModel.servings).toInt()
-    val currentCarbs = (product.carbohydrates * viewModel.servings).toInt()
-    val currentFats = (product.fats * viewModel.servings).toInt()
-    val currentProtein = (product.proteins * viewModel.servings).toInt()
+    val currentCalories = (product.calories * viewModel.servings).coerceIn(0.0, 1000000.0).toInt()
+    val currentCarbs = (product.carbohydrates * viewModel.servings).coerceIn(0.0, 100000.0).toInt()
+    val currentFats = (product.fats * viewModel.servings).coerceIn(0.0, 100000.0).toInt()
+    val currentProtein = (product.proteins * viewModel.servings).coerceIn(0.0, 100000.0).toInt()
 
     val totalMacros = product.carbohydrates + product.fats + product.proteins
     val carbsWeight = if (totalMacros > 0) (product.carbohydrates / totalMacros).toFloat() else 0f
@@ -207,47 +207,48 @@ fun RulerPortionPicker(
     val listState = rememberLazyListState()
     val flingBehavior = rememberSnapFlingBehavior(lazyListState = listState)
 
-    LaunchedEffect(Unit) {
-        val initialIndex = (currentValue * 10).toInt().coerceIn(0, maxStep)
-        listState.scrollToItem(initialIndex)
-    }
-
-    LaunchedEffect(listState.isScrollInProgress) {
-        if (listState.isScrollInProgress) {
-            snapshotFlow {
-                val firstVisible = listState.firstVisibleItemIndex
-                val offset = listState.firstVisibleItemScrollOffset
-                firstVisible + (offset / itemWidthPx)
-            }.collect { virtualIndex ->
-                val calculatedValue = virtualIndex / 10.0
-                val rounded = String.format(Locale.US, "%.1f", calculatedValue)
-                    .toDouble()
-                if (rounded != currentValue && rounded <= (maxStep / 10.0)) {
-                    onValueChange(rounded)
-                }
-            }
-        }
-    }
-
-    LaunchedEffect(currentValue) {
-        if (!listState.isScrollInProgress) {
-            val targetIndex = (currentValue * 10).toInt().coerceIn(0, maxStep)
-            if (listState.firstVisibleItemIndex != targetIndex) {
-                listState.scrollToItem(targetIndex)
-            }
-        }
-    }
-
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
             .height(70.dp),
         contentAlignment = Alignment.Center
     ) {
+        val centerPadding = maxWidth / 2
+
+        LaunchedEffect(Unit) {
+            val initialIndex = (currentValue * 10).toInt().coerceIn(0, maxStep)
+            listState.scrollToItem(initialIndex)
+        }
+
+        LaunchedEffect(listState.isScrollInProgress) {
+            if (!listState.isScrollInProgress) {
+                val firstVisible = listState.firstVisibleItemIndex
+                val offset = listState.firstVisibleItemScrollOffset
+                val virtualIndex = firstVisible + (offset / itemWidthPx)
+                val roundedIndex = Math.round(virtualIndex).toInt().coerceIn(0, maxStep)
+                
+                val calculatedValue = roundedIndex / 10.0
+                val rounded = String.format(Locale.US, "%.1f", calculatedValue).toDouble()
+                if (rounded != currentValue) {
+                    onValueChange(rounded)
+                }
+                listState.animateScrollToItem(roundedIndex)
+            }
+        }
+
+        LaunchedEffect(currentValue) {
+            if (!listState.isScrollInProgress) {
+                val targetIndex = (currentValue * 10).toInt().coerceIn(0, maxStep)
+                if (listState.firstVisibleItemIndex != targetIndex || listState.firstVisibleItemScrollOffset != 0) {
+                    listState.animateScrollToItem(targetIndex)
+                }
+            }
+        }
+
         LazyRow(
             state = listState,
             flingBehavior = flingBehavior,
-            contentPadding = PaddingValues(horizontal = 160.dp),
+            contentPadding = PaddingValues(horizontal = centerPadding),
             modifier = Modifier.fillMaxWidth()
         ) {
             items(maxStep + 1) { index ->

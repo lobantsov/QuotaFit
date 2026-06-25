@@ -2,8 +2,10 @@ package com.quotafit.app.ui.screens.dashboard
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
@@ -45,6 +47,7 @@ fun DashboardScreen(
     val consumedCarbs by viewModel.consumedCarbs.collectAsState()
     val consumedWater by viewModel.consumedWater.collectAsState()
     val targetWater by viewModel.targetWater.collectAsState()
+    val quickWaterAmount by viewModel.currentQuickWaterAmount.collectAsState()
 
     val caloriesLeft = (targetCalories - consumedCalories).coerceAtLeast(0)
 
@@ -166,14 +169,17 @@ fun DashboardScreen(
             QuotaFitCard(
                 modifier = Modifier
                     .clip(MaterialTheme.shapes.large)
-                    .clickable { onNavigateToWater() }
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { onNavigateToWater() }
+                    ) {
                         Text(
                             text = stringResource(id = R.string.water_tracking_title),
                             style = MaterialTheme.typography.titleMedium,
@@ -186,42 +192,72 @@ fun DashboardScreen(
                         )
                     }
 
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.size(64.dp)
-                    ) {
-                        val waterProgress = if (targetWater > 0) {
-                            (consumedWater.toFloat() / targetWater.toFloat()).coerceIn(0f, 1f)
-                        } else 0f
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(
+                            modifier = Modifier
+                                .padding(end = 12.dp)
+                                .height(44.dp)
+                                .clip(RoundedCornerShape(12.dp)),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .combinedClickable(
+                                        onClick = { viewModel.quickAddWater() },
+                                        onLongClick = { viewModel.cycleWaterAmount() }
+                                    )
+                                    .padding(horizontal = 12.dp)
+                            ) {
+                                Text(
+                                    text = "+$quickWaterAmount",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
+                        }
 
-                        CircularProgressIndicator(
-                            progress = { 1f },
-                            modifier = Modifier.fillMaxSize(),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            strokeWidth = 6.dp,
-                            strokeCap = StrokeCap.Round
-                        )
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clickable { onNavigateToWater() }
+                        ) {
+                            val waterProgress = if (targetWater > 0) {
+                                (consumedWater.toFloat() / targetWater.toFloat()).coerceIn(0f, 1f)
+                            } else 0f
 
-                        CircularProgressIndicator(
-                            progress = { waterProgress },
-                            modifier = Modifier.fillMaxSize(),
-                            color = MaterialTheme.colorScheme.primary,
-                            strokeWidth = 6.dp,
-                            strokeCap = StrokeCap.Round
-                        )
-
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = "$consumedWater",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                            CircularProgressIndicator(
+                                progress = { 1f },
+                                modifier = Modifier.fillMaxSize(),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                strokeWidth = 6.dp,
+                                strokeCap = StrokeCap.Round
                             )
-                            Text(
-                                text = stringResource(id = R.string.ml_suffix),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+
+                            CircularProgressIndicator(
+                                progress = { waterProgress },
+                                modifier = Modifier.fillMaxSize(),
+                                color = MaterialTheme.colorScheme.primary,
+                                strokeWidth = 6.dp,
+                                strokeCap = StrokeCap.Round
                             )
+
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = "$consumedWater",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = stringResource(id = R.string.ml_suffix),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }

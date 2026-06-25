@@ -34,16 +34,16 @@ class SetPortionViewModel @Inject constructor(
     }
 
     fun onSliderChanged(newValue: Float) {
-        val rounded = String.format(Locale.US, "%.2f", newValue).toDouble()
-        servings = rounded
-        servingsInputText = String.format(Locale.US, "%.2f", rounded)
+        val rounded = String.format(Locale.US, "%.2f", newValue.toDouble()).toDouble()
+        servings = rounded.coerceIn(0.0, 1000.0)
+        servingsInputText = String.format(Locale.US, "%.2f", servings)
     }
 
     fun onTextChanged(newValue: String) {
         servingsInputText = newValue
         val parsed = newValue.toDoubleOrNull()
         if (parsed != null && parsed >= 0) {
-            servings = parsed
+            servings = parsed.coerceIn(0.0, 1000.0)
         }
     }
 }

@@ -256,7 +256,7 @@ fun AddFoodScreen(
                                 text = stringResource(id = R.string.add_food_hint),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(bottom = 16.dp)
+                                modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)
                             )
 
                             Row(

@@ -85,10 +85,10 @@ fun QuickAddMacroScreen(
                 QuotaFitPrimaryButton(
                     text = stringResource(id = R.string.action_save),
                     onClick = {
-                        val cal = calories.replace(',', '.').toDoubleOrNull() ?: 0.0
-                        val p = protein.replace(',', '.').toDoubleOrNull() ?: 0.0
-                        val f = fats.replace(',', '.').toDoubleOrNull() ?: 0.0
-                        val c = carbs.replace(',', '.').toDoubleOrNull() ?: 0.0
+                        val cal = (calories.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceIn(0.0, 50000.0)
+                        val p = (protein.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceIn(0.0, 5000.0)
+                        val f = (fats.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceIn(0.0, 5000.0)
+                        val c = (carbs.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceIn(0.0, 5000.0)
 
                         if (cal > 0 || p > 0 || f > 0 || c > 0) {
                             onSave(cal, p, f, c, selectedTime)
@@ -98,7 +98,10 @@ fun QuickAddMacroScreen(
                         .fillMaxWidth()
                         .navigationBarsPadding()
                         .padding(16.dp),
-                    enabled = calories.isNotEmpty() || protein.isNotEmpty() || fats.isNotEmpty() || carbs.isNotEmpty()
+                    enabled = (calories.isNotEmpty() && (calories.toDoubleOrNull() ?: 0.0) > 0) || 
+                             (protein.isNotEmpty() && (protein.toDoubleOrNull() ?: 0.0) > 0) || 
+                             (fats.isNotEmpty() && (fats.toDoubleOrNull() ?: 0.0) > 0) || 
+                             (carbs.isNotEmpty() && (carbs.toDoubleOrNull() ?: 0.0) > 0)
                 )
             }
         }
@@ -132,7 +135,7 @@ fun QuickAddMacroScreen(
 
             QuotaFitTextField(
                 value = calories,
-                onValueChange = { calories = it },
+                onValueChange = { if (it.length <= 6) calories = it },
                 label = stringResource(id = R.string.target_calories_hint),
                 keyboardType = KeyboardType.Decimal
             )
@@ -142,14 +145,14 @@ fun QuickAddMacroScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 QuotaFitTextField(
                     value = protein,
-                    onValueChange = { protein = it },
+                    onValueChange = { if (it.length <= 5) protein = it },
                     label = stringResource(id = R.string.target_protein_hint),
                     keyboardType = KeyboardType.Decimal,
                     modifier = Modifier.weight(1f)
                 )
                 QuotaFitTextField(
                     value = fats,
-                    onValueChange = { fats = it },
+                    onValueChange = { if (it.length <= 5) fats = it },
                     label = stringResource(id = R.string.target_fats_hint),
                     keyboardType = KeyboardType.Decimal,
                     modifier = Modifier.weight(1f)
@@ -160,7 +163,7 @@ fun QuickAddMacroScreen(
 
             QuotaFitTextField(
                 value = carbs,
-                onValueChange = { carbs = it },
+                onValueChange = { if (it.length <= 5) carbs = it },
                 label = stringResource(id = R.string.target_carbs_hint),
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier

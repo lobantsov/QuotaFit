@@ -91,14 +91,16 @@ fun AppNavigation(
                 FoodDetailScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToEditTarget = { navController.navigate("edit_target") },
-                    onNavigateToAddFood = { navController.navigate("add_food") },
-                    onAddFoodToMeal = { time, logIds ->
-                        val idsStr = logIds.joinToString(",")
-                        navController.navigate("add_food?time=$time&logIds=$idsStr")
+                    onNavigateToAddFood = { timestamp ->
+                        navController.navigate("add_food?date=$timestamp")
                     },
-                    onEditMeal = { logIds ->
+                    onAddFoodToMeal = { timestamp, time, logIds ->
                         val idsStr = logIds.joinToString(",")
-                        navController.navigate("add_food?logIds=$idsStr")
+                        navController.navigate("add_food?date=$timestamp&time=$time&logIds=$idsStr")
+                    },
+                    onEditMeal = { timestamp, logIds ->
+                        val idsStr = logIds.joinToString(",")
+                        navController.navigate("add_food?date=$timestamp&logIds=$idsStr")
                     },
                     onEditQuickMacro = { logId ->
                         navController.navigate("quick_add_macro?logId=$logId")
@@ -129,12 +131,14 @@ fun AppNavigation(
             }
 
             composable(
-                route = "add_food?time={time}&logIds={logIds}",
+                route = "add_food?date={date}&time={time}&logIds={logIds}",
                 arguments = listOf(
+                    navArgument("date") { type = NavType.LongType; defaultValue = -1L },
                     navArgument("time") { type = NavType.StringType; nullable = true },
                     navArgument("logIds") { type = NavType.StringType; nullable = true }
                 )
             ) { backStackEntry ->
+                val dateMillis = backStackEntry.arguments?.getLong("date") ?: -1L
                 val time = backStackEntry.arguments?.getString("time")
                 val logIdsStr = backStackEntry.arguments?.getString("logIds")
 
@@ -172,9 +176,9 @@ fun AppNavigation(
                     onNavigateToSetPortion = { id -> navController.navigate("set_portion/$id") },
                     onNavigateToLogMeal = {
                         if (time != null) {
-                            navController.navigate("log_meal?time=$time")
+                            navController.navigate("log_meal?date=$dateMillis&time=$time")
                         } else {
-                            navController.navigate("log_meal")
+                            navController.navigate("log_meal?date=$dateMillis")
                         }
                     },
                     onNavigateToQuickAdd = {
@@ -185,14 +189,16 @@ fun AppNavigation(
             }
 
             composable(
-                route = "log_meal?time={time}",
+                route = "log_meal?date={date}&time={time}",
                 arguments = listOf(
+                    navArgument("date") { type = NavType.LongType; defaultValue = -1L },
                     navArgument("time") {
                         type = NavType.StringType
                         nullable = true
                     }
                 )
             ) { backStackEntry ->
+                val dateMillis = backStackEntry.arguments?.getLong("date") ?: -1L
                 val time = backStackEntry.arguments?.getString("time")
                 val previousEntry =
                     remember(backStackEntry) { navController.previousBackStackEntry }
@@ -207,7 +213,8 @@ fun AppNavigation(
                             navController.popBackStack("food_detail", inclusive = false)
                         },
                         viewModel = sharedViewModel,
-                        initialTime = time
+                        initialTime = time,
+                        dateMillis = dateMillis
                     )
                 }
             }

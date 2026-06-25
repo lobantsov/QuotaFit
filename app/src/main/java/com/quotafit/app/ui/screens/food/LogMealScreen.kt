@@ -32,12 +32,17 @@ fun LogMealScreen(
     onAddMoreFood: () -> Unit,
     onDone: () -> Unit,
     viewModel: AddFoodViewModel,
-    initialTime: String? = null
+    initialTime: String? = null,
+    dateMillis: Long = -1L
 ) {
     val selectedProducts by viewModel.selectedProducts.collectAsState()
     val allProducts by viewModel.allProducts.collectAsState()
 
-    val calendar = remember { Calendar.getInstance() }
+    val calendar = remember(dateMillis) { 
+        Calendar.getInstance().apply {
+            if (dateMillis != -1L) timeInMillis = dateMillis
+        }
+    }
     var mealTime by remember {
         mutableStateOf(
             initialTime ?: String.format(
@@ -255,7 +260,7 @@ fun LogMealScreen(
                 QuotaFitPrimaryButton(
                     text = stringResource(id = R.string.done),
                     onClick = {
-                        viewModel.saveLoggedMeal(mealTime)
+                        viewModel.saveLoggedMeal(mealTime, dateMillis)
                         onDone()
                     },
                     modifier = Modifier.padding(bottom = 24.dp)

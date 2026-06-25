@@ -2,19 +2,20 @@ package com.quotafit.app.ui.viewmodels.water
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.data.local.entity.WaterLogEntity
 import com.quotafit.app.domain.repository.WaterRepository
 import com.quotafit.app.utils.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
 
 @HiltViewModel
 class AddWaterViewModel @Inject constructor(
-    private val waterRepository: WaterRepository
+    private val waterRepository: WaterRepository,
+    private val prefsRepository: AppPreferencesRepository
 ) : ViewModel() {
 
     private val _amountMl = MutableStateFlow("")
@@ -23,10 +24,57 @@ class AddWaterViewModel @Inject constructor(
     private val _selectedTime = MutableStateFlow(DateUtils.formatTime(System.currentTimeMillis()))
     val selectedTime = _selectedTime.asStateFlow()
 
+    val customVolumes = prefsRepository.waterVolumesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), listOf(250, 500, 750))
+
+    val currentQuickWaterIndex = prefsRepository.currentWaterIndexFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
     private var editingLogId: Long? = null
 
     fun onAmountChanged(amount: String) {
         _amountMl.value = amount
+    }
+
+    fun setCurrentQuickVolume(amount: Int) {
+        viewModelScope.launch {
+            val index = customVolumes.value.indexOf(amount)
+            if (index != -1) {
+                prefsRepository.saveCurrentWaterIndex(index)
+            }
+        }
+    }
+
+    fun addCustomVolume(amount: Int) {
+        viewModelScope.launch {
+            val current = customVolumes.value.toMutableList()
+            if (current.size < 10 && !current.contains(amount)) {
+                current.add(amount)
+                current.sort()
+                prefsRepository.saveWaterVolumes(current)
+                
+                // Keep the current selection correctly indexed
+                val selectedAmount = customVolumes.value.getOrNull(currentQuickWaterIndex.value) ?: 250
+                val newIndex = current.indexOf(selectedAmount)
+                if (newIndex != -1) prefsRepository.saveCurrentWaterIndex(newIndex)
+            }
+        }
+    }
+
+    fun removeCustomVolume(amount: Int) {
+        viewModelScope.launch {
+            val current = customVolumes.value.toMutableList()
+            if (current.size > 1 && current.contains(amount)) {
+                val selectedAmount = customVolumes.value.getOrNull(currentQuickWaterIndex.value) ?: 250
+                
+                current.remove(amount)
+                prefsRepository.saveWaterVolumes(current)
+
+                // Update index to point to the same amount or the first one if deleted
+                val newIndex = if (selectedAmount == amount) 0 else current.indexOf(selectedAmount).coerceAtLeast(0)
+                prefsRepository.saveCurrentWaterIndex(newIndex)
+            }
+        }
     }
 
     fun onTimeChanged(time: String) {

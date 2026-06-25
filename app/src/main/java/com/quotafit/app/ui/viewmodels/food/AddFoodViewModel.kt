@@ -8,6 +8,7 @@ import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.data.local.entity.MealLogEntity
 import com.quotafit.app.utils.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.Calendar
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -75,17 +76,23 @@ class AddFoodViewModel @Inject constructor(
         }
     }
 
-    fun saveLoggedMeal(timeString: String) {
+    fun saveLoggedMeal(timeString: String, dateMillis: Long = -1L) {
         viewModelScope.launch {
             val timeParts = timeString.split(":")
             val hour = timeParts.getOrNull(0)?.toIntOrNull() ?: 0
             val minute = timeParts.getOrNull(1)?.toIntOrNull() ?: 0
 
             val calendar = DateUtils.getCalendarWithTime(hour, minute)
+            if (dateMillis != -1L) {
+                val dateCal = Calendar.getInstance().apply { timeInMillis = dateMillis }
+                calendar.set(Calendar.YEAR, dateCal.get(Calendar.YEAR))
+                calendar.set(Calendar.DAY_OF_YEAR, dateCal.get(Calendar.DAY_OF_YEAR))
+            }
             val targetTimestamp = calendar.timeInMillis
 
             val logsToSave = _selectedProducts.value.mapNotNull { (productId, servings) ->
-                val calculatedWeight = servings * 100.0
+                if (servings <= 0.0) return@mapNotNull null
+                val calculatedWeight = (servings * 100.0).coerceIn(0.0, 1000000.0)
                 MealLogEntity(
                     timestamp = targetTimestamp,
                     weightGrams = calculatedWeight,

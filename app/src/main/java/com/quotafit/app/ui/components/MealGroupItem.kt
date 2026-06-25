@@ -99,7 +99,7 @@ fun MealGroupItem(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = group.foodsList,
+                    text = if (group.isQuickLogGroup) stringResource(id = R.string.quick_add_title) else group.foodsList,
                     color = Color.Gray,
                     fontSize = 13.sp,
                     maxLines = 2,

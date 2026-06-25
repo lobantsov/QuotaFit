@@ -3,6 +3,7 @@ package com.quotafit.app.ui.viewmodels.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.dao.ProductDao
+import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.domain.repository.UserRepository
 import com.quotafit.app.domain.repository.WaterRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,7 +17,8 @@ import javax.inject.Inject
 class DashboardViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val productDao: ProductDao,
-    private val waterRepository: WaterRepository
+    private val waterRepository: WaterRepository,
+    private val prefsRepository: AppPreferencesRepository
 ) : ViewModel() {
 
     private val _targetCalories = MutableStateFlow(0)
@@ -80,7 +82,12 @@ class DashboardViewModel @Inject constructor(
             }
         }
 
-        NutritionSummary(calories.toInt(), proteins.toInt(), fats.toInt(), carbs.toInt())
+        NutritionSummary(
+            calories.coerceIn(0.0, 1000000.0).toInt(),
+            proteins.coerceIn(0.0, 100000.0).toInt(),
+            fats.coerceIn(0.0, 100000.0).toInt(),
+            carbs.coerceIn(0.0, 100000.0).toInt()
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), NutritionSummary(0, 0, 0, 0))
 
     val consumedCalories = consumedNutrition.map { it.calories }
@@ -103,6 +110,38 @@ class DashboardViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     val targetWater = MutableStateFlow(2000).asStateFlow()
+
+    val currentQuickWaterAmount = combine(
+        prefsRepository.waterVolumesFlow,
+        prefsRepository.currentWaterIndexFlow
+    ) { volumes, index ->
+        volumes.getOrNull(index) ?: volumes.firstOrNull() ?: 250
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 250)
+
+    fun quickAddWater() {
+        viewModelScope.launch {
+            val amount = currentQuickWaterAmount.value
+            val calendar = Calendar.getInstance()
+            val timestamp = calendar.timeInMillis
+            waterRepository.insertWaterLog(
+                com.quotafit.app.data.local.entity.WaterLogEntity(
+                    amountMl = amount,
+                    timestamp = timestamp
+                )
+            )
+        }
+    }
+
+    fun cycleWaterAmount() {
+        viewModelScope.launch {
+            val currentVolumes = prefsRepository.waterVolumesFlow.first()
+            if (currentVolumes.isNotEmpty()) {
+                val currentIndex = prefsRepository.currentWaterIndexFlow.first()
+                val nextIndex = (currentIndex + 1) % currentVolumes.size
+                prefsRepository.saveCurrentWaterIndex(nextIndex)
+            }
+        }
+    }
 
     init {
         loadUserData()

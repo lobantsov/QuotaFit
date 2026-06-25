@@ -45,7 +45,7 @@ fun QuotaFitMacroCircle(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                 strokeWidth = strokeWidth,
-                strokeCap = StrokeCap.Round
+                strokeCap = StrokeCap.Butt
             )
 
             CircularProgressIndicator(
@@ -53,7 +53,7 @@ fun QuotaFitMacroCircle(
                 modifier = Modifier.fillMaxSize(),
                 color = color,
                 strokeWidth = strokeWidth,
-                strokeCap = StrokeCap.Round
+                strokeCap = if (progress > 0f) StrokeCap.Round else StrokeCap.Butt
             )
 
             Text(

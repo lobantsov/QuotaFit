@@ -36,9 +36,9 @@ import com.quotafit.app.ui.viewmodels.food.FoodDetailViewModel
 fun FoodDetailScreen(
     onNavigateBack: () -> Unit,
     onNavigateToEditTarget: () -> Unit,
-    onNavigateToAddFood: () -> Unit,
-    onAddFoodToMeal: (String, List<Long>) -> Unit,
-    onEditMeal: (List<Long>) -> Unit,
+    onNavigateToAddFood: (Long) -> Unit,
+    onAddFoodToMeal: (Long, String, List<Long>) -> Unit,
+    onEditMeal: (Long, List<Long>) -> Unit,
     onEditQuickMacro: (Long) -> Unit,
     viewModel: FoodDetailViewModel = hiltViewModel()
 ) {
@@ -48,7 +48,13 @@ fun FoodDetailScreen(
     val summary by viewModel.dailyNutritionSummary.collectAsState()
     val mealGroups by viewModel.mealGroupsUiList.collectAsState()
 
+    val timestamp = remember(selectedDate) {
+        selectedDate.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }
+    
     var selectedGroups by remember { mutableStateOf(setOf<String>()) }
+
+    val isSelectionModeActive = selectedGroups.isNotEmpty()
 
     LaunchedEffect(selectedDate) {
         selectedGroups = emptySet()
@@ -59,12 +65,16 @@ fun FoodDetailScreen(
             TopAppBar(
                 title = {
                     Text(
-                        stringResource(id = R.string.food_detail_title),
+                        if (isSelectionModeActive) stringResource(id = R.string.items_selected, selectedGroups.size)
+                        else stringResource(id = R.string.food_detail_title),
                         fontWeight = FontWeight.Bold
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(onClick = {
+                        if (isSelectionModeActive) selectedGroups = emptySet()
+                        else onNavigateBack()
+                    }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back"
@@ -72,23 +82,34 @@ fun FoodDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { /* TODO */ }) { Icon(Icons.Default.BarChart, null) }
-                    Box {
-                        IconButton(onClick = { showMenu = true }) {
-                            Icon(
-                                Icons.Default.MoreVert,
-                                null
-                            )
+                    if (isSelectionModeActive) {
+                        IconButton(onClick = {
+                            val idsToDelete = mealGroups.filter { selectedGroups.contains(it.groupId) }
+                                .flatMap { it.logIds }
+                            viewModel.deleteMealGroups(idsToDelete)
+                            selectedGroups = emptySet()
+                        }) {
+                            Icon(Icons.Default.Delete, "Delete", tint = MaterialTheme.colorScheme.error)
                         }
-                        DropdownMenu(
-                            expanded = showMenu,
-                            onDismissRequest = { showMenu = false },
-                            modifier = Modifier.background(MaterialTheme.colorScheme.surface)
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(id = R.string.action_custom_target)) },
-                                onClick = { showMenu = false; onNavigateToEditTarget() }
-                            )
+                    } else {
+                        IconButton(onClick = { /* TODO */ }) { Icon(Icons.Default.BarChart, null) }
+                        Box {
+                            IconButton(onClick = { showMenu = true }) {
+                                Icon(
+                                    Icons.Default.MoreVert,
+                                    null
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = showMenu,
+                                onDismissRequest = { showMenu = false },
+                                modifier = Modifier.background(MaterialTheme.colorScheme.surface)
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(id = R.string.action_custom_target)) },
+                                    onClick = { showMenu = false; onNavigateToEditTarget() }
+                                )
+                            }
                         }
                     }
                 },
@@ -182,10 +203,6 @@ fun FoodDetailScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             QuotaFitCard {
-                val calProgress = if (summary.targetCalories > 0) {
-                    (summary.consumedCalories.toFloat() / summary.targetCalories.toFloat()).coerceIn(0f, 1f)
-                } else 0f
-
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -199,44 +216,20 @@ fun FoodDetailScreen(
                         fontWeight = FontWeight.Bold
                     )
 
-                    if (selectedGroups.isNotEmpty()) {
-                        IconButton(
-                            onClick = {
-                                val idsToDelete =
-                                    mealGroups.filter { selectedGroups.contains(it.groupId) }
-                                        .flatMap { it.logIds }
-                                viewModel.deleteMealGroups(idsToDelete)
-                                selectedGroups = emptySet()
-                            },
-                            modifier = Modifier
-                                .background(
-                                    MaterialTheme.colorScheme.surfaceVariant,
-                                    CircleShape
-                                )
-                                .size(40.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.Delete,
-                                contentDescription = "Delete Selected",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    IconButton(
+                        onClick = { onNavigateToAddFood(timestamp) },
+                        modifier = Modifier
+                            .background(
+                                MaterialTheme.colorScheme.primaryContainer,
+                                CircleShape
                             )
-                        }
-                    } else {
-                        IconButton(
-                            onClick = onNavigateToAddFood,
-                            modifier = Modifier
-                                .background(
-                                    MaterialTheme.colorScheme.primaryContainer,
-                                    CircleShape
-                                )
-                                .size(40.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.Add,
-                                contentDescription = "Add New Meal",
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
+                            .size(40.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = "Add New Meal",
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     }
                 }
 
@@ -261,26 +254,24 @@ fun FoodDetailScreen(
                             MealGroupItem(
                                 group = group,
                                 isSelected = isSelected,
-                                isSelectionModeActive = selectedGroups.isNotEmpty(),
+                                isSelectionModeActive = isSelectionModeActive,
                                 onLongClick = {
-                                    if (!isSelected) selectedGroups =
-                                        selectedGroups + group.groupId
+                                    if (!isSelected) selectedGroups = selectedGroups + group.groupId
                                 },
                                 onClick = {
-                                    if (selectedGroups.isNotEmpty()) {
-                                        selectedGroups =
-                                            if (isSelected) selectedGroups - group.groupId else selectedGroups + group.groupId
+                                    if (isSelectionModeActive) {
+                                        selectedGroups = if (isSelected) selectedGroups - group.groupId else selectedGroups + group.groupId
                                     } else {
                                         if (group.isQuickLogGroup) {
                                             onEditQuickMacro(group.logIds.first())
                                         } else {
-                                            onEditMeal(group.logIds)
+                                            onEditMeal(timestamp, group.logIds)
                                         }
                                     }
                                 },
                                 onAddClick = {
-                                    if (selectedGroups.isEmpty()) {
-                                        onAddFoodToMeal(group.timeString, emptyList())
+                                    if (!isSelectionModeActive) {
+                                        onAddFoodToMeal(timestamp, group.timeString, emptyList())
                                     }
                                 }
                             )

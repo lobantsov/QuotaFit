@@ -96,6 +96,7 @@ class FoodDetailViewModel @Inject constructor(
 
     private val allProducts = productDao.getAllProducts()
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val mealGroupsUiList = dailyLogs.combine(allProducts) { logs, products ->
         val mappedLogs = logs.mapNotNull { log ->
             if (log.productId != null) {
@@ -105,10 +106,10 @@ class FoodDetailViewModel @Inject constructor(
                 MappedLog(
                     logId = log.id,
                     timeString = DateUtils.formatTime(log.timestamp),
-                    calories = (product.calories * ratio).toInt(),
-                    carbs = (product.carbohydrates * ratio).toInt(),
-                    fats = (product.fats * ratio).toInt(),
-                    protein = (product.proteins * ratio).toInt(),
+                    calories = (product.calories * ratio).coerceIn(0.0, 1000000.0).toInt(),
+                    carbs = (product.carbohydrates * ratio).coerceIn(0.0, 100000.0).toInt(),
+                    fats = (product.fats * ratio).coerceIn(0.0, 100000.0).toInt(),
+                    protein = (product.proteins * ratio).coerceIn(0.0, 100000.0).toInt(),
                     name = product.name,
                     isQuickLog = false
                 )
@@ -116,11 +117,11 @@ class FoodDetailViewModel @Inject constructor(
                 MappedLog(
                     logId = log.id,
                     timeString = DateUtils.formatTime(log.timestamp),
-                    calories = (log.customCalories ?: 0.0).toInt(),
-                    carbs = (log.customCarbohydrates ?: 0.0).toInt(),
-                    fats = (log.customFats ?: 0.0).toInt(),
-                    protein = (log.customProteins ?: 0.0).toInt(),
-                    name = "Швидке КБЖВ",
+                    calories = (log.customCalories ?: 0.0).coerceIn(0.0, 1000000.0).toInt(),
+                    carbs = (log.customCarbohydrates ?: 0.0).coerceIn(0.0, 100000.0).toInt(),
+                    fats = (log.customFats ?: 0.0).coerceIn(0.0, 100000.0).toInt(),
+                    protein = (log.customProteins ?: 0.0).coerceIn(0.0, 100000.0).toInt(),
+                    name = "",
                     isQuickLog = true
                 )
             }
@@ -169,10 +170,10 @@ class FoodDetailViewModel @Inject constructor(
             }
 
             targets.copy(
-                consumedCalories = calories.toInt(),
-                consumedCarbs = carbs.toInt(),
-                consumedFats = fats.toInt(),
-                consumedProtein = proteins.toInt()
+                consumedCalories = calories.coerceIn(0.0, 1000000.0).toInt(),
+                consumedCarbs = carbs.coerceIn(0.0, 100000.0).toInt(),
+                consumedFats = fats.coerceIn(0.0, 100000.0).toInt(),
+                consumedProtein = proteins.coerceIn(0.0, 100000.0).toInt()
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DailyNutritionSummary())
 
