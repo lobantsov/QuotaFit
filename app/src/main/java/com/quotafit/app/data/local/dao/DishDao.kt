@@ -1,0 +1,110 @@
+package com.quotafit.app.data.local.dao
+
+import androidx.room.*
+import com.quotafit.app.data.local.entity.*
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface DishDao : BaseDao<DishEntity> {
+    @Query("SELECT * FROM dishes WHERE remainingWeight > 0 ORDER BY timestamp DESC")
+    fun getAvailableDishes(): Flow<List<DishEntity>>
+
+    @Query("SELECT * FROM dishes WHERE id = :id")
+    suspend fun getDishById(id: Long): DishEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertDishIngredients(ingredients: List<DishIngredientEntity>)
+
+    @Query("SELECT * FROM recipes ORDER BY name ASC")
+    fun getAllRecipes(): Flow<List<RecipeEntity>>
+
+    @Query("SELECT * FROM recipes WHERE id = :id")
+    suspend fun getRecipeById(id: Long): RecipeEntity?
+
+    @Query("DELETE FROM recipes WHERE id = :recipeId")
+    suspend fun deleteRecipeById(recipeId: Long)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM dishes WHERE name = :name LIMIT 1)")
+    suspend fun existsDishByName(name: String): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM recipes WHERE name = :name LIMIT 1)")
+    suspend fun existsRecipeByName(name: String): Boolean
+
+    @Transaction
+    @Query("SELECT * FROM recipes WHERE id = :recipeId")
+    suspend fun getRecipeWithIngredients(recipeId: Long): RecipeWithIngredients?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRecipe(recipe: RecipeEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRecipeIngredients(ingredients: List<RecipeIngredientEntity>)
+
+    @Query("DELETE FROM dishes WHERE name = :name")
+    suspend fun deleteDishByName(name: String)
+
+    @Transaction
+    suspend fun createDishWithIngredients(dish: DishEntity, ingredients: List<DishIngredientEntity>): Long {
+        // If a dish with same name exists, we delete it (overwrite) or user manages it.
+        // Based on user requirements, let's allow "batches", so maybe don't delete.
+        // But for "remnants" logic, usually only one active batch per name makes sense.
+        // For now, just insert.
+        val dishId = insert(dish)
+        val ingredientsWithId = ingredients.map { it.copy(dishId = dishId) }
+        insertDishIngredients(ingredientsWithId)
+        return dishId
+    }
+
+    @Transaction
+    suspend fun saveRecipeWithIngredients(recipe: RecipeEntity, ingredients: List<RecipeIngredientEntity>): Long {
+        val recipeId = insertRecipe(recipe)
+        val ingredientsWithId = ingredients.map { it.copy(recipeId = recipeId) }
+        insertRecipeIngredients(ingredientsWithId)
+        return recipeId
+    }
+
+    @Transaction
+    @Query("SELECT * FROM dishes WHERE id = :dishId")
+    suspend fun getDishWithIngredients(dishId: Long): DishWithIngredients?
+
+    @Query("DELETE FROM recipe_ingredients WHERE recipeId = :recipeId")
+    suspend fun deleteRecipeIngredients(recipeId: Long)
+
+    @Query("DELETE FROM dish_ingredients WHERE dishId = :dishId")
+    suspend fun deleteDishIngredients(dishId: Long)
+
+    @Transaction
+    suspend fun updateRecipeWithIngredients(recipe: RecipeEntity, ingredients: List<RecipeIngredientEntity>) {
+        updateRecipe(recipe)
+        deleteRecipeIngredients(recipe.id)
+        insertRecipeIngredients(ingredients.map { it.copy(recipeId = recipe.id) })
+    }
+
+    @Update
+    suspend fun updateRecipe(recipe: RecipeEntity)
+
+    @Transaction
+    suspend fun updateDishWithIngredients(dish: DishEntity, ingredients: List<DishIngredientEntity>) {
+        update(dish)
+        deleteDishIngredients(dish.id)
+        insertDishIngredients(ingredients.map { it.copy(dishId = dish.id) })
+    }
+}
+
+data class RecipeWithIngredients(
+    @Embedded val recipe: RecipeEntity,
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "recipeId"
+    )
+    val ingredients: List<RecipeIngredientEntity>
+)
+
+data class DishWithIngredients(
+    @Embedded val dish: DishEntity,
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "dishId"
+    )
+    val ingredients: List<DishIngredientEntity>
+)

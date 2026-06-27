@@ -144,4 +144,23 @@
 
     <string name="delete_volume_title">Delete volume?</string>
     <string name="delete_volume_message">Are you sure you want to delete %1$d ml from the quick-add list?</string>
+    <string name="create_custom">Create Custom</string>
+    <string name="tab_create_dish">Create</string>
+    <string name="tab_remnants">Remnants</string>
+    <string name="dish_name_label">Dish Name</string>
+    <string name="cooked_weight_label">Cooked Weight (g)</string>
+    <string name="save_as_recipe_label">Save as recipe</string>
+    <string name="ingredients_label">Ingredients</string>
+    <string name="add_ingredient_label">Add Ingredient</string>
+    <string name="select_dish_label">Select Dish</string>
+    <string name="remaining_weight_format">Remaining: %1$.1f g</string>
+    <string name="portion_weight_label">Portion Weight (g)</string>
+    <string name="log_portion_action">Add to Diary</string>
+    <string name="uniform_distribution_note">Calculation is based on the assumption that all products are evenly distributed in the dish</string>
+    <string name="error_duplicate_name">Name already exists</string>
+    <string name="error_ingredient_already_added">Ingredient already added</string>
+    <string name="delete_dish_confirmation">Are you sure you want to delete this dish?</string>
+    <string name="delete_recipe_confirmation">Are you sure you want to delete this recipe?</string>
+    <string name="tab_recipes">Recipes</string>
+    <string name="use_as_template">Use as template</string>
 </resources>

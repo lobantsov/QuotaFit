@@ -2,6 +2,7 @@ package com.quotafit.app.data.local
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.quotafit.app.data.local.dao.DishDao
 import com.quotafit.app.data.local.dao.MealLogDao
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.dao.QuotaDao
@@ -14,6 +15,8 @@ import com.quotafit.app.data.local.entity.*
         ProductEntity::class,
         RecipeEntity::class,
         RecipeIngredientEntity::class,
+        DishEntity::class,
+        DishIngredientEntity::class,
         MealLogEntity::class,
         WaterLogEntity::class,
         WeightLogEntity::class,
@@ -24,7 +27,7 @@ import com.quotafit.app.data.local.entity.*
         SetLogEntity::class,
         UserEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -33,4 +36,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun productDao() : ProductDao
     abstract fun mealLogDao() : MealLogDao
     abstract fun waterLogDao() : WaterLogDao
+    abstract fun dishDao(): DishDao
 }

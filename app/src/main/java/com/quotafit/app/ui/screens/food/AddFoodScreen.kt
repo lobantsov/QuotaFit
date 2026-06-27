@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -25,6 +26,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -34,6 +36,8 @@ import com.quotafit.app.ui.components.HighlightedText
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
 import com.quotafit.app.ui.components.QuotaFitSlidingTabs
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
+import com.quotafit.app.ui.viewmodels.food.LogDishPortionViewModel
+import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
@@ -43,9 +47,12 @@ fun AddFoodScreen(
     onNavigateToSetPortion: (Long) -> Unit,
     onNavigateToLogMeal: () -> Unit,
     onNavigateToQuickAdd: () -> Unit,
-    viewModel: AddFoodViewModel = hiltViewModel()
+    onNavigateToDishManagement: () -> Unit,
+    viewModel: AddFoodViewModel = hiltViewModel(),
+    logDishPortionViewModel: LogDishPortionViewModel = hiltViewModel(),
+    isIngredientSelection: Boolean = false
 ) {
-    val pagerState = rememberPagerState(pageCount = { 2 })
+    val pagerState = rememberPagerState(pageCount = { if (isIngredientSelection) 1 else 2 })
     val coroutineScope = rememberCoroutineScope()
 
     var showMenu by remember { mutableStateOf(false) }
@@ -53,11 +60,26 @@ fun AddFoodScreen(
     var isSearchActive by remember { mutableStateOf(false) }
     val searchQuery by viewModel.searchQuery.collectAsState()
     val productsList by viewModel.filteredProducts.collectAsState()
+    val availableDishes by viewModel.availableDishes.collectAsState()
     val selectedProducts by viewModel.selectedProducts.collectAsState()
     val deleteModeProductId by viewModel.deleteModeProductId.collectAsState()
+    val deleteModeRecipeId by viewModel.deleteModeRecipeId.collectAsState()
+    val deleteModeDishId by viewModel.deleteModeDishId.collectAsState()
+
+    var expandedDishId by remember { mutableStateOf<Long?>(null) }
 
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(key1 = true) {
+        logDishPortionViewModel.saveSuccess.collectLatest { success ->
+            if (success) {
+                expandedDishId = null
+                logDishPortionViewModel.portionWeight = ""
+                onNavigateBack()
+            }
+        }
+    }
 
     BackHandler(enabled = isSearchActive) {
         isSearchActive = false
@@ -124,7 +146,7 @@ fun AddFoodScreen(
         },
         bottomBar = {
             AnimatedVisibility(
-                visible = selectedProducts.isNotEmpty(),
+                visible = selectedProducts.isNotEmpty() && pagerState.currentPage == 0,
                 enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
                 exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
             ) {
@@ -267,7 +289,7 @@ fun AddFoodScreen(
                                 ActionItem(
                                     icon = Icons.Default.Restaurant,
                                     text = stringResource(id = R.string.action_add_custom),
-                                    onClick = { onNavigateToCreateFood(-1L) },
+                                    onClick = { onNavigateToDishManagement() },
                                     modifier = Modifier.weight(1f)
                                 )
 
@@ -288,10 +310,14 @@ fun AddFoodScreen(
             QuotaFitSlidingTabs(
                 pagerState = pagerState,
                 coroutineScope = coroutineScope,
-                titles = listOf(
-                    stringResource(id = R.string.tab_my_foods),
-                    stringResource(id = R.string.tab_my_meals)
-                )
+                titles = if (isIngredientSelection) {
+                    listOf(stringResource(id = R.string.tab_my_foods))
+                } else {
+                    listOf(
+                        stringResource(id = R.string.tab_my_foods),
+                        stringResource(id = R.string.tab_my_meals)
+                    )
+                }
             )
 
             HorizontalPager(
@@ -435,14 +461,127 @@ fun AddFoodScreen(
                         }
                     }
                 } else {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = if (searchQuery.isNotEmpty()) "No meals found" else stringResource(
-                                id = R.string.empty_my_meals
-                            ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 16.sp
-                        )
+                    if (availableDishes.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = if (searchQuery.isNotEmpty()) stringResource(id = R.string.no_search_results) else stringResource(
+                                    id = R.string.empty_my_meals
+                                ),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 16.sp
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(availableDishes, key = { it.id }) { dish ->
+                                val isDeleteMode = deleteModeDishId == dish.id
+                                val isExpanded = expandedDishId == dish.id
+
+                                Card(
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (isDeleteMode) {
+                                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                                        }
+                                    ),
+                                    shape = RoundedCornerShape(16.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .combinedClickable(
+                                            onClick = {
+                                                if (deleteModeDishId != null) {
+                                                    viewModel.setDishDeleteMode(null)
+                                                } else {
+                                                    expandedDishId = if (isExpanded) null else dish.id
+                                                    if (!isExpanded) {
+                                                        logDishPortionViewModel.selectedDish = dish
+                                                    }
+                                                }
+                                            },
+                                            onLongClick = {
+                                                viewModel.setDishDeleteMode(dish.id)
+                                            }
+                                        )
+                                ) {
+                                    Column {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = dish.name,
+                                                    style = MaterialTheme.typography.titleMedium.copy(
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = MaterialTheme.colorScheme.onSurface
+                                                    )
+                                                )
+                                                Text(
+                                                    text = stringResource(id = R.string.remaining_weight_format, dish.remainingWeight),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            
+                                            IconButton(onClick = {
+                                                if (isDeleteMode) {
+                                                    viewModel.deleteDish(dish)
+                                                } else {
+                                                    expandedDishId = if (isExpanded) null else dish.id
+                                                    if (!isExpanded) {
+                                                        logDishPortionViewModel.selectedDish = dish
+                                                    }
+                                                }
+                                            }) {
+                                                Icon(
+                                                    imageVector = if (isDeleteMode) Icons.Default.Delete else if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                                    contentDescription = null,
+                                                    tint = if (isDeleteMode) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                        }
+
+                                        if (isExpanded) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 16.dp)
+                                                    .padding(bottom = 16.dp)
+                                            ) {
+                                                OutlinedTextField(
+                                                    value = logDishPortionViewModel.portionWeight,
+                                                    onValueChange = { logDishPortionViewModel.portionWeight = it },
+                                                    label = { Text(stringResource(id = R.string.portion_weight_label)) },
+                                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    shape = RoundedCornerShape(12.dp)
+                                                )
+                                                
+                                                Spacer(modifier = Modifier.height(8.dp))
+                                                
+                                                Button(
+                                                    onClick = { logDishPortionViewModel.logPortion() },
+                                                    enabled = logDishPortionViewModel.portionWeight.isNotBlank(),
+                                                    modifier = Modifier.align(Alignment.End),
+                                                    shape = RoundedCornerShape(12.dp)
+                                                ) {
+                                                    Text(stringResource(id = R.string.log_portion_action))
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

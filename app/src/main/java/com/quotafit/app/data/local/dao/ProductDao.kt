@@ -20,6 +20,9 @@ interface ProductDao : BaseDao<ProductEntity> {
     @Query("SELECT * FROM products WHERE id = :id LIMIT 1")
     suspend fun getProductById(id: Long): ProductEntity?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM products WHERE name = :name LIMIT 1)")
+    suspend fun existsProductByName(name: String): Boolean
+
     @Query("SELECT * FROM meal_logs WHERE timestamp >= :startOfDay AND timestamp <= :endOfDay ORDER BY id DESC")
     fun getMealLogsForDay(startOfDay: Long, endOfDay: Long): Flow<List<MealLogEntity>>
 

@@ -15,11 +15,15 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-@HiltViewModel
+    @HiltViewModel
 class AddFoodViewModel @Inject constructor(
     private val productRepository: ProductRepository,
-    private val productDao: ProductDao, // Keeping it for now as some methods like getMealLogsByIds are still there
-    private val mealLogDao: MealLogDao
+    private val productDao: ProductDao,
+    private val mealLogDao: MealLogDao,
+    private val getRecipesUseCase: com.quotafit.app.domain.usecase.GetRecipesUseCase,
+    private val getAvailableDishesUseCase: com.quotafit.app.domain.usecase.GetAvailableDishesUseCase,
+    private val deleteRecipeUseCase: com.quotafit.app.domain.usecase.DeleteRecipeUseCase,
+    private val deleteDishUseCase: com.quotafit.app.domain.usecase.DeleteDishUseCase
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -31,10 +35,22 @@ class AddFoodViewModel @Inject constructor(
     private val _deleteModeProductId = MutableStateFlow<Long?>(null)
     val deleteModeProductId: StateFlow<Long?> = _deleteModeProductId.asStateFlow()
 
+    private val _deleteModeRecipeId = MutableStateFlow<Long?>(null)
+    val deleteModeRecipeId: StateFlow<Long?> = _deleteModeRecipeId.asStateFlow()
+
+    private val _deleteModeDishId = MutableStateFlow<Long?>(null)
+    val deleteModeDishId: StateFlow<Long?> = _deleteModeDishId.asStateFlow()
+
     private var editingLogIds: List<Long> = emptyList()
     private var isLoaded = false
 
     val allProducts: StateFlow<List<ProductEntity>> = productRepository.getAllProducts()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val recipes: StateFlow<List<com.quotafit.app.domain.model.Recipe>> = getRecipesUseCase()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val availableDishes: StateFlow<List<com.quotafit.app.domain.model.Dish>> = getAvailableDishesUseCase()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -44,12 +60,41 @@ class AddFoodViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val filteredRecipes: StateFlow<List<com.quotafit.app.domain.model.Recipe>> = _searchQuery
+        .flatMapLatest { query ->
+            recipes.map { list ->
+                if (query.isBlank()) list else list.filter { it.name.contains(query, ignoreCase = true) }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     fun onSearchQueryChanged(query: String) {
         _searchQuery.value = query
     }
 
     fun setDeleteMode(productId: Long?) {
         _deleteModeProductId.value = productId
+        if (productId != null) {
+            _deleteModeRecipeId.value = null
+            _deleteModeDishId.value = null
+        }
+    }
+
+    fun setRecipeDeleteMode(recipeId: Long?) {
+        _deleteModeRecipeId.value = recipeId
+        if (recipeId != null) {
+            _deleteModeProductId.value = null
+            _deleteModeDishId.value = null
+        }
+    }
+
+    fun setDishDeleteMode(dishId: Long?) {
+        _deleteModeDishId.value = dishId
+        if (dishId != null) {
+            _deleteModeProductId.value = null
+            _deleteModeRecipeId.value = null
+        }
     }
 
     fun deleteProduct(product: ProductEntity) {
@@ -57,6 +102,24 @@ class AddFoodViewModel @Inject constructor(
             productRepository.deleteProduct(product)
             if (_deleteModeProductId.value == product.id) {
                 _deleteModeProductId.value = null
+            }
+        }
+    }
+
+    fun deleteRecipe(recipeId: Long) {
+        viewModelScope.launch {
+            deleteRecipeUseCase(recipeId)
+            if (_deleteModeRecipeId.value == recipeId) {
+                _deleteModeRecipeId.value = null
+            }
+        }
+    }
+
+    fun deleteDish(dish: com.quotafit.app.domain.model.Dish) {
+        viewModelScope.launch {
+            deleteDishUseCase(dish)
+            if (_deleteModeDishId.value == dish.id) {
+                _deleteModeDishId.value = null
             }
         }
     }

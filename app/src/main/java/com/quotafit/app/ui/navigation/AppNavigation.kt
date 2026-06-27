@@ -20,6 +20,8 @@ import androidx.navigation.navArgument
 import com.quotafit.app.ui.screens.dashboard.DashboardScreen
 import com.quotafit.app.ui.screens.food.AddFoodScreen
 import com.quotafit.app.ui.screens.food.CreateFoodScreen
+import com.quotafit.app.ui.viewmodels.food.CreateDishViewModel
+import com.quotafit.app.ui.screens.food.DishManagementScreen
 import com.quotafit.app.ui.screens.food.FoodDetailScreen
 import com.quotafit.app.ui.screens.food.LogMealScreen
 import com.quotafit.app.ui.screens.food.QuickAddMacroScreen
@@ -184,7 +186,83 @@ fun AppNavigation(
                     onNavigateToQuickAdd = {
                         navController.navigate("quick_add_macro")
                     },
+                    onNavigateToDishManagement = {
+                        navController.navigate("dish_management")
+                    },
                     viewModel = viewModel
+                )
+            }
+
+            composable(
+                route = "dish_management?tab={tab}",
+                arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 })
+            ) { backStackEntry ->
+                val initialTab = backStackEntry.arguments?.getInt("tab") ?: 0
+                val viewModel: CreateDishViewModel = hiltViewModel(backStackEntry)
+
+                DishManagementScreen(
+                    navController = navController,
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToAddIngredient = {
+                        val weightsParam = viewModel.ingredients.joinToString(",") { "${it.productId}:${it.weightGrams}" }
+                        navController.navigate("select_ingredient?selectedWeights=$weightsParam")
+                    },
+                    initialTab = initialTab,
+                    createDishViewModel = viewModel
+                )
+            }
+
+            composable("select_ingredient?selectedWeights={selectedWeights}") { backStackEntry ->
+                val selectedWeightsStr = backStackEntry.arguments?.getString("selectedWeights")
+                // Format: id:weight,id:weight
+                val selectedWeightsMap = selectedWeightsStr?.split(",")?.mapNotNull { 
+                    val parts = it.split(":")
+                    if (parts.size == 2) {
+                        val id = parts[0].toLongOrNull()
+                        val weight = parts[1].toDoubleOrNull()
+                        if (id != null && weight != null) id to weight else null
+                    } else null
+                }?.toMap() ?: emptyMap()
+
+                val viewModel: AddFoodViewModel = hiltViewModel()
+
+                LaunchedEffect(selectedWeightsMap) {
+                    if (selectedWeightsMap.isNotEmpty()) {
+                        selectedWeightsMap.forEach { (id, weight) ->
+                            val servings = weight / 100.0
+                            viewModel.selectProduct(id, servings)
+                        }
+                    }
+                }
+
+                AddFoodScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToCreateFood = { id -> navController.navigate("create_food?productId=$id") },
+                    onNavigateToSetPortion = { id -> navController.navigate("set_ingredient_portion/$id") },
+                    onNavigateToLogMeal = { /* Not needed */ },
+                    onNavigateToQuickAdd = { /* Not needed */ },
+                    onNavigateToDishManagement = {
+                        navController.popBackStack("dish_management?tab={tab}", inclusive = false)
+                    },
+                    viewModel = viewModel,
+                    isIngredientSelection = true
+                )
+            }
+
+            composable(
+                route = "set_ingredient_portion/{productId}",
+                arguments = listOf(
+                    navArgument("productId") { type = NavType.LongType }
+                )
+            ) {
+                SetPortionScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onConfirmSelection = { prodId, servings ->
+                        val previousEntry = navController.getBackStackEntry("dish_management?tab={tab}")
+                        previousEntry.savedStateHandle["added_ingredient_id"] = prodId
+                        previousEntry.savedStateHandle["added_ingredient_weight"] = servings * 100.0
+                        navController.popBackStack("dish_management?tab={tab}", inclusive = false)
+                    }
                 )
             }
 

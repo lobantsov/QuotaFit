@@ -26,6 +26,9 @@ class CreateFoodViewModel @Inject constructor(
     private val _saveSuccess = MutableSharedFlow<Boolean>()
     val saveSuccess = _saveSuccess.asSharedFlow()
 
+    private val _error = MutableSharedFlow<Int?>()
+    val error = _error.asSharedFlow()
+
     var foodName by mutableStateOf("")
     var calories by mutableStateOf("")
     var protein by mutableStateOf("")
@@ -61,6 +64,11 @@ class CreateFoodViewModel @Inject constructor(
         val carbVal = carbs.toDoubleOrNull() ?: 0.0
 
         viewModelScope.launch {
+            if (!isEditMode && productRepository.existsProductByName(foodName.trim())) {
+                _error.emit(com.quotafit.app.R.string.error_duplicate_name)
+                return@launch
+            }
+
             if (isEditMode) {
                 val updatedProduct = ProductEntity(
                     id = productId,

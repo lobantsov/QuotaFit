@@ -14,7 +14,7 @@ class DebugDbInitializer @Inject constructor(
 ) {
     fun initialize() {
         // We use a property check if BuildConfig is not yet generated or available
-        val isDebug = false // This is safe for a debug initializer class
+        val isDebug = true // This is safe for a debug initializer class
         if (!isDebug) return
 
         CoroutineScope(Dispatchers.IO).launch {

@@ -10,4 +10,5 @@ interface ProductRepository {
     suspend fun insertProduct(product: ProductEntity): Long
     suspend fun updateProduct(product: ProductEntity)
     suspend fun deleteProduct(product: ProductEntity)
+    suspend fun existsProductByName(name: String): Boolean
 }

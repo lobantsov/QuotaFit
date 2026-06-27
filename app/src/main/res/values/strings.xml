@@ -144,4 +144,23 @@
 
     <string name="delete_volume_title">Видалити об\'єм?</string>
     <string name="delete_volume_message">Ви впевнені, що хочете видалити %1$d мл зі списку швидкого додавання?</string>
+    <string name="create_custom">Створити страву</string>
+    <string name="tab_create_dish">Створення</string>
+    <string name="tab_remnants">Залишки</string>
+    <string name="dish_name_label">Назва страви</string>
+    <string name="cooked_weight_label">Вага готової страви (г)</string>
+    <string name="save_as_recipe_label">Зберегти як рецепт</string>
+    <string name="ingredients_label">Інгредієнти</string>
+    <string name="add_ingredient_label">Додати інгредієнт</string>
+    <string name="select_dish_label">Виберіть страву</string>
+    <string name="remaining_weight_format">Залишок: %1$.1f г</string>
+    <string name="portion_weight_label">Вага порції (г)</string>
+    <string name="log_portion_action">Додати в щоденник</string>
+    <string name="uniform_distribution_note">Розрахунок базується на припущенні, що всі продукти розподілені у страві рівномірно</string>
+    <string name="error_duplicate_name">Така назва вже існує</string>
+    <string name="error_ingredient_already_added">Цей інгредієнт вже додано</string>
+    <string name="delete_dish_confirmation">Ви впевнені, що хочете видалити цю страву?</string>
+    <string name="delete_recipe_confirmation">Ви впевнені, що хочете видалити цей рецепт?</string>
+    <string name="tab_recipes">Рецепти</string>
+    <string name="use_as_template">Використати як шаблон</string>
 </resources>
