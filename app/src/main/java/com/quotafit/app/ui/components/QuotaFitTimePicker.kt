@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quotafit.app.R
+import java.util.Calendar
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,9 +36,9 @@ fun QuotaFitTimePicker(
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
-    val parts = timeString.split(":")
-    val initialHour = parts.getOrNull(0)?.toIntOrNull() ?: 12
-    val initialMinute = parts.getOrNull(1)?.toIntOrNull() ?: 0
+    val parts = remember(timeString) { timeString.split(":") }
+    val initialHour = remember(parts) { parts.getOrNull(0)?.toIntOrNull() ?: Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
+    val initialMinute = remember(parts) { parts.getOrNull(1)?.toIntOrNull() ?: Calendar.getInstance().get(Calendar.MINUTE) }
 
     val timePickerState = rememberTimePickerState(
         initialHour = initialHour,

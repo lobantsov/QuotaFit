@@ -38,7 +38,7 @@ fun FoodDetailScreen(
     onNavigateToEditTarget: () -> Unit,
     onNavigateToAddFood: (Long) -> Unit,
     onAddFoodToMeal: (Long, String, List<Long>) -> Unit,
-    onEditMeal: (Long, List<Long>) -> Unit,
+    onEditMeal: (Long, String, List<Long>) -> Unit,
     onEditQuickMacro: (Long) -> Unit,
     viewModel: FoodDetailViewModel = hiltViewModel()
 ) {
@@ -265,7 +265,7 @@ fun FoodDetailScreen(
                                         if (group.isQuickLogGroup) {
                                             onEditQuickMacro(group.logIds.first())
                                         } else {
-                                            onEditMeal(timestamp, group.logIds)
+                                            onEditMeal(timestamp, group.timeString, group.logIds)
                                         }
                                     }
                                 },

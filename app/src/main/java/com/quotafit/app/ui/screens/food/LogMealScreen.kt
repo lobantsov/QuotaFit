@@ -38,19 +38,17 @@ fun LogMealScreen(
     val selectedProducts by viewModel.selectedProducts.collectAsState()
     val allProducts by viewModel.allProducts.collectAsState()
 
-    val calendar = remember(dateMillis) { 
-        Calendar.getInstance().apply {
-            if (dateMillis != -1L) timeInMillis = dateMillis
-        }
-    }
     var mealTime by remember {
         mutableStateOf(
-            initialTime ?: String.format(
-                Locale.US,
-                "%02d:%02d",
-                calendar.get(Calendar.HOUR_OF_DAY),
-                calendar.get(Calendar.MINUTE)
-            )
+            initialTime ?: run {
+                val now = Calendar.getInstance()
+                String.format(
+                    Locale.US,
+                    "%02d:%02d",
+                    now.get(Calendar.HOUR_OF_DAY),
+                    now.get(Calendar.MINUTE)
+                )
+            }
         )
     }
 

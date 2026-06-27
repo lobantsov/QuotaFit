@@ -98,9 +98,9 @@ fun AppNavigation(
                         val idsStr = logIds.joinToString(",")
                         navController.navigate("add_food?date=$timestamp&time=$time&logIds=$idsStr")
                     },
-                    onEditMeal = { timestamp, logIds ->
+                    onEditMeal = { timestamp, time, logIds ->
                         val idsStr = logIds.joinToString(",")
-                        navController.navigate("add_food?date=$timestamp&logIds=$idsStr")
+                        navController.navigate("add_food?date=$timestamp&time=$time&logIds=$idsStr")
                     },
                     onEditQuickMacro = { logId ->
                         navController.navigate("quick_add_macro?logId=$logId")
