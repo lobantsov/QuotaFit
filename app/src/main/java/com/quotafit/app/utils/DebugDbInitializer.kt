@@ -1,7 +1,7 @@
 package com.quotafit.app.utils
 
-import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.entity.ProductEntity
+import com.quotafit.app.domain.repository.ProductRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -10,19 +10,18 @@ import javax.inject.Singleton
 
 @Singleton
 class DebugDbInitializer @Inject constructor(
-    private val productDao: ProductDao
+    private val productRepository: ProductRepository
 ) {
     fun initialize() {
         // We use a property check if BuildConfig is not yet generated or available
-        val isDebug = true // This is safe for a debug initializer class
+        val isDebug = false // This is safe for a debug initializer class
         if (!isDebug) return
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val count = productDao.getProductCount()
-                android.util.Log.d("QuotaFitDebug", "Existing products count: $count")
+                val products = productRepository.getProductById(1L) // Simple check
                 
-                if (count == 0) {
+                if (products == null) {
                     android.util.Log.d("QuotaFitDebug", "Initializing test products...")
                     val testProducts = listOf(
                         ProductEntity(name = "Chicken Breast", calories = 165.0, proteins = 31.0, fats = 3.6, carbohydrates = 0.0),
@@ -41,7 +40,7 @@ class DebugDbInitializer @Inject constructor(
                         ProductEntity(name = "Peanut Butter", calories = 588.0, proteins = 25.0, fats = 50.0, carbohydrates = 20.0),
                         ProductEntity(name = "Pasta (Cooked)", calories = 131.0, proteins = 5.0, fats = 1.1, carbohydrates = 25.0)
                     )
-                    productDao.insertAll(testProducts)
+                    testProducts.forEach { productRepository.insertProduct(it) }
                     android.util.Log.d("QuotaFitDebug", "Test products initialized successfully.")
                 }
             } catch (e: Exception) {

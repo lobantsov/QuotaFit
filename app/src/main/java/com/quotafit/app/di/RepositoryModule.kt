@@ -2,8 +2,10 @@ package com.quotafit.app.di
 
 import com.quotafit.app.data.repository.UserRepositoryImpl
 import com.quotafit.app.data.repository.WaterRepositoryImpl
+import com.quotafit.app.data.repository.ProductRepositoryImpl
 import com.quotafit.app.domain.repository.UserRepository
 import com.quotafit.app.domain.repository.WaterRepository
+import com.quotafit.app.domain.repository.ProductRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -25,4 +27,10 @@ abstract class RepositoryModule {
     abstract fun bindWaterRepository(
         waterRepositoryImpl: WaterRepositoryImpl
     ): WaterRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindProductRepository(
+        productRepositoryImpl: ProductRepositoryImpl
+    ): ProductRepository
 }

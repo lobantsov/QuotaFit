@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.quotafit.app.data.local.dao.ProductDao
+import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.data.local.entity.ProductEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -15,7 +15,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SetPortionViewModel @Inject constructor(
-    private val productDao: ProductDao,
+    private val productRepository: ProductRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -29,7 +29,7 @@ class SetPortionViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            product = productDao.getProductById(productId)
+            product = productRepository.getProductById(productId)
         }
     }
 

@@ -6,6 +6,7 @@ import com.quotafit.app.data.local.dao.MealLogDao
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.data.local.entity.MealLogEntity
+import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.utils.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Calendar
@@ -16,7 +17,8 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class AddFoodViewModel @Inject constructor(
-    private val productDao: ProductDao,
+    private val productRepository: ProductRepository,
+    private val productDao: ProductDao, // Keeping it for now as some methods like getMealLogsByIds are still there
     private val mealLogDao: MealLogDao
 ) : ViewModel() {
 
@@ -26,21 +28,37 @@ class AddFoodViewModel @Inject constructor(
     private val _selectedProducts = MutableStateFlow<Map<Long, Double>>(emptyMap())
     val selectedProducts: StateFlow<Map<Long, Double>> = _selectedProducts.asStateFlow()
 
+    private val _deleteModeProductId = MutableStateFlow<Long?>(null)
+    val deleteModeProductId: StateFlow<Long?> = _deleteModeProductId.asStateFlow()
+
     private var editingLogIds: List<Long> = emptyList()
     private var isLoaded = false
 
-    val allProducts: StateFlow<List<ProductEntity>> = productDao.getAllProducts()
+    val allProducts: StateFlow<List<ProductEntity>> = productRepository.getAllProducts()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val filteredProducts: StateFlow<List<ProductEntity>> = _searchQuery
         .flatMapLatest { query ->
-            if (query.isBlank()) productDao.getAllProducts() else productDao.searchProducts(query)
+            if (query.isBlank()) productRepository.getAllProducts() else productRepository.searchProducts(query)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun onSearchQueryChanged(query: String) {
         _searchQuery.value = query
+    }
+
+    fun setDeleteMode(productId: Long?) {
+        _deleteModeProductId.value = productId
+    }
+
+    fun deleteProduct(product: ProductEntity) {
+        viewModelScope.launch {
+            productRepository.deleteProduct(product)
+            if (_deleteModeProductId.value == product.id) {
+                _deleteModeProductId.value = null
+            }
+        }
     }
 
     fun selectProduct(productId: Long, servings: Double) {

@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.quotafit.app.data.local.dao.ProductDao
+import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.data.local.entity.ProductEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -16,7 +16,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CreateFoodViewModel @Inject constructor(
-    private val productDao: ProductDao,
+    private val productRepository: ProductRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -40,7 +40,7 @@ class CreateFoodViewModel @Inject constructor(
 
     private fun loadProductData() {
         viewModelScope.launch {
-            val product = productDao.getProductById(productId)
+            val product = productRepository.getProductById(productId)
 
             product?.let {
                 foodName = it.name
@@ -70,7 +70,7 @@ class CreateFoodViewModel @Inject constructor(
                     fats = fatVal,
                     carbohydrates = carbVal
                 )
-                productDao.update(updatedProduct)
+                productRepository.updateProduct(updatedProduct)
             } else {
                 val newProduct = ProductEntity(
                     name = foodName.trim(),
@@ -79,7 +79,7 @@ class CreateFoodViewModel @Inject constructor(
                     fats = fatVal,
                     carbohydrates = carbVal
                 )
-                productDao.insert(newProduct)
+                productRepository.insertProduct(newProduct)
             }
             _saveSuccess.emit(true)
         }

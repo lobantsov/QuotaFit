@@ -4,7 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -13,13 +13,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -60,6 +54,7 @@ fun AddFoodScreen(
     val searchQuery by viewModel.searchQuery.collectAsState()
     val productsList by viewModel.filteredProducts.collectAsState()
     val selectedProducts by viewModel.selectedProducts.collectAsState()
+    val deleteModeProductId by viewModel.deleteModeProductId.collectAsState()
 
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -342,7 +337,18 @@ fun AddFoodScreen(
                                     shape = RoundedCornerShape(16.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable { onNavigateToSetPortion(product.id) }
+                                        .combinedClickable(
+                                            onClick = {
+                                                if (deleteModeProductId != null) {
+                                                    viewModel.setDeleteMode(null)
+                                                } else {
+                                                    onNavigateToSetPortion(product.id)
+                                                }
+                                            },
+                                            onLongClick = {
+                                                viewModel.setDeleteMode(product.id)
+                                            }
+                                        )
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -408,11 +414,19 @@ fun AddFoodScreen(
                                             }
                                         }
 
-                                        IconButton(onClick = { onNavigateToCreateFood(product.id) }) {
+                                        val isDeleteMode = deleteModeProductId == product.id
+
+                                        IconButton(onClick = {
+                                            if (isDeleteMode) {
+                                                viewModel.deleteProduct(product)
+                                            } else {
+                                                onNavigateToCreateFood(product.id)
+                                            }
+                                        }) {
                                             Icon(
-                                                imageVector = Icons.Default.Edit,
-                                                contentDescription = "Edit product",
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                                imageVector = if (isDeleteMode) Icons.Default.Delete else Icons.Default.Edit,
+                                                contentDescription = if (isDeleteMode) "Delete product" else "Edit product",
+                                                tint = if (isDeleteMode) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
