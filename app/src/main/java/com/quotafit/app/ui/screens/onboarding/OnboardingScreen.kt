@@ -29,8 +29,10 @@ fun OnboardingScreen(
     var currentStep by remember { mutableIntStateOf(1) }
 
     val name by viewModel.name.collectAsState()
+    val gender by viewModel.gender.collectAsState()
     val height by viewModel.heightCm.collectAsState()
     val weight by viewModel.weightKg.collectAsState()
+    val activityLevel by viewModel.activityLevel.collectAsState()
     val selectedGoal by viewModel.goal.collectAsState()
 
     BackHandler(enabled = currentStep > 1) {
@@ -62,7 +64,7 @@ fun OnboardingScreen(
             }
 
             Text(
-                text = stringResource(id = R.string.onboarding_step, currentStep, 3),
+                text = stringResource(id = R.string.onboarding_step, currentStep, 5),
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.titleMedium
             )
@@ -70,7 +72,9 @@ fun OnboardingScreen(
 
         val titleRes = when (currentStep) {
             1 -> R.string.onboarding_title_1
-            2 -> R.string.onboarding_title_2
+            2 -> R.string.settings_gender_label
+            3 -> R.string.onboarding_title_2
+            4 -> R.string.settings_activity_level_label
             else -> R.string.onboarding_title_3
         }
         Text(
@@ -95,6 +99,20 @@ fun OnboardingScreen(
                     )
                 }
                 2 -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        GoalButton(
+                            text = stringResource(id = R.string.gender_male),
+                            isSelected = gender == "Male",
+                            onClick = { viewModel.gender.value = "Male" }
+                        )
+                        GoalButton(
+                            text = stringResource(id = R.string.gender_female),
+                            isSelected = gender == "Female",
+                            onClick = { viewModel.gender.value = "Female" }
+                        )
+                    }
+                }
+                3 -> {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -115,7 +133,26 @@ fun OnboardingScreen(
                         )
                     }
                 }
-                3 -> {
+                4 -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        GoalButton(
+                            text = stringResource(id = R.string.activity_low),
+                            isSelected = activityLevel == "Low",
+                            onClick = { viewModel.activityLevel.value = "Low" }
+                        )
+                        GoalButton(
+                            text = stringResource(id = R.string.activity_medium),
+                            isSelected = activityLevel == "Medium",
+                            onClick = { viewModel.activityLevel.value = "Medium" }
+                        )
+                        GoalButton(
+                            text = stringResource(id = R.string.activity_high),
+                            isSelected = activityLevel == "High",
+                            onClick = { viewModel.activityLevel.value = "High" }
+                        )
+                    }
+                }
+                5 -> {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         GoalButton(
                             text = stringResource(id = R.string.goal_lose),
@@ -139,7 +176,7 @@ fun OnboardingScreen(
 
         Button(
             onClick = {
-                if (currentStep < 3) {
+                if (currentStep < 5) {
                     currentStep += 1
                 } else {
                     viewModel.saveProfile(onFinished = onNavigateToDashboard)
@@ -155,7 +192,7 @@ fun OnboardingScreen(
                 .padding(bottom = 16.dp)
         ) {
             Text(
-                text = stringResource(id = if (currentStep < 3) R.string.btn_next else R.string.btn_start),
+                text = stringResource(id = if (currentStep < 5) R.string.btn_next else R.string.btn_start),
                 color = MaterialTheme.colorScheme.onPrimary,
                 style = MaterialTheme.typography.titleMedium
             )

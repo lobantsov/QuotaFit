@@ -16,8 +16,10 @@ class OnboardingViewModel @Inject constructor(
 ) : ViewModel() {
 
     var name = MutableStateFlow("")
+    var gender = MutableStateFlow("Male")
     var heightCm = MutableStateFlow("175")
     var weightKg = MutableStateFlow("70")
+    var activityLevel = MutableStateFlow("Medium")
     var goal = MutableStateFlow("Maintain")
 
     fun saveProfile(onFinished: () -> Unit) {
@@ -26,11 +28,11 @@ class OnboardingViewModel @Inject constructor(
             val newUser = UserEntity(
                 id = 1,
                 name = name.value,
-                gender = "Male",
+                gender = gender.value,
                 birthDateTimestamp = dob,
                 heightCm = heightCm.value.toFloatOrNull() ?: 175f,
                 currentWeightKg = weightKg.value.toFloatOrNull() ?: 70f,
-                activityLevel = "Medium",
+                activityLevel = activityLevel.value,
                 goal = goal.value
             )
             userRepository.saveUser(newUser)
