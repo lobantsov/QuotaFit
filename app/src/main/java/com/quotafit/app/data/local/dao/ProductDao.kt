@@ -11,6 +11,9 @@ interface ProductDao : BaseDao<ProductEntity> {
     @Query("SELECT * FROM products ORDER BY name ASC")
     fun getAllProducts(): Flow<List<ProductEntity>>
 
+    @Query("SELECT COUNT(*) FROM products")
+    suspend fun getProductCount(): Int
+
     @Query("SELECT * FROM products WHERE name LIKE '%' || :searchQuery || '%'")
     fun searchProducts(searchQuery: String): Flow<List<ProductEntity>>
 

@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.ui.navigation.AppNavigation
 import com.quotafit.app.ui.theme.QuotaFitTheme
+import com.quotafit.app.utils.DebugDbInitializer
 import jakarta.inject.Inject
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,8 +18,12 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var appPreferences: AppPreferencesRepository
 
+    @Inject
+    lateinit var debugDbInitializer: DebugDbInitializer
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        debugDbInitializer.initialize()
         setContent {
             val themePref by appPreferences.themeFlow.collectAsState(initial = "System")
 
