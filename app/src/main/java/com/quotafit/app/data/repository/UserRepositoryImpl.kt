@@ -24,7 +24,10 @@ class UserRepositoryImpl @Inject constructor(
         val dob = Calendar.getInstance().apply { timeInMillis = user.birthDateTimestamp }
         val today = Calendar.getInstance()
         var age = today.get(Calendar.YEAR) - dob.get(Calendar.YEAR)
-        if (today.get(Calendar.DAY_OF_YEAR) < dob.get(Calendar.DAY_OF_YEAR)) {
+        
+        val todayMonth = today.get(Calendar.MONTH)
+        val dobMonth = dob.get(Calendar.MONTH)
+        if (todayMonth < dobMonth || (todayMonth == dobMonth && today.get(Calendar.DAY_OF_MONTH) < dob.get(Calendar.DAY_OF_MONTH))) {
             age--
         }
 
