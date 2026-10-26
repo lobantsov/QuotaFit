@@ -111,28 +111,8 @@ class DishRepositoryImpl @Inject constructor(
         return dishWithIngredients.dish.toDomain().copy(ingredients = ingredients)
     }
 
-    override suspend fun logDishPortion(dish: Dish, portionWeight: Double, timestamp: Long): Boolean {
-        if (portionWeight <= 0 || portionWeight > dish.remainingWeight) return false
-
-        val ratio = portionWeight / dish.initialWeight
-        
-        // Log individual ingredients proportionally
-        val dishWithIngredients = dishDao.getDishWithIngredients(dish.id)
-        dishWithIngredients?.ingredients?.forEach { di ->
-            val weightForPortion = di.weightGrams * ratio
-            val mealLog = MealLogEntity(
-                timestamp = timestamp,
-                weightGrams = weightForPortion,
-                productId = di.productId
-            )
-            mealLogDao.insert(mealLog)
-        }
-
-        val updatedDish = dish.copy(remainingWeight = dish.remainingWeight - portionWeight).toEntity()
-        dishDao.update(updatedDish)
-
-        return true
-    }
+    override suspend fun logDishPortion(dish: Dish, portionWeight: Double, timestamp: Long): Boolean =
+        dishDao.logPortion(dish.id, portionWeight, timestamp)
 
     private fun DishEntity.toDomain() = Dish(
         id, name, initialWeight, remainingWeight, recipeId, timestamp,

@@ -17,7 +17,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun saveUser(user: UserEntity) {
-        userDao.insert(user)
+        userDao.saveProfile(user)
     }
 
     override fun calculateDailyCalories(user: UserEntity): Int {
@@ -54,6 +54,6 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateUser(user: UserEntity) {
-        userDao.update(user)
+        userDao.saveProfile(user)
     }
 }

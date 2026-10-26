@@ -28,7 +28,8 @@ object DatabaseModule {
             AppDatabase::class.java,
             "quotafit_db"
         )
-            .fallbackToDestructiveMigration(true)
+            .addMigrations(com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_3_4,
+                com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_4_5)
             .build()
     }
 

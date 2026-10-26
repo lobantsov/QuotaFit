@@ -6,6 +6,23 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DishDao : BaseDao<DishEntity> {
+    @Insert
+    suspend fun insertPortionLogs(logs: List<MealLogEntity>)
+
+    @Transaction
+    suspend fun logPortion(dishId: Long, weight: Double, timestamp: Long): Boolean {
+        if (!weight.isFinite() || weight <= 0 || timestamp < 0 || timestamp > System.currentTimeMillis()) return false
+        val current = getDishWithIngredients(dishId) ?: return false
+        val dish = current.dish
+        if (weight > dish.remainingWeight || dish.initialWeight <= 0 || current.ingredients.isEmpty()) return false
+        val ratio = weight / dish.initialWeight
+        insertPortionLogs(current.ingredients.map {
+            MealLogEntity(timestamp = timestamp, weightGrams = it.weightGrams * ratio, productId = it.productId)
+        })
+        update(dish.copy(remainingWeight = dish.remainingWeight - weight))
+        return true
+    }
+
     @Query("SELECT * FROM dishes WHERE remainingWeight > 0 ORDER BY timestamp DESC")
     fun getAvailableDishes(): Flow<List<DishEntity>>
 

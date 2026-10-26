@@ -1,14 +1,111 @@
 package com.quotafit.app.data.local.datastore
 
+import android.app.Application
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
-import org.junit.Assert.assertTrue
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28], application = Application::class)
 class AppPreferencesRepositoryTest {
+    @get:Rule
+    val temporaryFolder = TemporaryFolder()
+    private lateinit var storeJob: Job
+    private lateinit var file: File
+    private lateinit var repository: AppPreferencesRepository
+
+    @Before
+    fun setUp() {
+        file = File(temporaryFolder.root, "settings.preferences_pb")
+        openStore()
+    }
+
+    private fun openStore() {
+        storeJob = SupervisorJob()
+        val store = PreferenceDataStoreFactory.create(
+            scope = CoroutineScope(Dispatchers.IO + storeJob),
+            produceFile = { file }
+        )
+        repository = AppPreferencesRepository(store)
+    }
+
+    @After
+    fun tearDown() = runBlocking {
+        storeJob.cancelAndJoin()
+    }
 
     @Test
-    fun `placeholder for datastore test`() {
-        // DataStore requires Android Context or a custom DataStore instance injected.
-        // It's best tested via Instrumented Tests (androidTest) using Robolectric or a real device.
-        assertTrue(true)
+    fun `fresh storage supplies application defaults`() = runBlocking {
+        assertEquals("System", repository.themeFlow.first())
+        assertEquals("System", repository.languageFlow.first())
+        assertEquals(listOf(250, 500, 750), repository.waterVolumesFlow.first())
+        assertEquals(0, repository.currentWaterIndexFlow.first())
+    }
+
+    @Test
+    fun `preferences survive closing and reopening storage`() = runBlocking {
+        repository.saveTheme("Dark")
+        repository.saveLanguage("uk")
+        repository.saveWaterVolumes(listOf(150, 350, 600))
+        repository.saveCurrentWaterIndex(2)
+        storeJob.cancelAndJoin()
+        openStore()
+        assertEquals("Dark", repository.themeFlow.first())
+        assertEquals("uk", repository.languageFlow.first())
+        assertEquals(listOf(150, 350, 600), repository.waterVolumesFlow.first())
+        assertEquals(2, repository.currentWaterIndexFlow.first())
+    }
+
+    @Test
+    fun `changing one setting preserves others and empty water list round trips`() = runBlocking {
+        repository.saveTheme("Dark")
+        repository.saveLanguage("en")
+        repository.saveWaterVolumes(emptyList())
+        repository.saveLanguage("uk")
+        assertEquals("Dark", repository.themeFlow.first())
+        assertEquals("uk", repository.languageFlow.first())
+        assertEquals(emptyList<Int>(), repository.waterVolumesFlow.first())
+        assertEquals(0, repository.currentWaterIndexFlow.first())
+    }
+
+    @Test
+    fun `nutrition targets persist and reset to automatic`() = runBlocking {
+        val targets = com.quotafit.app.domain.model.NutritionTargets(2100, 140, 70, 230)
+        assertNull(repository.nutritionTargetsFlow.first())
+        repository.saveNutritionTargets(targets)
+        storeJob.cancelAndJoin()
+        openStore()
+        assertEquals(targets, repository.nutritionTargetsFlow.first())
+        repository.saveNutritionTargets(null)
+        assertNull(repository.nutritionTargetsFlow.first())
+        try {
+            repository.saveNutritionTargets(targets.copy(calories = -1))
+            fail("Invalid targets must be rejected")
+        } catch (_: IllegalArgumentException) { }
+        assertNull(repository.nutritionTargetsFlow.first())
+    }
+
+    @Test
+    fun `weight goal survives reopen can be cleared and rejects invalid values`() = runBlocking {
+        assertNull(repository.weightGoalFlow.first())
+        repository.saveWeightGoal(95.5)
+        storeJob.cancelAndJoin()
+        openStore()
+        assertEquals(95.5, repository.weightGoalFlow.first()!!, 0.001)
+        try { repository.saveWeightGoal(Double.NaN); fail("Invalid goal")
+        } catch (_: IllegalArgumentException) { }
+        assertEquals(95.5, repository.weightGoalFlow.first()!!, 0.001)
+        repository.saveWeightGoal(null)
+        assertNull(repository.weightGoalFlow.first())
     }
 }

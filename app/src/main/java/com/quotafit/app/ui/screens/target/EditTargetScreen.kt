@@ -20,12 +20,13 @@ import com.quotafit.app.ui.components.QuotaFitTextField
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditTargetScreen(
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    viewModel: com.quotafit.app.ui.viewmodels.target.EditTargetViewModel = androidx.hilt.navigation.compose.hiltViewModel()
 ) {
-    var calories by remember { mutableStateOf("") }
-    var protein by remember { mutableStateOf("") }
-    var fats by remember { mutableStateOf("") }
-    var carbs by remember { mutableStateOf("") }
+    val calories = viewModel.calories
+    val protein = viewModel.protein
+    val fats = viewModel.fats
+    val carbs = viewModel.carbs
 
     Scaffold(
         topBar = {
@@ -64,42 +65,45 @@ fun EditTargetScreen(
 
             QuotaFitTextField(
                 value = calories,
-                onValueChange = { calories = it },
+                onValueChange = { viewModel.calories = it },
                 label = stringResource(id = R.string.target_calories_hint),
-                keyboardType = KeyboardType.Decimal
+                keyboardType = KeyboardType.Number
             )
             Spacer(modifier = Modifier.height(16.dp))
 
             QuotaFitTextField(
                 value = protein,
-                onValueChange = { protein = it },
+                onValueChange = { viewModel.protein = it },
                 label = stringResource(id = R.string.target_protein_hint),
-                keyboardType = KeyboardType.Decimal
+                keyboardType = KeyboardType.Number
             )
             Spacer(modifier = Modifier.height(16.dp))
 
             QuotaFitTextField(
                 value = fats,
-                onValueChange = { fats = it },
+                onValueChange = { viewModel.fats = it },
                 label = stringResource(id = R.string.target_fats_hint),
-                keyboardType = KeyboardType.Decimal
+                keyboardType = KeyboardType.Number
             )
             Spacer(modifier = Modifier.height(16.dp))
 
             QuotaFitTextField(
                 value = carbs,
-                onValueChange = { carbs = it },
+                onValueChange = { viewModel.carbs = it },
                 label = stringResource(id = R.string.target_carbs_hint),
-                keyboardType = KeyboardType.Decimal
+                keyboardType = KeyboardType.Number
             )
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(16.dp))
+            viewModel.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+            Text(stringResource(R.string.targets_hint))
+            TextButton(onClick = { viewModel.reset(onNavigateBack) }, enabled = viewModel.ready && !viewModel.saving) {
+                Text(stringResource(R.string.targets_reset))
+            }
 
             Button(
-                onClick = {
-                    // TODO: Зберегти дані у ViewModel/Базу даних
-                    onNavigateBack()
-                },
+                onClick = { viewModel.save(onNavigateBack) },
+                enabled = viewModel.ready && !viewModel.saving,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 24.dp)

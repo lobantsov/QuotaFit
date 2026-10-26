@@ -3,7 +3,6 @@ package com.quotafit.app.ui.viewmodels.food
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.dao.ProductDao
-import com.quotafit.app.domain.repository.UserRepository
 import com.quotafit.app.utils.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -49,7 +48,7 @@ data class DailyNutritionSummary(
 @HiltViewModel
 class FoodDetailViewModel @Inject constructor(
     private val productDao: ProductDao,
-    private val userRepository: UserRepository
+    private val getTargets: com.quotafit.app.domain.usecase.GetNutritionTargetsUseCase
 ) : ViewModel() {
 
     private val _selectedDate = MutableStateFlow(LocalDate.now())
@@ -63,20 +62,13 @@ class FoodDetailViewModel @Inject constructor(
 
     private fun loadUserTargets() {
         viewModelScope.launch {
-            userRepository.getUser().collect { user ->
-                user?.let {
-                    val calories = userRepository.calculateDailyCalories(it)
-                    val protein = ((calories * 0.30) / 4).toInt()
-                    val fats = ((calories * 0.30) / 9).toInt()
-                    val carbs = ((calories * 0.40) / 4).toInt()
-
+            getTargets().collect { targets ->
                     _targetSummary.value = DailyNutritionSummary(
-                        targetCalories = calories,
-                        targetProtein = protein,
-                        targetFats = fats,
-                        targetCarbs = carbs
+                        targetCalories = targets.calories,
+                        targetProtein = targets.protein,
+                        targetFats = targets.fats,
+                        targetCarbs = targets.carbs
                     )
-                }
             }
         }
     }
@@ -90,6 +82,7 @@ class FoodDetailViewModel @Inject constructor(
         Pair(DateUtils.getStartOfDay(date), DateUtils.getEndOfDay(date))
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private val dailyLogs = dayBounds.flatMapLatest { (start, end) ->
         productDao.getMealLogsForDay(start, end)
     }

@@ -29,9 +29,17 @@ fun SettingsScreen(
 ) {
     val user by viewModel.user.collectAsState()
 
+    val savedWeightGoal by viewModel.weightGoal.collectAsState()
+    var weightGoalInput by remember { mutableStateOf("") }
+    var weightGoalEdited by remember { mutableStateOf(false) }
+    LaunchedEffect(savedWeightGoal) {
+        if (!weightGoalEdited) weightGoalInput = savedWeightGoal?.toString().orEmpty()
+    }
+
     val savedTheme by viewModel.currentTheme.collectAsState()
     val savedLanguage by viewModel.currentLanguage.collectAsState()
 
+    var birthDateInput by remember { mutableStateOf("") }
     var nameInput by remember { mutableStateOf("") }
     var genderInput by remember { mutableStateOf("") }
     var heightInput by remember { mutableStateOf("") }
@@ -75,6 +83,7 @@ fun SettingsScreen(
 
     LaunchedEffect(user) {
         user?.let {
+            birthDateInput = com.quotafit.app.utils.InputValues.local(it.birthDateTimestamp).format(com.quotafit.app.utils.InputValues.dateFormat)
             nameInput = it.name
             genderInput = it.gender
             heightInput = it.heightCm.toString()
@@ -130,6 +139,9 @@ fun SettingsScreen(
                 )
 
                 QuotaFitCard {
+                    com.quotafit.app.ui.components.BirthDateField(
+                        value = birthDateInput, onValueChange = { birthDateInput = it })
+                    Spacer(modifier = Modifier.height(12.dp))
                     QuotaFitTextField(
                         value = nameInput,
                         onValueChange = { nameInput = it },
@@ -177,6 +189,16 @@ fun SettingsScreen(
                         )
                     }
 
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    QuotaFitTextField(
+                        value = weightGoalInput,
+                        onValueChange = { weightGoalInput = it; weightGoalEdited = true },
+                        label = stringResource(R.string.settings_weight_goal),
+                        keyboardType = KeyboardType.Decimal
+                    )
+                    Text(stringResource(R.string.weight_goal_hint), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                     Spacer(modifier = Modifier.height(12.dp))
 
                     QuotaFitDropdown(
@@ -234,23 +256,25 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                viewModel.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
                 Button(
+                    enabled = user != null && !viewModel.saving,
                     onClick = {
-                        viewModel.updateUserData(
+                        viewModel.saveProfile(
                             newName = nameInput,
                             newGender = genderInput,
                             newHeight = heightInput,
                             newWeight = weightInput,
                             newActivityLevel = activityInput,
-                            newGoal = goalInput
+                            newGoal = goalInput, birthDate = birthDateInput,
+                            theme = themeInput, language = languageInput, weightGoalInput = weightGoalInput.takeIf { weightGoalEdited }, onSaved = onNavigateBack
                         )
-                        viewModel.updateAppPreferences(themeInput, languageInput)
-                        onNavigateBack()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     shape = RoundedCornerShape(12.dp),

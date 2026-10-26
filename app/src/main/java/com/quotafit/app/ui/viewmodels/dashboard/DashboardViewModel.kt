@@ -18,8 +18,11 @@ class DashboardViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val productDao: ProductDao,
     private val waterRepository: WaterRepository,
-    private val prefsRepository: AppPreferencesRepository
+    private val prefsRepository: AppPreferencesRepository,
+    private val getTargets: com.quotafit.app.domain.usecase.GetNutritionTargetsUseCase
 ) : ViewModel() {
+    val currentWeight = userRepository.getUser().map { it?.currentWeightKg }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private val _targetCalories = MutableStateFlow(0)
     val targetCalories = _targetCalories.asStateFlow()
@@ -149,15 +152,11 @@ class DashboardViewModel @Inject constructor(
 
     private fun loadUserData() {
         viewModelScope.launch {
-            userRepository.getUser().collect { user ->
-                user?.let {
-                    val calories = userRepository.calculateDailyCalories(it)
-                    _targetCalories.value = calories
-
-                    _targetProtein.value = ((calories * 0.30) / 4).toInt()
-                    _targetFats.value = ((calories * 0.30) / 9).toInt()
-                    _targetCarbs.value = ((calories * 0.40) / 4).toInt()
-                }
+            getTargets().collect { targets ->
+                _targetCalories.value = targets.calories
+                _targetProtein.value = targets.protein
+                _targetFats.value = targets.fats
+                _targetCarbs.value = targets.carbs
             }
         }
     }

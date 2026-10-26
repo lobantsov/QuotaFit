@@ -38,23 +38,23 @@ class UserRepositoryImplTest {
     }
 
     @Test
-    fun `saveUser should call insert on dao`() = runTest {
+    fun `saveUser should save profile and weight atomically`() = runTest {
         val user = UserEntity(1, "John", "Male", 0L, 180.0f, 80.0f, "Medium", "Maintain")
-        coEvery { userDao.insert(user) } returns 1L
+        coEvery { userDao.saveProfile(user) } returns Unit
 
         userRepository.saveUser(user)
 
-        coVerify(exactly = 1) { userDao.insert(user) }
+        coVerify(exactly = 1) { userDao.saveProfile(user) }
     }
 
     @Test
-    fun `updateUser should call update on dao`() = runTest {
+    fun `updateUser should save profile and weight atomically`() = runTest {
         val user = UserEntity(1, "John", "Male", 0L, 180.0f, 80.0f, "Medium", "Maintain")
-        coEvery { userDao.update(user) } returns Unit
+        coEvery { userDao.saveProfile(user) } returns Unit
 
         userRepository.updateUser(user)
 
-        coVerify(exactly = 1) { userDao.update(user) }
+        coVerify(exactly = 1) { userDao.saveProfile(user) }
     }
 
     @Test

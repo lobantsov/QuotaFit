@@ -77,8 +77,13 @@ fun AppNavigation(
                     },
                     onNavigateToWater = {
                         navController.navigate(Screen.Water.route)
-                    }
+                    },
+                    onNavigateToWeight = { navController.navigate("weight_history") }
                 )
+            }
+
+            composable("weight_history") {
+                com.quotafit.app.ui.screens.weight.WeightScreen(onBack = { navController.popBackStack() })
             }
 
             composable(Screen.Settings.route) {
@@ -189,7 +194,9 @@ fun AppNavigation(
                     onNavigateToDishManagement = {
                         navController.navigate("dish_management")
                     },
-                    viewModel = viewModel
+                    viewModel = viewModel,
+                    initialDateMillis = dateMillis,
+                    initialTime = time
                 )
             }
 

@@ -34,6 +34,7 @@ fun DashboardScreen(
     onNavigateToSettings: () -> Unit,
     onNavigateToAddFood: () -> Unit,
     onNavigateToWater: () -> Unit,
+    onNavigateToWeight: () -> Unit,
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val targetCalories by viewModel.targetCalories.collectAsState()
@@ -164,6 +165,8 @@ fun DashboardScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(24.dp))
+            com.quotafit.app.ui.screens.weight.WeightDashboardCard(onClick = onNavigateToWeight)
             Spacer(modifier = Modifier.height(24.dp))
 
             QuotaFitCard(

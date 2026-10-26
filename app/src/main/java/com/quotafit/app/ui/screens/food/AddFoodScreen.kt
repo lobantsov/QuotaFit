@@ -50,8 +50,13 @@ fun AddFoodScreen(
     onNavigateToDishManagement: () -> Unit,
     viewModel: AddFoodViewModel = hiltViewModel(),
     logDishPortionViewModel: LogDishPortionViewModel = hiltViewModel(),
-    isIngredientSelection: Boolean = false
+    isIngredientSelection: Boolean = false,
+    initialDateMillis: Long = -1L,
+    initialTime: String? = null
 ) {
+    LaunchedEffect(initialDateMillis, initialTime) {
+        logDishPortionViewModel.initializeDate(initialDateMillis, initialTime)
+    }
     val pagerState = rememberPagerState(pageCount = { if (isIngredientSelection) 1 else 2 })
     val coroutineScope = rememberCoroutineScope()
 
@@ -568,9 +573,15 @@ fun AddFoodScreen(
                                                 
                                                 Spacer(modifier = Modifier.height(8.dp))
                                                 
+                                                com.quotafit.app.ui.components.DateTimeFields(
+                                                    logDishPortionViewModel.date, { logDishPortionViewModel.date = it },
+                                                    logDishPortionViewModel.time, { logDishPortionViewModel.time = it })
+                                                logDishPortionViewModel.error?.let {
+                                                    Text(stringResource(it), color = MaterialTheme.colorScheme.error)
+                                                }
                                                 Button(
                                                     onClick = { logDishPortionViewModel.logPortion() },
-                                                    enabled = logDishPortionViewModel.portionWeight.isNotBlank(),
+                                                    enabled = !logDishPortionViewModel.saving && logDishPortionViewModel.portionWeight.isNotBlank(),
                                                     modifier = Modifier.align(Alignment.End),
                                                     shape = RoundedCornerShape(12.dp)
                                                 ) {

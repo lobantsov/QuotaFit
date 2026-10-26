@@ -38,7 +38,8 @@ class DashboardViewModelTest {
             userRepository,
             productDao,
             waterRepository,
-            prefsRepository
+            prefsRepository,
+            mockk(relaxed = true)
         )
     }
 

@@ -27,10 +27,11 @@ import com.quotafit.app.data.local.entity.*
         SetLogEntity::class,
         UserEntity::class
     ],
-    version = 3,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
+    abstract fun weightLogDao(): com.quotafit.app.data.local.dao.WeightLogDao
     abstract fun quotaDao(): QuotaDao
     abstract fun userDao(): UserDao
     abstract fun productDao() : ProductDao

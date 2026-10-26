@@ -2,6 +2,8 @@ package com.quotafit.app.ui.screens.onboarding
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +30,7 @@ fun OnboardingScreen(
 ) {
     var currentStep by remember { mutableIntStateOf(1) }
 
+    val birthDate by viewModel.birthDate.collectAsState()
     val name by viewModel.name.collectAsState()
     val gender by viewModel.gender.collectAsState()
     val height by viewModel.heightCm.collectAsState()
@@ -84,9 +87,10 @@ fun OnboardingScreen(
             modifier = Modifier.padding(bottom = 32.dp)
         )
 
-        Box(modifier = Modifier.weight(1f)) {
+        Box(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             when (currentStep) {
                 1 -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         value = name,
                         onValueChange = { viewModel.name.value = it },
@@ -97,6 +101,9 @@ fun OnboardingScreen(
                             focusedLabelColor = MaterialTheme.colorScheme.primary
                         )
                     )
+                    com.quotafit.app.ui.components.BirthDateField(
+                        value = birthDate, onValueChange = { viewModel.birthDate.value = it })
+                    }
                 }
                 2 -> {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -174,7 +181,10 @@ fun OnboardingScreen(
             }
         }
 
+        viewModel.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         Button(
+            enabled = !viewModel.saving && (currentStep != 1 ||
+                (name.isNotBlank() && com.quotafit.app.utils.InputValues.birthDate(birthDate) != null)),
             onClick = {
                 if (currentStep < 5) {
                     currentStep += 1
