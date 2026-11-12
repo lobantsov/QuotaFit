@@ -32,7 +32,9 @@ import java.util.Locale
 fun QuotaFitTimePicker(
     timeString: String,
     onTimeSelected: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    displayLabel: String? = null,
+    enabled: Boolean = true
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
@@ -50,12 +52,12 @@ fun QuotaFitTimePicker(
         modifier = modifier
             .clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .clickable { showDialog = true }
+            .clickable(enabled = enabled) { showDialog = true }
             .padding(horizontal = 32.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = timeString,
+            text = displayLabel ?: timeString,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface

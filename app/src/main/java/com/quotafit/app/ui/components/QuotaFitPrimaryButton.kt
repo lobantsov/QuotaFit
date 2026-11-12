@@ -30,16 +30,16 @@ fun QuotaFitPrimaryButton(
             .fillMaxWidth()
             .height(56.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = colorResource(id = R.color.qf_green_primary),
-            disabledContainerColor = colorResource(id = R.color.qf_green_primary).copy(alpha = 0.5f)
+            containerColor = NutritionColors.Emerald,
+            disabledContainerColor = NutritionColors.Emerald.copy(alpha = 0.5f)
         ),
-        shape = RoundedCornerShape(24.dp)
+        shape = RoundedCornerShape(15.dp)
     ) {
         Text(
             text = text,
-            fontSize = 18.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black,
+            color = Color.White,
             textAlign = TextAlign.Center
         )
     }

@@ -53,13 +53,35 @@ class EditTargetViewModel @Inject constructor(
 
     fun reset(onSaved: () -> Unit) = persist(null, onSaved)
 
+    fun updateMacro(field: String, value: String) {
+        when (field) {
+            "protein" -> protein = value
+            "fats" -> fats = value
+            "carbs" -> carbs = value
+            else -> return
+        }
+        val p = protein.toLongOrNull() ?: return
+        val f = fats.toLongOrNull() ?: return
+        val c = carbs.toLongOrNull() ?: return
+        calories = (p * 4 + f * 9 + c * 4).toString()
+    }
+
+    fun step(field: String, delta: Int) {
+        when (field) {
+            "calories" -> calories = ((calories.toIntOrNull() ?: 1) + delta).coerceIn(1, 100000).toString()
+            "protein" -> updateMacro("protein", ((protein.toIntOrNull() ?: 0) + delta).coerceIn(0, 10000).toString())
+            "fats" -> updateMacro("fats", ((fats.toIntOrNull() ?: 0) + delta).coerceIn(0, 10000).toString())
+            "carbs" -> updateMacro("carbs", ((carbs.toIntOrNull() ?: 0) + delta).coerceIn(0, 10000).toString())
+        }
+    }
+
     private fun persist(value: NutritionTargets?, onSaved: () -> Unit) {
         if (!ready || saving) return
         saving = true
         error = null
         viewModelScope.launch {
             try {
-                preferences.saveNutritionTargets(value)
+                preferences.saveNutritionSettings(value, null)
                 onSaved()
             } catch (e: CancellationException) { throw e
             } catch (_: Exception) { error = R.string.storage_error

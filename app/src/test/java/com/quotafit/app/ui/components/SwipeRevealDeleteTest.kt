@@ -38,16 +38,17 @@ class SwipeRevealDeleteTest {
             }
         }
         val label = RuntimeEnvironment.getApplication().getString(R.string.action_delete)
-        compose.onNodeWithText(label).assertDoesNotExist()
+        compose.onNodeWithContentDescription(label).assertDoesNotExist()
         compose.onNodeWithTag("row").performTouchInput { swipeLeft() }
-        compose.onNodeWithText(label).assertIsDisplayed()
+        compose.onNodeWithContentDescription(label).assertIsDisplayed()
+        compose.onNodeWithText(label).assertDoesNotExist()
         compose.runOnIdle { assertFalse(deleted); assertFalse(clicked) }
         compose.onNodeWithTag("row").performTouchInput { swipeRight() }
-        compose.onNodeWithText(label).assertDoesNotExist()
+        compose.onNodeWithContentDescription(label).assertDoesNotExist()
         compose.onNodeWithTag("card").performClick()
         compose.runOnIdle { assertTrue(clicked); assertFalse(deleted) }
         compose.onNodeWithTag("row").performTouchInput { swipeLeft() }
-        compose.onNodeWithText(label).performClick()
+        compose.onNodeWithContentDescription(label).performClick()
         compose.runOnIdle { assertTrue(deleted) }
     }
 }

@@ -72,9 +72,7 @@ fun AppNavigation(
                     onNavigateToSettings = {
                         navController.navigate(Screen.Settings.route)
                     },
-                    onNavigateToAddFood = {
-                        navController.navigate("food_detail")
-                    },
+                    onNavigateToAddFood = { date -> navController.navigate("food_detail?date=$date") },
                     onNavigateToWater = {
                         navController.navigate(Screen.Water.route)
                     },
@@ -94,8 +92,10 @@ fun AppNavigation(
                 )
             }
 
-            composable("food_detail") {
+            composable("food_detail?date={date}", arguments = listOf(navArgument("date") { type = NavType.LongType; defaultValue = -1L })) { entry ->
                 FoodDetailScreen(
+                    initialDateMillis = entry.arguments?.getLong("date") ?: -1L,
+                    onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToEditTarget = { navController.navigate("edit_target") },
                     onNavigateToAddFood = { timestamp ->
@@ -116,9 +116,10 @@ fun AppNavigation(
             }
 
             composable(
-                route = "quick_add_macro?logId={logId}",
+                route = "quick_add_macro?logId={logId}&date={date}",
                 arguments = listOf(
-                    navArgument("logId") { type = NavType.StringType; nullable = true }
+                    navArgument("logId") { type = NavType.StringType; nullable = true },
+                    navArgument("date") { type = NavType.LongType; defaultValue = -1L }
                 )
             ) { backStackEntry ->
                 val logIdStr = backStackEntry.arguments?.getString("logId")
@@ -131,8 +132,11 @@ fun AppNavigation(
                     viewModel = viewModel,
                     onNavigateBack = { navController.popBackStack() },
                     onSave = { cal, p, f, c, time ->
-                        viewModel.saveQuickMacrosLog(cal, p, f, c, time, logId)
-                        navController.popBackStack("food_detail", inclusive = false)
+                        viewModel.saveQuickMacrosLog(cal, p, f, c, time, logId, backStackEntry.arguments?.getLong("date") ?: -1L) { savedTimestamp ->
+                            if (!navController.popBackStack("food_detail?date={date}", inclusive = false)) {
+                                navController.navigate("food_detail?date=$savedTimestamp") { popUpTo(Screen.Dashboard.route) }
+                            }
+                        }
                     }
                 )
             }
@@ -189,14 +193,15 @@ fun AppNavigation(
                         }
                     },
                     onNavigateToQuickAdd = {
-                        navController.navigate("quick_add_macro")
+                        navController.navigate("quick_add_macro?date=$dateMillis")
                     },
                     onNavigateToDishManagement = {
                         navController.navigate("dish_management")
                     },
                     viewModel = viewModel,
                     initialDateMillis = dateMillis,
-                    initialTime = time
+                    initialTime = time,
+                    onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
                 )
             }
 
@@ -214,61 +219,75 @@ fun AppNavigation(
                         val weightsParam = viewModel.ingredients.joinToString(",") { "${it.productId}:${it.weightGrams}" }
                         navController.navigate("select_ingredient?selectedWeights=$weightsParam")
                     },
+                    onEditIngredient = { id, weight -> navController.navigate("set_ingredient_portion/$id?weight=$weight") },
                     initialTab = initialTab,
                     createDishViewModel = viewModel
                 )
             }
 
+            composable("edit_recipe/{recipeId}", arguments = listOf(navArgument("recipeId") { type = NavType.LongType })) { entry ->
+                val id = entry.arguments?.getLong("recipeId") ?: -1L
+                com.quotafit.app.ui.screens.food.EditRecipeScreen(
+                    onBack = { navController.popBackStack() },
+                    onAddIngredient = { navController.navigate("select_recipe_ingredient/$id") }
+                )
+            }
+
+            composable("select_recipe_ingredient/{recipeId}", arguments = listOf(navArgument("recipeId") { type = NavType.LongType })) { entry ->
+                val editorEntry = remember(entry) { navController.getBackStackEntry("edit_recipe/{recipeId}") }
+                val editor: com.quotafit.app.ui.viewmodels.food.EditRecipeViewModel = hiltViewModel(editorEntry)
+                AddFoodScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToCreateFood = { id -> navController.navigate("create_food?productId=$id") },
+                    onNavigateToSetPortion = { id -> editor.addIngredient(id) {} },
+                    onNavigateToLogMeal = {},
+                    onNavigateToQuickAdd = {},
+                    onNavigateToDishManagement = {},
+                    isIngredientSelection = true,
+                    existingIngredientIds = editor.ingredients.map { it.productId }.toSet(),
+                    onSaveIngredients = { navController.popBackStack() },
+                    ingredientSaveEnabled = !editor.busy
+                )
+            }
+
             composable("select_ingredient?selectedWeights={selectedWeights}") { backStackEntry ->
-                val selectedWeightsStr = backStackEntry.arguments?.getString("selectedWeights")
-                // Format: id:weight,id:weight
-                val selectedWeightsMap = selectedWeightsStr?.split(",")?.mapNotNull { 
-                    val parts = it.split(":")
-                    if (parts.size == 2) {
-                        val id = parts[0].toLongOrNull()
-                        val weight = parts[1].toDoubleOrNull()
-                        if (id != null && weight != null) id to weight else null
-                    } else null
-                }?.toMap() ?: emptyMap()
-
+                val dishEntry = remember(backStackEntry) { navController.getBackStackEntry("dish_management?tab={tab}") }
+                val draft: CreateDishViewModel = hiltViewModel(dishEntry)
+                val selectedWeightsMap = draft.ingredients.associate { it.productId to it.weightGrams }
                 val viewModel: AddFoodViewModel = hiltViewModel()
-
-                LaunchedEffect(selectedWeightsMap) {
-                    if (selectedWeightsMap.isNotEmpty()) {
-                        selectedWeightsMap.forEach { (id, weight) ->
-                            val servings = weight / 100.0
-                            viewModel.selectProduct(id, servings)
-                        }
-                    }
-                }
 
                 AddFoodScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToCreateFood = { id -> navController.navigate("create_food?productId=$id") },
-                    onNavigateToSetPortion = { id -> navController.navigate("set_ingredient_portion/$id") },
+                    onNavigateToSetPortion = { id -> navController.navigate("set_ingredient_portion/$id?weight=${selectedWeightsMap[id] ?: 0.0}") },
                     onNavigateToLogMeal = { /* Not needed */ },
                     onNavigateToQuickAdd = { /* Not needed */ },
                     onNavigateToDishManagement = {
                         navController.popBackStack("dish_management?tab={tab}", inclusive = false)
                     },
                     viewModel = viewModel,
-                    isIngredientSelection = true
+                    isIngredientSelection = true,
+                    existingIngredientIds = selectedWeightsMap.keys,
+                    onSaveIngredients = { navController.popBackStack() },
+                    onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
                 )
             }
 
             composable(
-                route = "set_ingredient_portion/{productId}",
+                route = "set_ingredient_portion/{productId}?weight={weight}",
                 arguments = listOf(
-                    navArgument("productId") { type = NavType.LongType }
+                    navArgument("productId") { type = NavType.LongType },
+                    navArgument("weight") { type = NavType.StringType; defaultValue = "0" }
                 )
-            ) {
+            ) { portionEntry ->
+                val dishEntry = remember(portionEntry) { navController.getBackStackEntry("dish_management?tab={tab}") }
+                val draft: CreateDishViewModel = hiltViewModel(dishEntry)
                 SetPortionScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onConfirmSelection = { prodId, servings ->
-                        val previousEntry = navController.getBackStackEntry("dish_management?tab={tab}")
-                        previousEntry.savedStateHandle["added_ingredient_id"] = prodId
-                        previousEntry.savedStateHandle["added_ingredient_weight"] = servings * 100.0
-                        navController.popBackStack("dish_management?tab={tab}", inclusive = false)
+                        draft.addIngredient(prodId, servings * 100.0) {
+                            navController.popBackStack()
+                        }
                     }
                 )
             }
@@ -295,7 +314,9 @@ fun AppNavigation(
                         onNavigateBack = { navController.popBackStack() },
                         onAddMoreFood = { navController.popBackStack() },
                         onDone = {
-                            navController.popBackStack("food_detail", inclusive = false)
+                            if (!navController.popBackStack("food_detail?date={date}", inclusive = false)) {
+                                navController.navigate("food_detail?date=$dateMillis") { popUpTo(Screen.Dashboard.route) }
+                            }
                         },
                         viewModel = sharedViewModel,
                         initialTime = time,
@@ -344,6 +365,7 @@ fun AppNavigation(
 
             composable("edit_target") {
                 EditTargetScreen(
+                    onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
                     onNavigateBack = {
                         navController.popBackStack()
                     }

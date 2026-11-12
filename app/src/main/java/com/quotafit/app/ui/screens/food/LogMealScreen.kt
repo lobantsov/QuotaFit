@@ -35,6 +35,8 @@ fun LogMealScreen(
     initialTime: String? = null,
     dateMillis: Long = -1L
 ) {
+    val preferredTime by viewModel.preferredMealTime.collectAsState()
+    var timeChanged by remember { mutableStateOf(false) }
     val selectedProducts by viewModel.selectedProducts.collectAsState()
     val allProducts by viewModel.allProducts.collectAsState()
 
@@ -50,6 +52,10 @@ fun LogMealScreen(
                 )
             }
         )
+    }
+
+    LaunchedEffect(preferredTime) {
+        if (initialTime == null && !timeChanged && preferredTime != null) mealTime = preferredTime!!
     }
 
     var totalCalories = 0
@@ -98,7 +104,7 @@ fun LogMealScreen(
 
             QuotaFitTimePicker(
                 timeString = mealTime,
-                onTimeSelected = { newTime -> mealTime = newTime }
+                onTimeSelected = { newTime -> mealTime = newTime; timeChanged = true }
             )
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -258,8 +264,7 @@ fun LogMealScreen(
                 QuotaFitPrimaryButton(
                     text = stringResource(id = R.string.done),
                     onClick = {
-                        viewModel.saveLoggedMeal(mealTime, dateMillis)
-                        onDone()
+                        viewModel.saveLoggedMeal(mealTime, dateMillis, onSaved = onDone)
                     },
                     modifier = Modifier.padding(bottom = 24.dp)
                 )

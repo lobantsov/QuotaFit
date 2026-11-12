@@ -21,7 +21,6 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.quotafit.app.R
 import kotlin.math.roundToInt
 
@@ -70,15 +69,35 @@ fun SwipeRevealDelete(
                 Surface(onClick = onDelete, enabled = enabled, shape = RoundedCornerShape(14.dp),
                     color = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError,
                     modifier = Modifier.width(94.dp).fillMaxHeight()) {
-                    Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center) {
-                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.height(4.dp))
-                        Text(label, fontSize = 12.sp)
+                    Box(Modifier.padding(8.dp), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Delete, contentDescription = label, modifier = Modifier.size(24.dp))
                     }
                 }
             }
         }
         Box(Modifier.offset { IntOffset(offset.roundToInt(), 0) }) { content() }
     }
+}
+
+@Composable
+fun ConfirmSwipeDelete(
+    revealed: Boolean,
+    onRevealedChange: (Boolean) -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    var confirming by remember { mutableStateOf(false) }
+    SwipeRevealDelete(revealed, onRevealedChange, { confirming = true }, modifier, content = content)
+    if (confirming) AlertDialog(
+        onDismissRequest = { confirming = false },
+        title = { Text(stringResource(R.string.action_delete)) },
+        text = { Text(stringResource(R.string.delete_record_confirmation)) },
+        confirmButton = { TextButton(onClick = {
+            confirming = false
+            onRevealedChange(false)
+            onDelete()
+        }) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.action_cancel)) } }
+    )
 }

@@ -23,17 +23,6 @@ data class MealGroupUiItem(
     val isQuickLogGroup: Boolean = false
 )
 
-private data class MappedLog(
-    val logId: Long,
-    val timeString: String,
-    val calories: Int,
-    val carbs: Int,
-    val fats: Int,
-    val protein: Int,
-    val name: String,
-    val isQuickLog: Boolean
-)
-
 data class DailyNutritionSummary(
     val consumedCalories: Int = 0,
     val consumedCarbs: Int = 0,
@@ -91,50 +80,7 @@ class FoodDetailViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val mealGroupsUiList = dailyLogs.combine(allProducts) { logs, products ->
-        val mappedLogs = logs.mapNotNull { log ->
-            if (log.productId != null) {
-                val product = products.find { it.id == log.productId } ?: return@mapNotNull null
-                val ratio = log.weightGrams / 100.0
-
-                MappedLog(
-                    logId = log.id,
-                    timeString = DateUtils.formatTime(log.timestamp),
-                    calories = (product.calories * ratio).coerceIn(0.0, 1000000.0).toInt(),
-                    carbs = (product.carbohydrates * ratio).coerceIn(0.0, 100000.0).toInt(),
-                    fats = (product.fats * ratio).coerceIn(0.0, 100000.0).toInt(),
-                    protein = (product.proteins * ratio).coerceIn(0.0, 100000.0).toInt(),
-                    name = product.name,
-                    isQuickLog = false
-                )
-            } else {
-                MappedLog(
-                    logId = log.id,
-                    timeString = DateUtils.formatTime(log.timestamp),
-                    calories = (log.customCalories ?: 0.0).coerceIn(0.0, 1000000.0).toInt(),
-                    carbs = (log.customCarbohydrates ?: 0.0).coerceIn(0.0, 100000.0).toInt(),
-                    fats = (log.customFats ?: 0.0).coerceIn(0.0, 100000.0).toInt(),
-                    protein = (log.customProteins ?: 0.0).coerceIn(0.0, 100000.0).toInt(),
-                    name = "",
-                    isQuickLog = true
-                )
-            }
-        }
-
-        mappedLogs.groupBy {
-            if (it.isQuickLog) "${it.timeString}_quick_${it.logId}" else "${it.timeString}_normal"
-        }.map { (key, items) ->
-            MealGroupUiItem(
-                groupId = key,
-                timeString = items.first().timeString,
-                totalCalories = items.sumOf { it.calories },
-                totalCarbs = items.sumOf { it.carbs },
-                totalFats = items.sumOf { it.fats },
-                totalProtein = items.sumOf { it.protein },
-                foodsList = items.map { it.name }.distinct().joinToString(", "),
-                logIds = items.map { it.logId },
-                isQuickLogGroup = items.first().isQuickLog
-            )
-        }.sortedByDescending { it.timeString }
+        buildMealGroups(logs, products)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val dailyNutritionSummary =

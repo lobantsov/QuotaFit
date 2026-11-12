@@ -25,6 +25,18 @@ class AppPreferencesRepository internal constructor(
         dataStore.edit { if (value == null) it.remove(weightGoalKey) else it[weightGoalKey] = value.toString() }
     }
 
+    private val mealTimeKey = stringPreferencesKey("preferred_meal_time")
+    val preferredMealTimeFlow: Flow<String?> = dataStore.data.map { it[mealTimeKey] }
+    suspend fun saveNutritionSettings(targets: com.quotafit.app.domain.model.NutritionTargets?, time: String?) {
+        require(targets == null || targets.isValid())
+        require(time == null || runCatching { java.time.LocalTime.parse(time, com.quotafit.app.utils.InputValues.timeFormat) }.isSuccess)
+        dataStore.edit { prefs ->
+            if (targets == null) prefs.remove(targetsKey)
+            else prefs[targetsKey] = "${targets.calories},${targets.protein},${targets.fats},${targets.carbs}"
+            if (time == null) prefs.remove(mealTimeKey) else prefs[mealTimeKey] = time
+        }
+    }
+
     private val targetsKey = stringPreferencesKey("nutrition_targets")
     val nutritionTargetsFlow: Flow<com.quotafit.app.domain.model.NutritionTargets?> = dataStore.data.map { prefs ->
         val values = prefs[targetsKey]?.split(",")?.mapNotNull { it.toIntOrNull() }

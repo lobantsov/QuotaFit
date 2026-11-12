@@ -126,7 +126,7 @@ fun WeightScreen(onBack: () -> Unit, viewModel: WeightViewModel = hiltViewModel(
         }
     }
 
-    if (viewModel.editing) WeightEntrySheet(viewModel, onDelete = { deleting = viewModel.editingId })
+    if (viewModel.editing) WeightEntrySheet(viewModel)
 
     deleting?.let { id ->
         AlertDialog(onDismissRequest = { if (!viewModel.saving) deleting = null },

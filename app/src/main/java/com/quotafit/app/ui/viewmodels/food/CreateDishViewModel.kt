@@ -41,7 +41,14 @@ class CreateDishViewModel @Inject constructor(
     var ingredients by mutableStateOf<List<RecipeIngredient>>(emptyList())
         private set
 
-    fun addIngredient(productId: Long, weight: Double) {
+    var saving by mutableStateOf(false)
+        private set
+    val canSave: Boolean get() = !saving && dishName.isNotBlank() &&
+        cookedWeight.replace(',', '.').toDoubleOrNull()?.let { it.isFinite() && it > 0 } == true &&
+        ingredients.isNotEmpty() && ingredients.all { it.weightGrams.isFinite() && it.weightGrams > 0 }
+
+    fun addIngredient(productId: Long, weight: Double, onAdded: () -> Unit = {}) {
+        if (!weight.isFinite() || weight <= 0 || saving) return
         viewModelScope.launch {
             val product = productRepository.getProductById(productId)
             product?.let {
@@ -56,6 +63,7 @@ class CreateDishViewModel @Inject constructor(
                     newList.add(RecipeIngredient(productId, it.name, weight))
                 }
                 ingredients = newList
+                onAdded()
             }
         }
     }
@@ -74,8 +82,8 @@ class CreateDishViewModel @Inject constructor(
                 this@CreateDishViewModel.recipeId = it.id
                 this@CreateDishViewModel.isFromRecipe = true
                 dishName = it.name
-                ingredients = it.ingredients
-                cookedWeight = it.cookedWeight.toString()
+                ingredients = it.ingredients.map { ingredient -> ingredient.copy(weightGrams = 0.0) }
+                cookedWeight = ""
                 saveAsRecipe = false // Disable by default as it already exists
             }
         }
@@ -97,31 +105,22 @@ class CreateDishViewModel @Inject constructor(
     }
 
     fun saveDish() {
-        if (dishName.isBlank() || cookedWeight.toDoubleOrNull() == null || ingredients.isEmpty()) return
-
+        if (!canSave) {
+            viewModelScope.launch { _error.emit(com.quotafit.app.R.string.dish_ingredients_required) }
+            return
+        }
+        saving = true
         viewModelScope.launch {
+          try {
             val currentDishId = dishId
             val currentRecipeId = recipeId
 
-            // Duplicate checks: Only check if NOT editing existing
-            // If we are creating a NEW batch from a recipe, currentDishId is null.
-            // If a dish with this name already exists, we should probably allow overwriting it
-            // or just showing the error. Given "Remnants" tab, usually you cook one batch at a time.
-            
-            /* 
-            if (currentDishId == null && dishRepository.existsDishByName(dishName.trim())) {
-                _error.emit(com.quotafit.app.R.string.error_duplicate_name)
-                return@launch
-            }
-            */
-
-            // FIX: Only check recipe name existence IF the toggle is actually ON.
             if (saveAsRecipe && currentRecipeId == null && dishRepository.existsRecipeByName(dishName.trim())) {
                 _error.emit(com.quotafit.app.R.string.error_duplicate_name)
                 return@launch
             }
 
-            val cookedW = cookedWeight.toDoubleOrNull() ?: 0.0
+            val cookedW = cookedWeight.replace(',', '.').toDouble()
             
             // Calculate total KBZH from ingredients
             var totalCal = 0.0
@@ -131,7 +130,11 @@ class CreateDishViewModel @Inject constructor(
 
             for (ing in ingredients) {
                 val product = productRepository.getProductById(ing.productId)
-                product?.let {
+                if (product == null) {
+                    _error.emit(com.quotafit.app.R.string.dish_ingredients_required)
+                    return@launch
+                }
+                product.let {
                     val ratio = ing.weightGrams / 100.0
                     totalCal += it.calories * ratio
                     totalProt += it.proteins * ratio
@@ -141,14 +144,18 @@ class CreateDishViewModel @Inject constructor(
             }
 
             if (currentDishId != null) {
-                // Editing existing dish
+                val existing = dishRepository.getDishById(currentDishId) ?: return@launch
+                val consumed = existing.initialWeight - existing.remainingWeight
+                if (cookedW < consumed) {
+                    _error.emit(com.quotafit.app.R.string.dish_ingredients_required)
+                    return@launch
+                }
+                // Preserve portions already consumed when editing a batch.
                 val updatedDish = com.quotafit.app.domain.model.Dish(
                     id = currentDishId,
                     name = dishName,
                     initialWeight = cookedW,
-                    remainingWeight = cookedW, // Reset remaining for simplicity during edit or keep?
-                    // Let's assume editing resets or user adjusts. 
-                    // To be safe, we'll use cookedW as new initial/remaining.
+                    remainingWeight = cookedW - consumed,
                     recipeId = currentRecipeId,
                     timestamp = System.currentTimeMillis(),
                     totalCalories = totalCal,
@@ -156,18 +163,7 @@ class CreateDishViewModel @Inject constructor(
                     totalFats = totalFat,
                     totalCarbohydrates = totalCarb
                 )
-                dishRepository.updateDish(updatedDish, ingredients.map { it.productId to it.weightGrams })
-                
-                // If this dish belongs to a recipe, sync the recipe ingredients too
-                if (currentRecipeId != null) {
-                    val recipe = com.quotafit.app.domain.model.Recipe(
-                        id = currentRecipeId,
-                        name = dishName,
-                        cookedWeight = cookedW,
-                        ingredients = ingredients
-                    )
-                    dishRepository.updateRecipe(recipe)
-                }
+                dishRepository.updateDish(updatedDish, ingredients.map { it.productId to it.weightGrams }, saveAsRecipe)
             } else {
                 // Creating new dish
                 createDishUseCase(
@@ -183,6 +179,9 @@ class CreateDishViewModel @Inject constructor(
                 )
             }
             _saveSuccess.emit(true)
+          } catch (e: kotlinx.coroutines.CancellationException) { throw e
+          } catch (_: Exception) { _error.emit(com.quotafit.app.R.string.storage_error)
+          } finally { saving = false }
         }
     }
 }

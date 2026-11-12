@@ -188,6 +188,7 @@ fun SetPortionScreen(
             QuotaFitPrimaryButton(
                 text = stringResource(id = R.string.save_portion),
                 onClick = { onConfirmSelection(product.id, viewModel.servings) },
+                enabled = viewModel.servingsInputText.replace(',', '.').toDoubleOrNull()?.let { it.isFinite() && it > 0 } == true,
                 modifier = Modifier.padding(vertical = 24.dp)
             )
         }

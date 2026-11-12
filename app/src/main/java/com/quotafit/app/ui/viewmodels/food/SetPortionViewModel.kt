@@ -24,8 +24,10 @@ class SetPortionViewModel @Inject constructor(
     var product by mutableStateOf<ProductEntity?>(null)
         private set
 
-    var servings by mutableStateOf(1.0)
-    var servingsInputText by mutableStateOf("1.00")
+    private val initialServings = savedStateHandle.get<String>("weight")?.toDoubleOrNull()
+        ?.takeIf { it.isFinite() && it > 0 }?.div(100.0) ?: 1.0
+    var servings by mutableStateOf(initialServings)
+    var servingsInputText by mutableStateOf(String.format(Locale.US, "%.2f", initialServings))
 
     init {
         viewModelScope.launch {
@@ -41,8 +43,8 @@ class SetPortionViewModel @Inject constructor(
 
     fun onTextChanged(newValue: String) {
         servingsInputText = newValue
-        val parsed = newValue.toDoubleOrNull()
-        if (parsed != null && parsed >= 0) {
+        val parsed = newValue.replace(',', '.').toDoubleOrNull()
+        if (parsed != null && parsed.isFinite() && parsed >= 0) {
             servings = parsed.coerceIn(0.0, 1000.0)
         }
     }

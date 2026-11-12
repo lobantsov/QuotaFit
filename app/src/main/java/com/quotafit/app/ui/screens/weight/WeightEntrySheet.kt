@@ -30,14 +30,16 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun WeightEntrySheet(vm: WeightViewModel, onDelete: () -> Unit) {
+internal fun WeightEntrySheet(vm: WeightViewModel) {
+    val contentHeight = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp - 112.dp
+        - WindowInsets.statusBars.asPaddingValues().calculateTopPadding()).coerceAtLeast(240.dp)
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true,
         confirmValueChange = { !vm.saving || it != SheetValue.Hidden })
     ModalBottomSheet(onDismissRequest = vm::cancel, sheetState = sheet,
-        modifier = Modifier.fillMaxHeight(0.92f).testTag("weight_entry_sheet"),
+        modifier = Modifier.testTag("weight_entry_sheet"),
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
         containerColor = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
-        Column(Modifier.fillMaxWidth().weight(1f).imePadding().navigationBarsPadding()
+        Column(Modifier.fillMaxWidth().height(contentHeight).imePadding().navigationBarsPadding()
             .padding(horizontal = 24.dp).padding(bottom = 16.dp)) {
           Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -108,9 +110,7 @@ internal fun WeightEntrySheet(vm: WeightViewModel, onDelete: () -> Unit) {
                 if (vm.saving) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                 else Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
             }
-            if (vm.editingId != 0L) TextButton(onClick = onDelete, enabled = !vm.saving, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.weight_delete_entry), color = MaterialTheme.colorScheme.error)
-            }
+
         }
     }
 }

@@ -40,7 +40,7 @@ class DishRepositoryImplTest {
             totalFats = 5.0,
             totalCarbohydrates = 10.0
         )
-        coEvery { dishDao.createDishWithIngredients(any(), any()) } returns 1L
+        coEvery { dishDao.saveDishWithTemplate(any(), any(), any(), any()) } returns 1L
         coEvery { dishDao.existsRecipeByName(any()) } returns false
         coEvery { dishDao.saveRecipeWithIngredients(any(), any()) } returns 1L
 

@@ -23,9 +23,12 @@ class AddFoodViewModel @Inject constructor(
     private val getRecipesUseCase: com.quotafit.app.domain.usecase.GetRecipesUseCase,
     private val getAvailableDishesUseCase: com.quotafit.app.domain.usecase.GetAvailableDishesUseCase,
     private val deleteRecipeUseCase: com.quotafit.app.domain.usecase.DeleteRecipeUseCase,
-    private val deleteDishUseCase: com.quotafit.app.domain.usecase.DeleteDishUseCase
+    private val deleteDishUseCase: com.quotafit.app.domain.usecase.DeleteDishUseCase,
+    preferences: com.quotafit.app.data.local.datastore.AppPreferencesRepository
 ) : ViewModel() {
 
+    val preferredMealTime = preferences.preferredMealTimeFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
@@ -157,7 +160,7 @@ class AddFoodViewModel @Inject constructor(
         }
     }
 
-    fun saveLoggedMeal(timeString: String, dateMillis: Long = -1L) {
+    fun saveLoggedMeal(timeString: String, dateMillis: Long = -1L, onSaved: () -> Unit = {}) {
         viewModelScope.launch {
             val timeParts = timeString.split(":")
             val hour = timeParts.getOrNull(0)?.toIntOrNull() ?: 0
@@ -193,6 +196,7 @@ class AddFoodViewModel @Inject constructor(
                 editingLogIds = emptyList()
                 isLoaded = false
             }
+            onSaved()
         }
     }
 
@@ -206,9 +210,12 @@ class AddFoodViewModel @Inject constructor(
         f: Double,
         c: Double,
         timeString: String,
-        logId: Long?
+        logId: Long?,
+        dateMillis: Long = -1L,
+        onSaved: (Long) -> Unit = {}
     ) {
         viewModelScope.launch {
+            var savedTimestamp = dateMillis
             val parts = timeString.split(":")
             val hour = parts.getOrNull(0)?.toIntOrNull() ?: 0
             val minute = parts.getOrNull(1)?.toIntOrNull() ?: 0
@@ -218,6 +225,10 @@ class AddFoodViewModel @Inject constructor(
                 if (existingLog != null) {
                     val calendar = DateUtils.getCalendarWithTime(hour, minute).apply {
                         timeInMillis = existingLog.timestamp
+                        set(Calendar.HOUR_OF_DAY, hour)
+                        set(Calendar.MINUTE, minute)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
                     }
 
                     val updatedLog = existingLog.copy(
@@ -228,9 +239,15 @@ class AddFoodViewModel @Inject constructor(
                         customCarbohydrates = c
                     )
                     mealLogDao.update(updatedLog)
-                }
+                    savedTimestamp = updatedLog.timestamp
+                } else return@launch
             } else {
                 val calendar = DateUtils.getCalendarWithTime(hour, minute)
+                if (dateMillis >= 0) {
+                    val chosen = Calendar.getInstance().apply { timeInMillis = dateMillis }
+                    calendar.set(Calendar.YEAR, chosen.get(Calendar.YEAR))
+                    calendar.set(Calendar.DAY_OF_YEAR, chosen.get(Calendar.DAY_OF_YEAR))
+                }
 
                 val newLog = MealLogEntity(
                     timestamp = calendar.timeInMillis,
@@ -243,7 +260,9 @@ class AddFoodViewModel @Inject constructor(
                     customCarbohydrates = c
                 )
                 mealLogDao.insert(newLog)
+                savedTimestamp = newLog.timestamp
             }
+            onSaved(savedTimestamp)
         }
     }
 }

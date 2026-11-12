@@ -23,6 +23,29 @@ interface DishDao : BaseDao<DishEntity> {
         return true
     }
 
+    /** Batch quantities stay on the dish; a recipe only stores its ingredient list. */
+    @Transaction
+    suspend fun saveDishWithTemplate(dish: DishEntity, ingredients: List<DishIngredientEntity>,
+        saveAsRecipe: Boolean, editing: Boolean = false): Long {
+        require(dish.initialWeight.isFinite() && dish.initialWeight > 0)
+        require(ingredients.isNotEmpty() && ingredients.all { it.weightGrams.isFinite() && it.weightGrams > 0 })
+        var recipeId = dish.recipeId
+        if (saveAsRecipe) {
+            val templateIngredients = ingredients.map { RecipeIngredientEntity(recipeId ?: 0, it.productId, 0.0) }
+            if (recipeId == null) {
+                require(!existsRecipeByName(dish.name))
+                recipeId = saveRecipeWithIngredients(RecipeEntity(0, dish.name, 0.0), templateIngredients)
+            } else {
+                updateRecipeWithIngredients(RecipeEntity(recipeId, dish.name, 0.0), templateIngredients)
+            }
+        }
+        val linkedDish = dish.copy(recipeId = recipeId)
+        return if (editing) {
+            updateDishWithIngredients(linkedDish, ingredients)
+            dish.id
+        } else createDishWithIngredients(linkedDish, ingredients)
+    }
+
     @Query("SELECT * FROM dishes WHERE remainingWeight > 0 ORDER BY timestamp DESC")
     fun getAvailableDishes(): Flow<List<DishEntity>>
 

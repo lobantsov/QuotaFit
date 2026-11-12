@@ -108,4 +108,20 @@ class AppPreferencesRepositoryTest {
         repository.saveWeightGoal(null)
         assertNull(repository.weightGoalFlow.first())
     }
+
+    @Test
+    fun `nutrition targets and preferred meal time persist and clear together`() = runBlocking {
+        val targets = com.quotafit.app.domain.model.NutritionTargets(2100, 140, 70, 230)
+        repository.saveNutritionSettings(targets, "08:30")
+        storeJob.cancelAndJoin()
+        openStore()
+        assertEquals(targets, repository.nutritionTargetsFlow.first())
+        assertEquals("08:30", repository.preferredMealTimeFlow.first())
+        try { repository.saveNutritionSettings(targets.copy(calories = 2200), "25:00"); fail("Invalid time")
+        } catch (_: IllegalArgumentException) { }
+        assertEquals(targets, repository.nutritionTargetsFlow.first())
+        repository.saveNutritionSettings(null, null)
+        assertNull(repository.nutritionTargetsFlow.first())
+        assertNull(repository.preferredMealTimeFlow.first())
+    }
 }

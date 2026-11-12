@@ -11,6 +11,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import java.time.LocalDate
+import com.quotafit.app.utils.DateUtils
+import com.quotafit.app.ui.viewmodels.food.buildMealGroups
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,23 +39,10 @@ class DashboardViewModel @Inject constructor(
     private val _targetCarbs = MutableStateFlow(0)
     val targetCarbs = _targetCarbs.asStateFlow()
 
-    private val dayBounds = flow<Pair<Long, Long>> {
-        val calendar = Calendar.getInstance()
-
-        calendar.set(Calendar.HOUR_OF_DAY, 0)
-        calendar.set(Calendar.MINUTE, 0)
-        calendar.set(Calendar.SECOND, 0)
-        calendar.set(Calendar.MILLISECOND, 0)
-        val start = calendar.timeInMillis
-
-        calendar.set(Calendar.HOUR_OF_DAY, 23)
-        calendar.set(Calendar.MINUTE, 59)
-        calendar.set(Calendar.SECOND, 59)
-        calendar.set(Calendar.MILLISECOND, 999)
-        val end = calendar.timeInMillis
-
-        emit(Pair(start, end))
-    }
+    private val _selectedDate = MutableStateFlow(LocalDate.now())
+    val selectedDate = _selectedDate.asStateFlow()
+    fun selectDate(date: LocalDate) { if (date <= LocalDate.now()) _selectedDate.value = date }
+    private val dayBounds = _selectedDate.map { DateUtils.getStartOfDay(it) to DateUtils.getEndOfDay(it) }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val todaysLogs = dayBounds.flatMapLatest { (start, end) ->
@@ -60,6 +50,9 @@ class DashboardViewModel @Inject constructor(
     }
 
     private val allProducts = productDao.getAllProducts()
+
+    val recentMeals = todaysLogs.combine(allProducts) { logs, products -> buildMealGroups(logs, products).take(3) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val consumedNutrition = todaysLogs.combine(allProducts) { logs, products ->
         var calories = 0.0
@@ -125,6 +118,10 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch {
             val amount = currentQuickWaterAmount.value
             val calendar = Calendar.getInstance()
+            val chosen = _selectedDate.value
+            calendar.set(Calendar.YEAR, chosen.year)
+            calendar.set(Calendar.MONTH, chosen.monthValue - 1)
+            calendar.set(Calendar.DAY_OF_MONTH, chosen.dayOfMonth)
             val timestamp = calendar.timeInMillis
             waterRepository.insertWaterLog(
                 com.quotafit.app.data.local.entity.WaterLogEntity(

@@ -10,7 +10,7 @@ interface DishRepository {
     fun getAllRecipes(): Flow<List<Recipe>>
     suspend fun getRecipeWithIngredients(recipeId: Long): Recipe?
     suspend fun createDish(dish: Dish, ingredients: List<Pair<Long, Double>>, saveAsRecipe: Boolean): Long
-    suspend fun updateDish(dish: Dish, ingredients: List<Pair<Long, Double>>)
+    suspend fun updateDish(dish: Dish, ingredients: List<Pair<Long, Double>>, saveAsRecipe: Boolean = false)
     suspend fun updateRecipe(recipe: Recipe)
     suspend fun deleteDish(dish: Dish)
     suspend fun deleteRecipe(recipeId: Long)

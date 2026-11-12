@@ -38,50 +38,31 @@ class DishRepositoryImpl @Inject constructor(
         val recipeWithIngredients = dishDao.getRecipeWithIngredients(recipeId) ?: return null
         val ingredients = recipeWithIngredients.ingredients.map { ri ->
             val product = productDao.getProductById(ri.productId)
-            RecipeIngredient(ri.productId, product?.name ?: "Unknown", ri.weightGrams)
+            RecipeIngredient(ri.productId, product?.name ?: "Unknown", 0.0)
         }
         return Recipe(
             recipeWithIngredients.recipe.id,
             recipeWithIngredients.recipe.name,
-            recipeWithIngredients.recipe.totalCookedWeight,
+            0.0,
             ingredients
         )
     }
 
-    override suspend fun createDish(dish: Dish, ingredients: List<Pair<Long, Double>>, saveAsRecipe: Boolean): Long {
-        val dishEntity = dish.toEntity()
-        val dishIngredients = ingredients.map { (productId, weight) ->
-            DishIngredientEntity(0, productId, weight)
-        }
-        val dishId = dishDao.createDishWithIngredients(dishEntity, dishIngredients)
+    override suspend fun createDish(dish: Dish, ingredients: List<Pair<Long, Double>>, saveAsRecipe: Boolean): Long =
+        dishDao.saveDishWithTemplate(dish.toEntity(), ingredients.map { (id, weight) ->
+            DishIngredientEntity(0, id, weight)
+        }, saveAsRecipe)
 
-        // Only save as NEW recipe if it doesn't exist and toggle was ON
-        if (saveAsRecipe) {
-            val exists = dishDao.existsRecipeByName(dish.name)
-            if (!exists) {
-                val recipeEntity = RecipeEntity(0, dish.name, dish.initialWeight)
-                val recipeIngredients = ingredients.map { (productId, weight) ->
-                    RecipeIngredientEntity(0, productId, weight)
-                }
-                dishDao.saveRecipeWithIngredients(recipeEntity, recipeIngredients)
-            }
-        }
-
-        return dishId
-    }
-
-    override suspend fun updateDish(dish: Dish, ingredients: List<Pair<Long, Double>>) {
-        val dishEntity = dish.toEntity()
-        val dishIngredients = ingredients.map { (productId, weight) ->
-            DishIngredientEntity(dish.id, productId, weight)
-        }
-        dishDao.updateDishWithIngredients(dishEntity, dishIngredients)
+    override suspend fun updateDish(dish: Dish, ingredients: List<Pair<Long, Double>>, saveAsRecipe: Boolean) {
+        dishDao.saveDishWithTemplate(dish.toEntity(), ingredients.map { (id, weight) ->
+            DishIngredientEntity(dish.id, id, weight)
+        }, saveAsRecipe, editing = true)
     }
 
     override suspend fun updateRecipe(recipe: Recipe) {
-        val recipeEntity = RecipeEntity(recipe.id, recipe.name, recipe.cookedWeight)
+        val recipeEntity = RecipeEntity(recipe.id, recipe.name, 0.0)
         val recipeIngredients = recipe.ingredients.map { ri ->
-            RecipeIngredientEntity(recipe.id, ri.productId, ri.weightGrams)
+            RecipeIngredientEntity(recipe.id, ri.productId, 0.0)
         }
         dishDao.updateRecipeWithIngredients(recipeEntity, recipeIngredients)
     }
