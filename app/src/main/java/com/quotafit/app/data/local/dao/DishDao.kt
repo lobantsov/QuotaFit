@@ -9,6 +9,9 @@ interface DishDao : BaseDao<DishEntity> {
     @Insert
     suspend fun insertPortionLogs(logs: List<MealLogEntity>)
 
+    @Query("SELECT * FROM products WHERE id = :id")
+    suspend fun portionProduct(id: Long): ProductEntity?
+
     @Transaction
     suspend fun logPortion(dishId: Long, weight: Double, timestamp: Long): Boolean {
         if (!weight.isFinite() || weight <= 0 || timestamp < 0 || timestamp > System.currentTimeMillis()) return false
@@ -16,9 +19,15 @@ interface DishDao : BaseDao<DishEntity> {
         val dish = current.dish
         if (weight > dish.remainingWeight || dish.initialWeight <= 0 || current.ingredients.isEmpty()) return false
         val ratio = weight / dish.initialWeight
-        insertPortionLogs(current.ingredients.map {
-            MealLogEntity(timestamp = timestamp, weightGrams = it.weightGrams * ratio, productId = it.productId)
-        })
+        val totalRawWeight = current.ingredients.sumOf { it.weightGrams }
+        if (!totalRawWeight.isFinite() || totalRawWeight <= 0) return false
+        val logs = current.ingredients.map {
+            val product = portionProduct(it.productId) ?: return false
+            MealLogEntity(timestamp = timestamp, weightGrams = it.weightGrams * ratio, productId = it.productId,
+                sourceDishId = dishId, sourceDishGrams = weight * it.weightGrams / totalRawWeight)
+                .withProductSnapshot(product)
+        }
+        insertPortionLogs(logs)
         update(dish.copy(remainingWeight = dish.remainingWeight - weight))
         return true
     }

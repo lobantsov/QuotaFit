@@ -6,6 +6,9 @@ import com.quotafit.app.data.local.dao.MealLogDao
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.data.local.entity.MealLogEntity
+import com.quotafit.app.data.local.entity.withProductSnapshot
+import androidx.compose.runtime.*
+import com.quotafit.app.R
 import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.utils.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,6 +30,11 @@ class AddFoodViewModel @Inject constructor(
     preferences: com.quotafit.app.data.local.datastore.AppPreferencesRepository
 ) : ViewModel() {
 
+    var savingMeal by mutableStateOf(false)
+        private set
+    var mealError by mutableStateOf<Int?>(null)
+        private set
+
     val preferredMealTime = preferences.preferredMealTimeFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     private val _searchQuery = MutableStateFlow("")
@@ -44,6 +52,7 @@ class AddFoodViewModel @Inject constructor(
     private val _deleteModeDishId = MutableStateFlow<Long?>(null)
     val deleteModeDishId: StateFlow<Long?> = _deleteModeDishId.asStateFlow()
 
+    private var editingLogs: List<MealLogEntity> = emptyList()
     private var editingLogIds: List<Long> = emptyList()
     private var isLoaded = false
 
@@ -146,6 +155,7 @@ class AddFoodViewModel @Inject constructor(
 
         viewModelScope.launch {
             val logs = productDao.getMealLogsByIds(logIds)
+            editingLogs = logs
 
             val newSelected = mutableMapOf<Long, Double>()
 
@@ -160,8 +170,26 @@ class AddFoodViewModel @Inject constructor(
         }
     }
 
+    fun nutritionForSelection(product: ProductEntity, servings: Double): MealLogEntity {
+        val weight = servings * 100.0
+        val original = editingLogs.filter { it.productId == product.id }
+        val originalWeight = original.sumOf { it.weightGrams }
+        val current = MealLogEntity(timestamp = 0, weightGrams = weight, productId = product.id).withProductSnapshot(product)
+        if (originalWeight <= 0) return current
+        val snapshots = original.map { if (it.customCalories == null) it.withProductSnapshot(product) else it }
+        val factor = weight / originalWeight
+        return current.copy(customCalories = snapshots.sumOf { it.customCalories ?: 0.0 } * factor,
+            customProteins = snapshots.sumOf { it.customProteins ?: 0.0 } * factor,
+            customFats = snapshots.sumOf { it.customFats ?: 0.0 } * factor,
+            customCarbohydrates = snapshots.sumOf { it.customCarbohydrates ?: 0.0 } * factor)
+    }
+
     fun saveLoggedMeal(timeString: String, dateMillis: Long = -1L, onSaved: () -> Unit = {}) {
+        if (savingMeal) return
+        savingMeal = true
+        mealError = null
         viewModelScope.launch {
+          try {
             val timeParts = timeString.split(":")
             val hour = timeParts.getOrNull(0)?.toIntOrNull() ?: 0
             val minute = timeParts.getOrNull(1)?.toIntOrNull() ?: 0
@@ -175,28 +203,28 @@ class AddFoodViewModel @Inject constructor(
             val targetTimestamp = calendar.timeInMillis
 
             val logsToSave = _selectedProducts.value.mapNotNull { (productId, servings) ->
-                if (servings <= 0.0) return@mapNotNull null
+                if (!servings.isFinite() || servings <= 0.0) return@mapNotNull null
+                val product = productDao.getProductById(productId) ?: error("Missing product")
                 val calculatedWeight = (servings * 100.0).coerceIn(0.0, 1000000.0)
                 MealLogEntity(
                     timestamp = targetTimestamp,
                     weightGrams = calculatedWeight,
                     productId = productId
-                )
+                ).withProductSnapshot(product)
             }
 
-            if (logsToSave.isNotEmpty()) {
-                editingLogIds.forEach { productDao.deleteMealLog(it) }
-                logsToSave.forEach { log -> mealLogDao.insert(log) }
-
-                _selectedProducts.value = emptyMap()
-                editingLogIds = emptyList()
-                isLoaded = false
-            } else if (editingLogIds.isNotEmpty()) {
-                editingLogIds.forEach { productDao.deleteMealLog(it) }
-                editingLogIds = emptyList()
-                isLoaded = false
+            if (!mealLogDao.replaceMealLogs(editingLogIds, logsToSave)) {
+                mealError = R.string.meal_stock_error
+                return@launch
             }
+            _selectedProducts.value = emptyMap()
+            editingLogIds = emptyList()
+            editingLogs = emptyList()
+            isLoaded = false
             onSaved()
+          } catch (e: kotlinx.coroutines.CancellationException) { throw e
+          } catch (_: Exception) { mealError = R.string.storage_error
+          } finally { savingMeal = false }
         }
     }
 

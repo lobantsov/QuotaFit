@@ -34,4 +34,27 @@ object DatabaseMigrations {
             db.execSQL("CREATE UNIQUE INDEX index_body_measurements_weightLogId_measurementType ON body_measurements(weightLogId, measurementType)")
         }
     }
+    val MIGRATION_5_6 = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("""CREATE TABLE meal_logs_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, timestamp INTEGER NOT NULL, weightGrams REAL NOT NULL,
+                productId INTEGER, recipeId INTEGER, customCalories REAL, customProteins REAL, customFats REAL,
+                customCarbohydrates REAL, sourceDishId INTEGER, sourceDishGrams REAL, productNameSnapshot TEXT,
+                FOREIGN KEY(productId) REFERENCES products(id) ON UPDATE NO ACTION ON DELETE SET NULL,
+                FOREIGN KEY(recipeId) REFERENCES recipes(id) ON UPDATE NO ACTION ON DELETE SET NULL,
+                FOREIGN KEY(sourceDishId) REFERENCES dishes(id) ON UPDATE NO ACTION ON DELETE SET NULL)""")
+            db.execSQL("""INSERT INTO meal_logs_new
+                (id,timestamp,weightGrams,productId,recipeId,customCalories,customProteins,customFats,customCarbohydrates,productNameSnapshot)
+                SELECT m.id,m.timestamp,m.weightGrams,m.productId,m.recipeId,
+                CASE WHEN p.id IS NULL THEN m.customCalories ELSE p.calories*m.weightGrams/100.0 END,
+                CASE WHEN p.id IS NULL THEN m.customProteins ELSE p.proteins*m.weightGrams/100.0 END,
+                CASE WHEN p.id IS NULL THEN m.customFats ELSE p.fats*m.weightGrams/100.0 END,
+                CASE WHEN p.id IS NULL THEN m.customCarbohydrates ELSE p.carbohydrates*m.weightGrams/100.0 END,p.name
+                FROM meal_logs m LEFT JOIN products p ON p.id=m.productId""")
+            db.execSQL("DROP TABLE meal_logs")
+            db.execSQL("ALTER TABLE meal_logs_new RENAME TO meal_logs")
+            for (column in listOf("productId", "recipeId", "sourceDishId"))
+                db.execSQL("CREATE INDEX index_meal_logs_$column ON meal_logs($column)")
+        }
+    }
 }

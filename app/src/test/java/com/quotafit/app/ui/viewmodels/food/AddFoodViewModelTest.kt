@@ -92,4 +92,42 @@ class AddFoodViewModelTest {
         assertEquals(InputValues.timestamp("15.06.2025", "14:45"), captured.captured.timestamp)
         assertEquals(220.0, captured.captured.customCalories!!, 0.001)
     }
+
+    @Test
+    fun `meal edit waits for atomic stock update and keeps selection on rejection`() = runTest {
+        val product = com.quotafit.app.data.local.entity.ProductEntity(1, "Rice", 100.0, 10.0, 2.0, 20.0)
+        coEvery { productDao.getProductById(1) } returns product
+        val original = MealLogEntity(4, 1000, 50.0, productId = 1)
+        coEvery { productDao.getMealLogsByIds(listOf(4)) } returns listOf(original)
+        viewModel.loadMealLogs(listOf(4))
+        viewModel.selectProduct(1, 1.0)
+        coEvery { mealLogDao.replaceMealLogs(any(), any()) } returns false
+        var saved = false
+        viewModel.saveLoggedMeal("12:30", InputValues.timestamp("15.06.2025", "00:00")!!) { saved = true }
+        assertFalse(saved)
+        assertEquals(mapOf(1L to 1.0), viewModel.selectedProducts.value)
+        assertNotNull(viewModel.mealError)
+        val gate = CompletableDeferred<Boolean>()
+        val replacements = slot<List<MealLogEntity>>()
+        coEvery { mealLogDao.replaceMealLogs(listOf(4), capture(replacements)) } coAnswers { gate.await() }
+        viewModel.saveLoggedMeal("14:45", InputValues.timestamp("15.06.2025", "00:00")!!) { saved = true }
+        assertFalse(saved)
+        assertTrue(viewModel.savingMeal)
+        assertEquals(InputValues.timestamp("15.06.2025", "14:45"), replacements.captured.single().timestamp)
+        assertEquals(100.0, replacements.captured.single().customCalories!!, 0.001)
+        gate.complete(true)
+        assertTrue(saved)
+        assertTrue(viewModel.selectedProducts.value.isEmpty())
+        coVerify(exactly = 0) { productDao.deleteMealLog(any()) }
+    }
+
+    @Test
+    fun `editing nutrition preview uses original snapshot after product changes`() = runTest {
+        coEvery { productDao.getMealLogsByIds(listOf(4)) } returns listOf(
+            MealLogEntity(4, 1000, 50.0, productId = 1, customCalories = 50.0,
+                customProteins = 5.0, customFats = 1.0, customCarbohydrates = 10.0))
+        viewModel.loadMealLogs(listOf(4))
+        val updated = com.quotafit.app.data.local.entity.ProductEntity(1, "Rice", 900.0, 90.0, 90.0, 90.0)
+        assertEquals(100.0, viewModel.nutritionForSelection(updated, 1.0).customCalories!!, 0.001)
+    }
 }

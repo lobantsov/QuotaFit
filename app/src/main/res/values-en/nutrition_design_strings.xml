@@ -48,4 +48,5 @@
     <string name="dish_ingredients_required">Enter a positive quantity for every ingredient and the cooked dish weight.</string>
     <string name="edit_recipe_title">Edit recipe</string>
     <string name="ingredient_already_added">Already added</string>
+    <string name="meal_stock_error">Not enough dish remaining, or the record has changed. Check the portion and try again.</string>
 </resources>

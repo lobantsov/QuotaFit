@@ -29,7 +29,8 @@ object DatabaseModule {
             "quotafit_db"
         )
             .addMigrations(com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_3_4,
-                com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_4_5)
+                com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_4_5,
+                com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_5_6)
             .build()
     }
 

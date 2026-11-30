@@ -116,6 +116,7 @@ fun FoodDetailScreen(
             }
             if (mealGroups.isEmpty()) item { Text(stringResource(R.string.empty_meal_log),
                 modifier = Modifier.padding(vertical = 24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            viewModel.deleteError?.let { error -> item { Text(stringResource(error), color = MaterialTheme.colorScheme.error) } }
             items(mealGroups, key = { it.groupId }) { group ->
                 ConfirmSwipeDelete(
                     revealed = revealedGroup == group.groupId,

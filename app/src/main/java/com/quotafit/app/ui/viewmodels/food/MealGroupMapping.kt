@@ -17,18 +17,18 @@ private data class MappedLog(
 
 internal fun buildMealGroups(logs: List<MealLogEntity>, products: List<ProductEntity>): List<MealGroupUiItem> {
         val mappedLogs = logs.mapNotNull { log ->
-            if (log.productId != null) {
-                val product = products.find { it.id == log.productId } ?: return@mapNotNull null
+            if (log.productId != null || log.productNameSnapshot != null) {
+                val product = products.find { it.id == log.productId }
                 val ratio = log.weightGrams / 100.0
 
                 MappedLog(
                     logId = log.id,
                     timeString = DateUtils.formatTime(log.timestamp),
-                    calories = (product.calories * ratio).coerceIn(0.0, 1000000.0).toInt(),
-                    carbs = (product.carbohydrates * ratio).coerceIn(0.0, 100000.0).toInt(),
-                    fats = (product.fats * ratio).coerceIn(0.0, 100000.0).toInt(),
-                    protein = (product.proteins * ratio).coerceIn(0.0, 100000.0).toInt(),
-                    name = product.name,
+                    calories = (log.customCalories ?: ((product?.calories ?: 0.0) * ratio)).coerceIn(0.0, 1000000.0).toInt(),
+                    carbs = (log.customCarbohydrates ?: ((product?.carbohydrates ?: 0.0) * ratio)).coerceIn(0.0, 100000.0).toInt(),
+                    fats = (log.customFats ?: ((product?.fats ?: 0.0) * ratio)).coerceIn(0.0, 100000.0).toInt(),
+                    protein = (log.customProteins ?: ((product?.proteins ?: 0.0) * ratio)).coerceIn(0.0, 100000.0).toInt(),
+                    name = log.productNameSnapshot ?: product?.name.orEmpty(),
                     isQuickLog = false
                 )
             } else {

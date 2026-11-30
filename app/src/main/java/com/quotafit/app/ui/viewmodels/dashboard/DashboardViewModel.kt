@@ -61,7 +61,7 @@ class DashboardViewModel @Inject constructor(
         var carbs = 0.0
 
         logs.forEach { log ->
-            if (log.productId != null) {
+            if (log.productId != null && log.customCalories == null) {
                 val product = products.find { it.id == log.productId }
                 if (product != null) {
                     val ratio = log.weightGrams / 100.0

@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.viewmodels.food
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.dao.ProductDao
@@ -37,6 +39,7 @@ data class DailyNutritionSummary(
 @HiltViewModel
 class FoodDetailViewModel @Inject constructor(
     private val productDao: ProductDao,
+    private val mealLogDao: com.quotafit.app.data.local.dao.MealLogDao,
     private val getTargets: com.quotafit.app.domain.usecase.GetNutritionTargetsUseCase
 ) : ViewModel() {
 
@@ -91,7 +94,7 @@ class FoodDetailViewModel @Inject constructor(
             var carbs = 0.0
 
             logs.forEach { log ->
-                if (log.productId != null) {
+                if (log.productId != null && log.customCalories == null) {
                     val product = products.find { it.id == log.productId }
                     if (product != null) {
                         val ratio = log.weightGrams / 100.0
@@ -116,11 +119,16 @@ class FoodDetailViewModel @Inject constructor(
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DailyNutritionSummary())
 
+    var deleteError by androidx.compose.runtime.mutableStateOf<Int?>(null)
+        private set
+
     fun deleteMealGroups(logIdsToDelete: List<Long>) {
         viewModelScope.launch {
-            logIdsToDelete.forEach { id ->
-                productDao.deleteMealLog(id)
-            }
+            deleteError = null
+            try {
+                if (!mealLogDao.replaceMealLogs(logIdsToDelete, emptyList())) deleteError = com.quotafit.app.R.string.meal_stock_error
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e
+            } catch (_: Exception) { deleteError = com.quotafit.app.R.string.storage_error }
         }
     }
 }

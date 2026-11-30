@@ -172,13 +172,13 @@ fun AddWaterScreen(
             Spacer(modifier = Modifier.weight(1f))
             Spacer(modifier = Modifier.height(32.dp))
 
+            viewModel.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
             QuotaFitPrimaryButton(
                 text = stringResource(id = R.string.save_action),
                 onClick = {
-                    viewModel.saveWaterLog(selectedDateMillis)
-                    onNavigateBack()
+                    viewModel.saveWaterLog(selectedDateMillis, onSaved = onNavigateBack)
                 },
-                enabled = amountMl.isNotEmpty() && (amountMl.toIntOrNull() ?: 0) > 0
+                enabled = !viewModel.saving && amountMl.isNotEmpty() && (amountMl.toIntOrNull() ?: 0) > 0
             )
 
             Spacer(modifier = Modifier.height(32.dp))

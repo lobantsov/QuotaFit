@@ -56,6 +56,7 @@ class NutritionDesignScreensTest {
         every { vm.selectedDate } returns MutableStateFlow(date)
         every { vm.dailyNutritionSummary } returns MutableStateFlow(DailyNutritionSummary(consumedCalories = 1450, consumedProtein = 95, consumedFats = 48, consumedCarbs = 160, targetCalories = 2100, targetProtein = 158, targetFats = 70, targetCarbs = 210))
         every { vm.mealGroupsUiList } returns MutableStateFlow(listOf(group))
+        every { vm.deleteError } returns null
         var edited: List<Long> = emptyList()
         var addedDate = -1L
         compose.setContent { QuotaFitTheme(themePreference = "Light") {

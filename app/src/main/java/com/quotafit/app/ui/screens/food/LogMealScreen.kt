@@ -66,10 +66,11 @@ fun LogMealScreen(
     selectedProducts.forEach { (id, servings) ->
         val prod = allProducts.find { it.id == id }
         if (prod != null) {
-            totalCalories += (prod.calories * servings).toInt()
-            totalCarbs += (prod.carbohydrates * servings)
-            totalFats += (prod.fats * servings)
-            totalProtein += (prod.proteins * servings)
+            val nutrition = viewModel.nutritionForSelection(prod, servings)
+            totalCalories += (nutrition.customCalories ?: 0.0).toInt()
+            totalCarbs += nutrition.customCarbohydrates ?: 0.0
+            totalFats += nutrition.customFats ?: 0.0
+            totalProtein += nutrition.customProteins ?: 0.0
         }
     }
 
@@ -180,7 +181,7 @@ fun LogMealScreen(
                                         Text(
                                             text = stringResource(
                                                 id = R.string.food_item_summary,
-                                                (prod.calories * servings).toInt(),
+                                                (viewModel.nutritionForSelection(prod, servings).customCalories ?: 0.0).toInt(),
                                                 stringResource(id = R.string.calories_suffix),
                                                 servings,
                                                 stringResource(id = R.string.serving_suffix)
@@ -261,8 +262,10 @@ fun LogMealScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
+                viewModel.mealError?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
                 QuotaFitPrimaryButton(
                     text = stringResource(id = R.string.done),
+                    enabled = !viewModel.savingMeal,
                     onClick = {
                         viewModel.saveLoggedMeal(mealTime, dateMillis, onSaved = onDone)
                     },

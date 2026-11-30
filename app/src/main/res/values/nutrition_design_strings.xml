@@ -48,4 +48,5 @@
     <string name="dish_ingredients_required">Вкажіть додатну кількість для кожного інгредієнта та вагу готової страви.</string>
     <string name="edit_recipe_title">Редагувати рецепт</string>
     <string name="ingredient_already_added">Уже додано</string>
+    <string name="meal_stock_error">Недостатньо залишку страви або запис уже змінено. Перевірте порцію й повторіть спробу.</string>
 </resources>
