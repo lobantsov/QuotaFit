@@ -147,7 +147,7 @@ class CreateDishViewModel @Inject constructor(
                 val existing = dishRepository.getDishById(currentDishId) ?: return@launch
                 val consumed = existing.initialWeight - existing.remainingWeight
                 if (cookedW < consumed) {
-                    _error.emit(com.quotafit.app.R.string.dish_ingredients_required)
+                    _error.emit(com.quotafit.app.R.string.dish_weight_below_consumed)
                     return@launch
                 }
                 // Preserve portions already consumed when editing a batch.

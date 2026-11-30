@@ -11,4 +11,5 @@ interface ProductRepository {
     suspend fun updateProduct(product: ProductEntity)
     suspend fun deleteProduct(product: ProductEntity)
     suspend fun existsProductByName(name: String): Boolean
+    suspend fun isProductInUse(id: Long): Boolean
 }

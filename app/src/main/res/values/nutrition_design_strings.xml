@@ -49,4 +49,7 @@
     <string name="edit_recipe_title">Редагувати рецепт</string>
     <string name="ingredient_already_added">Уже додано</string>
     <string name="meal_stock_error">Недостатньо залишку страви або запис уже змінено. Перевірте порцію й повторіть спробу.</string>
+    <string name="product_in_use_error">Продукт використовується у страві або рецепті. Спочатку приберіть його звідти.</string>
+    <string name="quick_macro_invalid">Вкажіть невідʼємні КБЖВ (хоча б одне значення більше нуля) і час не пізніше поточного.</string>
+    <string name="dish_weight_below_consumed">Вага готової страви не може бути меншою за вже зʼїдену частину.</string>
 </resources>

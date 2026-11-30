@@ -49,4 +49,7 @@
     <string name="edit_recipe_title">Edit recipe</string>
     <string name="ingredient_already_added">Already added</string>
     <string name="meal_stock_error">Not enough dish remaining, or the record has changed. Check the portion and try again.</string>
+    <string name="product_in_use_error">This product is used in a dish or recipe. Remove it from there first.</string>
+    <string name="quick_macro_invalid">Enter non-negative macros (at least one above zero) and a time that is not in the future.</string>
+    <string name="dish_weight_below_consumed">The cooked weight cannot be less than the portion already eaten.</string>
 </resources>

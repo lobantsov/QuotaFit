@@ -36,4 +36,23 @@ class ProductDaoTest : RoomTest() {
         assertNull(dao.getMealLogById(end))
         assertNotNull(dao.getMealLogById(start))
     }
+
+    @Test
+    fun `product is in use while a dish or recipe lists it`() = runBlocking {
+        val dao = database.productDao()
+        val dishes = database.dishDao()
+        fun product(name: String) = ProductEntity(name = name, calories = 100.0, proteins = 1.0, fats = 2.0, carbohydrates = 3.0)
+        val free = dao.insert(product("Free"))
+        val inDish = dao.insert(product("Dish part"))
+        val inRecipe = dao.insert(product("Recipe part"))
+        dishes.createDishWithIngredients(
+            com.quotafit.app.data.local.entity.DishEntity(name = "Soup", initialWeight = 100.0, remainingWeight = 100.0,
+                timestamp = 0, totalCalories = 0.0, totalProteins = 0.0, totalFats = 0.0, totalCarbohydrates = 0.0),
+            listOf(com.quotafit.app.data.local.entity.DishIngredientEntity(0, inDish, 100.0)))
+        dishes.saveRecipeWithIngredients(com.quotafit.app.data.local.entity.RecipeEntity(name = "Salad", totalCookedWeight = 0.0),
+            listOf(com.quotafit.app.data.local.entity.RecipeIngredientEntity(0, inRecipe, 0.0)))
+        assertFalse(dao.isProductInUse(free))
+        assertTrue(dao.isProductInUse(inDish))
+        assertTrue(dao.isProductInUse(inRecipe))
+    }
 }

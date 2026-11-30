@@ -74,7 +74,16 @@ fun AddFoodScreen(
             if (success) { expanded = null; logDishPortionViewModel.portionWeight = ""; onNavigateBack() }
         }
     }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val productDeleteError = viewModel.productDeleteError?.let { stringResource(it) }
+    LaunchedEffect(productDeleteError) {
+        if (productDeleteError != null) {
+            snackbarHostState.showSnackbar(productDeleteError)
+            viewModel.clearProductDeleteError()
+        }
+    }
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = { NutritionTopBar(stringResource(R.string.add_food_title), onNavigateBack, onNavigateToSettings) },
         bottomBar = {
             if (isIngredientSelection) {

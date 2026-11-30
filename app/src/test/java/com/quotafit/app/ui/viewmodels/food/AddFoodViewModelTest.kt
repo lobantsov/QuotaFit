@@ -130,4 +130,67 @@ class AddFoodViewModelTest {
         val updated = com.quotafit.app.data.local.entity.ProductEntity(1, "Rice", 900.0, 90.0, 90.0, 90.0)
         assertEquals(100.0, viewModel.nutritionForSelection(updated, 1.0).customCalories!!, 0.001)
     }
+
+    private val rice = com.quotafit.app.data.local.entity.ProductEntity(3, "Rice", 100.0, 10.0, 2.0, 20.0)
+
+    @Test
+    fun `product used in a dish or recipe is kept and reported`() = runTest {
+        coEvery { productRepository.isProductInUse(3) } returns true
+        viewModel.deleteProduct(rice)
+        coVerify(exactly = 0) { productRepository.deleteProduct(any()) }
+        assertEquals(com.quotafit.app.R.string.product_in_use_error, viewModel.productDeleteError)
+    }
+
+    @Test
+    fun `failed product deletion shows storage error instead of crashing`() = runTest {
+        coEvery { productRepository.isProductInUse(3) } returns false
+        coEvery { productRepository.deleteProduct(rice) } throws IllegalStateException("constraint")
+        viewModel.deleteProduct(rice)
+        assertEquals(com.quotafit.app.R.string.storage_error, viewModel.productDeleteError)
+    }
+
+    @Test
+    fun `unused product is deleted without error`() = runTest {
+        coEvery { productRepository.isProductInUse(3) } returns false
+        viewModel.deleteProduct(rice)
+        coVerify { productRepository.deleteProduct(rice) }
+        assertNull(viewModel.productDeleteError)
+    }
+
+    private val pastDay = InputValues.timestamp("15.06.2025", "00:00")!!
+
+    @Test
+    fun `quick record rejects negative, non finite and empty macros`() = runTest {
+        var navigated = false
+        listOf(
+            listOf(-1.0, 0.0, 0.0, 0.0),
+            listOf(100.0, Double.NaN, 0.0, 0.0),
+            listOf(Double.POSITIVE_INFINITY, 0.0, 0.0, 0.0),
+            listOf(0.0, 0.0, 0.0, 0.0)
+        ).forEach { (cal, p, f, c) ->
+            viewModel.saveQuickMacrosLog(cal, p, f, c, "12:30", null, pastDay) { navigated = true }
+            assertEquals(com.quotafit.app.R.string.quick_macro_invalid, viewModel.quickMacroError)
+        }
+        assertFalse(navigated)
+        coVerify(exactly = 0) { mealLogDao.insert(any()) }
+    }
+
+    @Test
+    fun `quick record cannot be saved in the future`() = runTest {
+        val tomorrow = System.currentTimeMillis() + 2 * 24 * 60 * 60 * 1000L
+        var navigated = false
+        viewModel.saveQuickMacrosLog(200.0, 10.0, 5.0, 20.0, "00:00", null, tomorrow) { navigated = true }
+        assertFalse(navigated)
+        assertEquals(com.quotafit.app.R.string.quick_macro_invalid, viewModel.quickMacroError)
+        coVerify(exactly = 0) { mealLogDao.insert(any()) }
+    }
+
+    @Test
+    fun `quick record storage failure is reported instead of crashing`() = runTest {
+        coEvery { mealLogDao.insert(any()) } throws IllegalStateException("disk")
+        var navigated = false
+        viewModel.saveQuickMacrosLog(200.0, 10.0, 5.0, 20.0, "12:30", null, pastDay) { navigated = true }
+        assertFalse(navigated)
+        assertEquals(com.quotafit.app.R.string.storage_error, viewModel.quickMacroError)
+    }
 }

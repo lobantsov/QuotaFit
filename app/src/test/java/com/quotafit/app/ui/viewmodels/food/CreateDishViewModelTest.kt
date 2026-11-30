@@ -7,6 +7,7 @@ import com.quotafit.app.domain.usecase.GetRecipeWithIngredientsUseCase
 import com.quotafit.app.utils.MainDispatcherRule
 import io.mockk.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Before
@@ -93,5 +94,25 @@ class CreateDishViewModelTest {
         assertTrue(viewModel.canSave)
         viewModel.removeIngredient(1)
         assertFalse(viewModel.canSave)
+    }
+
+    @Test
+    fun `editing batch below consumed weight explains the real reason`() = runTest {
+        val dish = com.quotafit.app.domain.model.Dish(5, "Soup", 500.0, 200.0, null, 0, 300.0, 30.0, 6.0, 45.0,
+            listOf(com.quotafit.app.domain.model.RecipeIngredient(1, "Carrot", 200.0)))
+        coEvery { dishRepository.getDishWithIngredients(5) } returns dish
+        coEvery { dishRepository.getDishById(5) } returns dish
+        coEvery { productRepository.getProductById(1) } returns
+            com.quotafit.app.data.local.entity.ProductEntity(1, "Carrot", 100.0, 10.0, 2.0, 15.0)
+        viewModel.loadFromDish(5)
+        viewModel.cookedWeight = "250"
+        val errors = mutableListOf<Int?>()
+        val job = backgroundScope.launch(kotlinx.coroutines.test.UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.error.collect { errors += it }
+        }
+        viewModel.saveDish()
+        assertEquals(listOf<Int?>(com.quotafit.app.R.string.dish_weight_below_consumed), errors)
+        coVerify(exactly = 0) { dishRepository.updateDish(any(), any(), any()) }
+        job.cancel()
     }
 }

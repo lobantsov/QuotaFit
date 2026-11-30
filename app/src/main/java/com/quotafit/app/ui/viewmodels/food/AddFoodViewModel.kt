@@ -34,6 +34,11 @@ class AddFoodViewModel @Inject constructor(
         private set
     var mealError by mutableStateOf<Int?>(null)
         private set
+    var productDeleteError by mutableStateOf<Int?>(null)
+        private set
+    var quickMacroError by mutableStateOf<Int?>(null)
+        private set
+    private var savingQuickMacros = false
 
     val preferredMealTime = preferences.preferredMealTimeFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -110,12 +115,25 @@ class AddFoodViewModel @Inject constructor(
     }
 
     fun deleteProduct(product: ProductEntity) {
+        productDeleteError = null
         viewModelScope.launch {
-            productRepository.deleteProduct(product)
+            try {
+                // Dish and recipe ingredients restrict deletion; check first instead of failing in SQLite.
+                if (productRepository.isProductInUse(product.id)) {
+                    productDeleteError = R.string.product_in_use_error
+                } else {
+                    productRepository.deleteProduct(product)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e
+            } catch (_: Exception) { productDeleteError = R.string.storage_error }
             if (_deleteModeProductId.value == product.id) {
                 _deleteModeProductId.value = null
             }
         }
+    }
+
+    fun clearProductDeleteError() {
+        productDeleteError = null
     }
 
     fun deleteRecipe(recipeId: Long) {
@@ -242,7 +260,16 @@ class AddFoodViewModel @Inject constructor(
         dateMillis: Long = -1L,
         onSaved: (Long) -> Unit = {}
     ) {
+        val macros = listOf(cal, p, f, c)
+        if (macros.any { !it.isFinite() || it < 0 } || macros.all { it == 0.0 }) {
+            quickMacroError = R.string.quick_macro_invalid
+            return
+        }
+        if (savingQuickMacros) return
+        savingQuickMacros = true
+        quickMacroError = null
         viewModelScope.launch {
+          try {
             var savedTimestamp = dateMillis
             val parts = timeString.split(":")
             val hour = parts.getOrNull(0)?.toIntOrNull() ?: 0
@@ -266,9 +293,16 @@ class AddFoodViewModel @Inject constructor(
                         customFats = f,
                         customCarbohydrates = c
                     )
+                    if (updatedLog.timestamp > System.currentTimeMillis()) {
+                        quickMacroError = R.string.quick_macro_invalid
+                        return@launch
+                    }
                     mealLogDao.update(updatedLog)
                     savedTimestamp = updatedLog.timestamp
-                } else return@launch
+                } else {
+                    quickMacroError = R.string.storage_error
+                    return@launch
+                }
             } else {
                 val calendar = DateUtils.getCalendarWithTime(hour, minute)
                 if (dateMillis >= 0) {
@@ -287,10 +321,17 @@ class AddFoodViewModel @Inject constructor(
                     customFats = f,
                     customCarbohydrates = c
                 )
+                if (newLog.timestamp > System.currentTimeMillis()) {
+                    quickMacroError = R.string.quick_macro_invalid
+                    return@launch
+                }
                 mealLogDao.insert(newLog)
                 savedTimestamp = newLog.timestamp
             }
             onSaved(savedTimestamp)
+          } catch (e: kotlinx.coroutines.CancellationException) { throw e
+          } catch (_: Exception) { quickMacroError = R.string.storage_error
+          } finally { savingQuickMacros = false }
         }
     }
 }

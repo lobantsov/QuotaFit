@@ -87,6 +87,11 @@ fun QuickAddMacroScreen(
                 color = MaterialTheme.colorScheme.background,
                 tonalElevation = 8.dp
             ) {
+              Column {
+                viewModel.quickMacroError?.let {
+                    Text(stringResource(it), color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = 16.dp).padding(top = 12.dp))
+                }
                 QuotaFitPrimaryButton(
                     text = stringResource(id = R.string.action_save),
                     onClick = {
@@ -108,6 +113,7 @@ fun QuickAddMacroScreen(
                              (fats.isNotEmpty() && (fats.toDoubleOrNull() ?: 0.0) > 0) || 
                              (carbs.isNotEmpty() && (carbs.toDoubleOrNull() ?: 0.0) > 0)
                 )
+              }
             }
         }
     ) { paddingValues ->

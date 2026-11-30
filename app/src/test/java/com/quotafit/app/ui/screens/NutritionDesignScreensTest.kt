@@ -94,6 +94,7 @@ class NutritionDesignScreensTest {
         every { vm.searchQuery } returns MutableStateFlow("")
         every { vm.deleteModeProductId } returns MutableStateFlow(null)
         every { vm.deleteModeDishId } returns MutableStateFlow(null)
+        every { vm.productDeleteError } returns null
         every { vm.preferredMealTime } returns MutableStateFlow(null)
         val portions = mockk<LogDishPortionViewModel>(relaxed = true)
         every { portions.saveSuccess } returns MutableSharedFlow()
