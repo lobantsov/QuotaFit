@@ -33,6 +33,7 @@ fun DataBackupSettings(viewModel: DataBackupViewModel = hiltViewModel()) {
         message = viewModel.message,
         onExport = { exportLauncher.launch(viewModel.suggestedFileName()) },
         onImport = { importLauncher.launch(IMPORT_MIME_TYPES) }
+        // , showSamsungImport = true
     )
     if (viewModel.pendingImport != null) {
         ImportConfirmDialog(onConfirm = viewModel::confirmImport, onDismiss = viewModel::cancelImport)
@@ -40,7 +41,8 @@ fun DataBackupSettings(viewModel: DataBackupViewModel = hiltViewModel()) {
 }
 
 @Composable
-fun DataBackupSection(busy: Boolean, @StringRes message: Int?, onExport: () -> Unit, onImport: () -> Unit) {
+fun DataBackupSection(busy: Boolean, @StringRes message: Int?, onExport: () -> Unit, onImport: () -> Unit
+    /* , showSamsungImport: Boolean = false */) {
     Column {
         Text(
             text = stringResource(R.string.backup_section_title),
@@ -60,6 +62,11 @@ fun DataBackupSection(busy: Boolean, @StringRes message: Int?, onExport: () -> U
             Spacer(Modifier.height(8.dp))
             QuotaOutlinedButton(stringResource(R.string.backup_import), onImport, enabled = !busy,
                 icon = Icons.Outlined.FileUpload)
+            // One-time Samsung Health products import (SamsungProductsImport.kt), hidden after use.
+            // if (showSamsungImport) {
+            //     Spacer(Modifier.height(8.dp))
+            //     SamsungProductsImport()
+            // }
             if (busy) {
                 Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
