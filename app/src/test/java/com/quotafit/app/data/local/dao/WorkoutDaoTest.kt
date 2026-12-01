@@ -199,4 +199,25 @@ class WorkoutDaoTest : RoomTest() {
         assertEquals(listOf(1 to 72.5, 2 to 75.0), logged.map { it.setNumber to it.weight })
         assertEquals(75.0, exercises.getExerciseById(squat)!!.workingWeight!!, 0.0)
     }
+
+    @Test
+    fun `saved workouts are not started plans first then templates with exercise and set counts`() = runBlocking {
+        val squat = exercises.insert(ExerciseEntity(name = "Squat", category = "LEGS", equipment = "BARBELL"))
+        val row = exercises.insert(ExerciseEntity(name = "Row", category = "BACK", equipment = "BARBELL"))
+        sessions.createWithExercises(WorkoutSessionEntity(name = "push", isTemplate = true),
+            listOf(ExerciseLogEntity(sessionId = 0, exerciseId = squat, plannedSets = 4),
+                ExerciseLogEntity(sessionId = 0, exerciseId = row, plannedSets = 3)))
+        sessions.createWithExercises(WorkoutSessionEntity(name = "Friday legs"),
+            listOf(ExerciseLogEntity(sessionId = 0, exerciseId = squat, plannedSets = 5)))
+        sessions.insert(WorkoutSessionEntity(name = "Arms", isTemplate = true))
+        sessions.insert(WorkoutSessionEntity(name = "Running", startTime = 100))
+        sessions.insert(WorkoutSessionEntity(name = "Done", startTime = 10, endTime = 20))
+
+        val saved = sessions.getSavedWorkouts().first()
+
+        assertEquals(listOf("Friday legs", "Arms", "push"), saved.map { it.name })
+        assertEquals(listOf(false, true, true), saved.map { it.isTemplate })
+        assertEquals(listOf(1, 0, 2), saved.map { it.exerciseCount })
+        assertEquals(listOf(5, 0, 7), saved.map { it.plannedSets })
+    }
 }

@@ -30,7 +30,7 @@
     <string name="workout_set_planned">план</string>
     <string name="workout_add_set">Додати підхід</string>
     <string name="workout_in_progress">Тренування триває</string>
-    <string name="workout_dashboard_hint">Створіть план і записуйте вагу по ходу</string>
+    <string name="workout_dashboard_hint">Оберіть шаблон або створіть план</string>
     <string name="workout_dashboard_start">Почати</string>
 
     <string name="exercise_picker_title">Додати вправи</string>
@@ -74,4 +74,11 @@
     <string name="workout_error_not_active">Це тренування вже завершене.</string>
     <string name="workout_error_duplicate_exercise">Вправа з такою назвою вже є.</string>
     <string name="workout_error_not_found">Запис не знайдено. Поверніться до плану.</string>
+    <string name="workout_saved_title">Шаблони та заплановані</string>
+    <string name="workout_saved_hint">Торкніться, щоб почати. Утримуйте, щоб вибрати й видалити.</string>
+    <string name="workout_saved_template">Шаблон · вправ: %1$d · підходів: %2$d</string>
+    <string name="workout_saved_planned">Заплановане · вправ: %1$d · підходів: %2$d</string>
+    <string name="workout_new_plan">Новий план</string>
+    <string name="workout_save_template">Зберегти шаблон</string>
+    <string name="workout_save_planned">Запланувати</string>
 </resources>

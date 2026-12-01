@@ -18,7 +18,11 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
+import com.quotafit.app.domain.model.SavedWorkout
 import com.quotafit.app.domain.model.WorkoutLimits
+import com.quotafit.app.ui.selection.MultiSelection
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.viewmodels.workout.NewWorkoutViewModel
 import com.quotafit.app.ui.viewmodels.workout.formatWeight
@@ -31,11 +35,23 @@ fun NewWorkoutScreen(
     viewModel: NewWorkoutViewModel = koinViewModel()
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
+    val saved by viewModel.saved.collectAsState()
+    val selection = viewModel.savedSelection
+    LaunchedEffect(saved) { selection.retain(saved.map { it.id }) }
     Scaffold(
-        topBar = { NutritionTopBar(stringResource(Res.string.workout_new_title), onBack = onBack) },
+        topBar = {
+            if (selection.active) SelectionTopBar(selection.count, selection::clear, viewModel::deleteSelectedSaved)
+            else NutritionTopBar(stringResource(Res.string.workout_new_title), onBack = onBack)
+        },
         bottomBar = {
             BottomActionBar {
                 viewModel.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    QuotaOutlinedButton(stringResource(Res.string.workout_save_template),
+                        { viewModel.save(asTemplate = true, onSaved = onBack) }, Modifier.weight(1f), enabled = viewModel.canStart)
+                    QuotaOutlinedButton(stringResource(Res.string.workout_save_planned),
+                        { viewModel.save(asTemplate = false, onSaved = onBack) }, Modifier.weight(1f), enabled = viewModel.canStart)
+                }
                 NutritionButton(stringResource(Res.string.workout_start), { viewModel.start(onStarted) }, enabled = viewModel.canStart)
             }
         }
@@ -44,6 +60,10 @@ fun NewWorkoutScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
+            if (saved.isNotEmpty()) {
+                SavedWorkoutsSection(saved, selection) { id -> viewModel.startSaved(id, onStarted) }
+                SectionHeader(stringResource(Res.string.workout_new_plan))
+            }
             OutlinedTextField(
                 value = viewModel.name,
                 onValueChange = { viewModel.name = it },
@@ -95,5 +115,27 @@ fun NewWorkoutScreen(
             onDismiss = { picking = false },
             onConfirm = { ids -> viewModel.addExercises(ids); picking = false }
         )
+    }
+}
+
+/** Templates and planned workouts: a tap starts one, a long press selects them for deletion. */
+@Composable
+private fun SavedWorkoutsSection(saved: List<SavedWorkout>, selection: MultiSelection<Long>, onStart: (Long) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionHeader(stringResource(Res.string.workout_saved_title))
+        Text(stringResource(Res.string.workout_saved_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        ListCard {
+            saved.forEachIndexed { index, item ->
+                if (index > 0) ListDivider()
+                val subtitle = stringResource(
+                    if (item.isTemplate) Res.string.workout_saved_template else Res.string.workout_saved_planned,
+                    item.exerciseCount, item.plannedSets)
+                val marked = selection.isSelected(item.id)
+                NavigationRow(item.name, subtitle,
+                    Modifier.background(selectionTint(marked, Color.Transparent))
+                        .selectionClickable(selection, item.id) { onStart(item.id) },
+                    showArrow = !selection.active, leading = { if (selection.active) SelectionMark(marked) })
+            }
+        }
     }
 }

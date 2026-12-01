@@ -30,7 +30,7 @@
     <string name="workout_set_planned">plan</string>
     <string name="workout_add_set">Add set</string>
     <string name="workout_in_progress">Workout in progress</string>
-    <string name="workout_dashboard_hint">Make a plan and log weights as you go</string>
+    <string name="workout_dashboard_hint">Pick a template or make a plan</string>
     <string name="workout_dashboard_start">Start</string>
 
     <string name="exercise_picker_title">Add exercises</string>
@@ -74,4 +74,11 @@
     <string name="workout_error_not_active">This workout is already finished.</string>
     <string name="workout_error_duplicate_exercise">An exercise with this name already exists.</string>
     <string name="workout_error_not_found">Entry not found. Go back to the plan.</string>
+    <string name="workout_saved_title">Templates and planned</string>
+    <string name="workout_saved_hint">Tap to start. Hold to select and delete.</string>
+    <string name="workout_saved_template">Template · exercises: %1$d · sets: %2$d</string>
+    <string name="workout_saved_planned">Planned · exercises: %1$d · sets: %2$d</string>
+    <string name="workout_new_plan">New plan</string>
+    <string name="workout_save_template">Save template</string>
+    <string name="workout_save_planned">Plan for later</string>
 </resources>

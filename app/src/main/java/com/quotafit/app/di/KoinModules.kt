@@ -37,6 +37,8 @@ import com.quotafit.app.domain.usecase.LogDishPortionUseCase
 import com.quotafit.app.domain.usecase.LogSetUseCase
 import com.quotafit.app.domain.usecase.QuickAddWaterUseCase
 import com.quotafit.app.domain.usecase.StartWorkoutSessionUseCase
+import com.quotafit.app.domain.usecase.SaveWorkoutPlanUseCase
+import com.quotafit.app.domain.usecase.StartSavedWorkoutUseCase
 import com.quotafit.app.utils.DebugDbInitializer
 import com.quotafit.app.widget.NutritionWidgetSource
 import com.quotafit.app.widget.NutritionWidgetUpdater
@@ -98,6 +100,8 @@ val useCaseModule = module {
     factory { LogSetUseCase(get()) }
     factory { QuickAddWaterUseCase(get(), get()) }
     factory { StartWorkoutSessionUseCase(get(), get()) }
+    factory { SaveWorkoutPlanUseCase(get()) }
+    factory { StartSavedWorkoutUseCase(get(), get()) }
     factory { ImportSamsungProductsUseCase(get()) }
 }
 

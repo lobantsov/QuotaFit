@@ -28,3 +28,12 @@ enum class Equipment {
         fun from(value: String) = entries.firstOrNull { it.name == value } ?: OTHER
     }
 }
+
+/** A workout saved for later: a reusable template or a one-off planned workout that has not started yet. */
+data class SavedWorkout(
+    val id: Long,
+    val name: String,
+    val isTemplate: Boolean,
+    val exerciseCount: Int,
+    val plannedSets: Int
+)

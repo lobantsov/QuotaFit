@@ -19,6 +19,9 @@ import com.quotafit.app.domain.usecase.CreateExerciseUseCase
 import com.quotafit.app.domain.usecase.FinishWorkoutSessionUseCase
 import com.quotafit.app.domain.usecase.LogSetUseCase
 import com.quotafit.app.domain.usecase.StartWorkoutSessionUseCase
+import com.quotafit.app.domain.usecase.SaveWorkoutPlanUseCase
+import com.quotafit.app.domain.usecase.StartSavedWorkoutUseCase
+import com.quotafit.app.domain.model.SavedWorkout
 import com.quotafit.app.utils.MainDispatcherRule
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -54,7 +57,8 @@ class WorkoutViewModelsTest {
 
     // New workout
 
-    private fun newWorkout() = NewWorkoutViewModel(repository, StartWorkoutSessionUseCase(repository))
+    private fun newWorkout() = NewWorkoutViewModel(repository, StartWorkoutSessionUseCase(repository),
+        SaveWorkoutPlanUseCase(repository), StartSavedWorkoutUseCase(repository))
 
     @Test
     fun `plan collects picked exercises once with default sets and set count stays in limits`() = runTest {
@@ -103,7 +107,59 @@ class WorkoutViewModelsTest {
         assertFalse(vm.busy)
     }
 
-    // Exercise picker
+    @Test
+    fun `plan is saved as a template or for later and the screen closes`() = runTest {
+        coEvery { repository.createWorkout(any(), any()) } returns 50
+        val vm = newWorkout()
+        vm.name = "Push"
+        vm.addExercises(listOf(1, 2))
+        vm.changeSets(1, +1)
+
+        var closed = 0
+        vm.save(asTemplate = true) { closed++ }
+        vm.save(asTemplate = false) { closed++ }
+
+        assertEquals(2, closed)
+        val plan = listOf(PlannedExercise(1, 4), PlannedExercise(2, 3))
+        coVerify { repository.createWorkout(WorkoutSessionEntity(name = "Push", isTemplate = true), plan) }
+        coVerify { repository.createWorkout(WorkoutSessionEntity(name = "Push"), plan) }
+    }
+
+    @Test
+    fun `saved workouts are listed and one of them starts`() = runTest {
+        val saved = listOf(SavedWorkout(8, "Friday", false, 2, 7), SavedWorkout(7, "Push", true, 3, 10))
+        every { repository.getSavedWorkouts() } returns flowOf(saved)
+        coEvery { repository.getSessionById(8) } returns WorkoutSessionEntity(8, "Friday")
+        val vm = newWorkout()
+
+        assertEquals(saved, vm.saved.value)
+        var opened: Long? = null
+        vm.startSaved(8) { opened = it }
+
+        assertEquals(8L, opened)
+        coVerify { repository.updateSession(match { it.id == 8L && it.startTime != null }) }
+    }
+
+    @Test
+    fun `saved workout does not start while another runs and selected ones are deleted`() = runTest {
+        every { repository.getActiveSession() } returns flowOf(active)
+        val friday = WorkoutSessionEntity(8, "Friday")
+        coEvery { repository.getSessionById(8) } returns friday
+        val vm = newWorkout()
+
+        vm.startSaved(8) { fail("Must not open a second workout") }
+        assertEquals(Res.string.workout_error_active_exists, vm.error)
+
+        vm.savedSelection.onLongPress(8)
+        vm.savedSelection.onTap(5)
+        vm.deleteSelectedSaved()
+
+        coVerify { repository.deleteSession(friday) }
+        coVerify(exactly = 0) { repository.deleteSession(active) }
+        assertFalse(vm.savedSelection.active)
+    }
+
+
 
     private fun picker() = ExercisePickerViewModel(repository, CreateExerciseUseCase(repository))
 

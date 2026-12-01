@@ -10,6 +10,7 @@ import com.quotafit.app.data.local.entity.ExerciseLogWithSets
 import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import com.quotafit.app.domain.model.PlannedExercise
+import com.quotafit.app.domain.model.SavedWorkout
 import com.quotafit.app.domain.repository.WorkoutRepository
 import kotlinx.coroutines.flow.Flow
 
@@ -41,6 +42,8 @@ class WorkoutRepositoryImpl(
     override fun getFinishedSessions(): Flow<List<WorkoutSessionEntity>> = sessionDao.getFinishedSessions()
 
     override fun getTemplates(): Flow<List<WorkoutSessionEntity>> = sessionDao.getTemplates()
+
+    override fun getSavedWorkouts(): Flow<List<SavedWorkout>> = sessionDao.getSavedWorkouts()
 
     override suspend fun getSessionById(id: Long): WorkoutSessionEntity? = sessionDao.getSessionById(id)
 

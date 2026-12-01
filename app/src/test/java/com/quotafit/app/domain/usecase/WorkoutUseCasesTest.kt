@@ -1,5 +1,6 @@
 package com.quotafit.app.domain.usecase
 
+import com.quotafit.app.data.local.entity.ExerciseLogWithSets
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.data.local.entity.ExerciseLogEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
@@ -231,5 +232,73 @@ class WorkoutUseCasesTest {
         coVerify { repository.addExercise(ExerciseEntity(name = "Deadlift", category = "BACK", equipment = "BARBELL", workingWeight = 100.0)) }
         assertEquals(WorkoutError.INVALID_WEIGHT,
             create("Row", ExerciseCategory.BACK, Equipment.BARBELL, workingWeight = -1.0).error())
+    }
+
+    // Saved plans: templates and planned workouts
+
+    @Test
+    fun `plan is saved as a template or as a planned workout without a start time`() = runTest {
+        coEvery { repository.createWorkout(any(), any()) } returns 50
+        val save = SaveWorkoutPlanUseCase(repository)
+
+        assertEquals(50L, save(" Push ", plan, asTemplate = true).getOrThrow())
+        assertEquals(50L, save("Friday", plan, asTemplate = false).getOrThrow())
+
+        coVerify { repository.createWorkout(WorkoutSessionEntity(name = "Push", isTemplate = true), plan) }
+        coVerify { repository.createWorkout(WorkoutSessionEntity(name = "Friday"), plan) }
+    }
+
+    @Test
+    fun `saved plan needs a name, exercises and valid set counts but not a free slot`() = runTest {
+        every { repository.getActiveSession() } returns flowOf(active)
+        coEvery { repository.createWorkout(any(), any()) } returns 50
+        val save = SaveWorkoutPlanUseCase(repository)
+
+        assertEquals(WorkoutError.INVALID_NAME, save(" ", plan, asTemplate = true).error())
+        assertEquals(WorkoutError.NO_EXERCISES, save("Push", emptyList(), asTemplate = true).error())
+        assertEquals(WorkoutError.INVALID_PLANNED_SETS,
+            save("Push", listOf(PlannedExercise(1, 0)), asTemplate = false).error())
+        assertEquals(50L, save("Push", plan, asTemplate = true).getOrThrow())
+    }
+
+    @Test
+    fun `starting a template copies its plan into a new running workout and keeps the template`() = runTest {
+        every { repository.getSessionExercises(7) } returns flowOf(listOf(
+            ExerciseLogWithSets(ExerciseLogEntity(70, sessionId = 7, exerciseId = 1, plannedSets = 4), squat, emptyList())))
+        coEvery { repository.createWorkout(any(), any()) } returns 60
+
+        val result = StartSavedWorkoutUseCase(repository, com.quotafit.app.utils.FixedClock(9_000))(7)
+
+        assertEquals(60L, result.getOrThrow())
+        coVerify { repository.createWorkout(WorkoutSessionEntity(name = "Push", startTime = 9_000), listOf(PlannedExercise(1, 4))) }
+        coVerify(exactly = 0) { repository.updateSession(any()) }
+        coVerify(exactly = 0) { repository.deleteSession(any()) }
+    }
+
+    @Test
+    fun `starting a planned workout starts that same workout`() = runTest {
+        val planned = WorkoutSessionEntity(id = 8, name = "Friday")
+        coEvery { repository.getSessionById(8) } returns planned
+
+        val result = StartSavedWorkoutUseCase(repository, com.quotafit.app.utils.FixedClock(9_000))(8)
+
+        assertEquals(8L, result.getOrThrow())
+        coVerify { repository.updateSession(planned.copy(startTime = 9_000)) }
+        coVerify(exactly = 0) { repository.createWorkout(any(), any()) }
+    }
+
+    @Test
+    fun `saved workout does not start while another runs, when missing, started or empty`() = runTest {
+        val start = StartSavedWorkoutUseCase(repository, com.quotafit.app.utils.FixedClock(9_000))
+        every { repository.getSessionExercises(7) } returns flowOf(emptyList())
+
+        assertEquals(WorkoutError.SESSION_NOT_FOUND, start(99).error())
+        assertEquals(WorkoutError.SESSION_NOT_ACTIVE, start(5).error())
+        assertEquals(WorkoutError.SESSION_NOT_ACTIVE, start(6).error())
+        assertEquals(WorkoutError.NO_EXERCISES, start(7).error())
+        every { repository.getActiveSession() } returns flowOf(active)
+        assertEquals(WorkoutError.ACTIVE_SESSION_EXISTS, start(7).error())
+        coVerify(exactly = 0) { repository.createWorkout(any(), any()) }
+        coVerify(exactly = 0) { repository.updateSession(any()) }
     }
 }

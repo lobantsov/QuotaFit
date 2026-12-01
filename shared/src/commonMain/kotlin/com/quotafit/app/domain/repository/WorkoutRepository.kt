@@ -6,6 +6,7 @@ import com.quotafit.app.data.local.entity.ExerciseLogWithSets
 import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import com.quotafit.app.domain.model.PlannedExercise
+import com.quotafit.app.domain.model.SavedWorkout
 import com.quotafit.app.domain.model.WorkoutLimits
 import kotlinx.coroutines.flow.Flow
 
@@ -21,6 +22,8 @@ interface WorkoutRepository {
     fun getActiveSession(): Flow<WorkoutSessionEntity?>
     fun getFinishedSessions(): Flow<List<WorkoutSessionEntity>>
     fun getTemplates(): Flow<List<WorkoutSessionEntity>>
+    /** Templates and planned workouts that have not started yet. */
+    fun getSavedWorkouts(): Flow<List<SavedWorkout>>
     suspend fun getSessionById(id: Long): WorkoutSessionEntity?
     suspend fun insertSession(session: WorkoutSessionEntity): Long
     /** Saves the workout together with its planned exercises. */

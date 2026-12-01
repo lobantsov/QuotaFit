@@ -79,7 +79,8 @@ class KoinModulesTest {
         CreateExerciseUseCase::class, DeleteDishUseCase::class, DeleteRecipeUseCase::class,
         FinishWorkoutSessionUseCase::class, GetAvailableDishesUseCase::class, GetNutritionTargetsUseCase::class,
         GetRecipesUseCase::class, GetRecipeWithIngredientsUseCase::class, LogDishPortionUseCase::class,
-        LogSetUseCase::class, QuickAddWaterUseCase::class, StartWorkoutSessionUseCase::class
+        LogSetUseCase::class, QuickAddWaterUseCase::class, StartWorkoutSessionUseCase::class,
+        SaveWorkoutPlanUseCase::class, StartSavedWorkoutUseCase::class
     )
 
     @Test

@@ -46,7 +46,7 @@ val viewModelModule = module {
     viewModel { WeightViewModel(get(), get(), get()) }
     viewModel { ExercisePickerViewModel(get(), get()) }
     viewModel { ExerciseSetsViewModel(get(), get(), get(), get()) }
-    viewModel { NewWorkoutViewModel(get(), get()) }
+    viewModel { NewWorkoutViewModel(get(), get(), get(), get()) }
     viewModel { WorkoutDashboardViewModel(get()) }
     viewModel { WorkoutPlanViewModel(get(), get(), get(), get()) }
 }

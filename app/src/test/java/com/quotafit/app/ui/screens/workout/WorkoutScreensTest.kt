@@ -59,6 +59,8 @@ class WorkoutScreensTest {
             PlanItem(2, "Румунська тяга", ExerciseCategory.BACK, 3))
         every { vm.canStart } returns true
         every { vm.error } returns null
+        every { vm.saved } returns MutableStateFlow(emptyList())
+        every { vm.savedSelection } returns com.quotafit.app.ui.selection.MultiSelection()
         compose.setContent { QuotaFitTheme(themePreference = "Light") { NewWorkoutScreen({}, {}, vm) } }
         export("1_new_workout")
 
@@ -69,6 +71,37 @@ class WorkoutScreensTest {
         verify { vm.remove(2) }
         compose.onNodeWithText(text(Res.string.workout_start)).performClick()
         verify { vm.start(any()) }
+    }
+
+    @Test
+    fun `new workout offers saved templates and plans and saves the plan for later`() {
+        val vm = mockk<NewWorkoutViewModel>(relaxed = true)
+        every { vm.name } returns "Груди"
+        every { vm.items } returns listOf(PlanItem(5, "Жим лежачи", ExerciseCategory.CHEST, 4))
+        every { vm.canStart } returns true
+        every { vm.error } returns null
+        every { vm.saved } returns MutableStateFlow(listOf(
+            com.quotafit.app.domain.model.SavedWorkout(8, "П'ятниця: ноги", false, 3, 10),
+            com.quotafit.app.domain.model.SavedWorkout(7, "Спина та біцепс", true, 4, 14)))
+        every { vm.savedSelection } returns com.quotafit.app.ui.selection.MultiSelection()
+        var opened = -1L
+        var closed = false
+        every { vm.startSaved(any(), any()) } answers { secondArg<(Long) -> Unit>()(firstArg()) }
+        every { vm.save(any(), any()) } answers { secondArg<() -> Unit>()() }
+        compose.setContent { QuotaFitTheme(themePreference = "Light") {
+            NewWorkoutScreen({ closed = true }, { opened = it }, vm)
+        } }
+        export("5_saved_workouts")
+
+        compose.onNodeWithText(text(Res.string.workout_saved_planned, 3, 10)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.workout_saved_template, 4, 14)).assertIsDisplayed()
+        compose.onNodeWithText("Спина та біцепс").performClick()
+        assertEquals(7L, opened)
+        compose.onNodeWithText(text(Res.string.workout_save_template)).performClick()
+        verify { vm.save(true, any()) }
+        assertTrue(closed)
+        compose.onNodeWithText(text(Res.string.workout_save_planned)).performClick()
+        verify { vm.save(false, any()) }
     }
 
     @Test
