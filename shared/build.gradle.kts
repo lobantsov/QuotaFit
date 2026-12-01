@@ -25,6 +25,7 @@ kotlin {
             api(libs.kotlinx.datetime)
             api(libs.androidx.room.runtime.kmp)
             api(libs.kotlinx.coroutines.core)
+            api(libs.androidx.datastore.preferences.core)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

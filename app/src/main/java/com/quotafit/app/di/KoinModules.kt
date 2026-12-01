@@ -6,6 +6,7 @@ import com.quotafit.app.data.backup.ProcessRestarter
 import com.quotafit.app.data.local.AppDatabase
 import com.quotafit.app.data.local.QuotaFitDatabase
 import com.quotafit.app.data.local.datastore.AppPreferencesRepository
+import com.quotafit.app.data.local.datastore.appPreferencesStore
 import com.quotafit.app.data.repository.DishRepositoryImpl
 import com.quotafit.app.data.repository.ProductRepositoryImpl
 import com.quotafit.app.data.repository.UserRepositoryImpl
@@ -64,7 +65,7 @@ val databaseModule = module {
     single { get<AppDatabase>().workoutSessionDao() }
     single { get<AppDatabase>().exerciseLogDao() }
     single { get<AppDatabase>().setLogDao() }
-    single { AppPreferencesRepository(androidContext()) } binds arrayOf(WaterVolumeSettings::class, NutritionTargetsSettings::class)
+    single { AppPreferencesRepository(appPreferencesStore(androidContext())) } binds arrayOf(WaterVolumeSettings::class, NutritionTargetsSettings::class)
 }
 
 val repositoryModule = module {

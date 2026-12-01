@@ -1,18 +1,14 @@
 package com.quotafit.app.data.local.datastore
 
-import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "app_prefs")
-
-class AppPreferencesRepository internal constructor(
+class AppPreferencesRepository(
     private val dataStore: DataStore<Preferences>
 ) : com.quotafit.app.domain.repository.WaterVolumeSettings, com.quotafit.app.domain.repository.NutritionTargetsSettings {
     private val weightGoalKey = stringPreferencesKey("weight_goal")
@@ -62,8 +58,6 @@ class AppPreferencesRepository internal constructor(
             else prefs[targetsKey] = "${targets.calories},${targets.protein},${targets.fats},${targets.carbs}"
         }
     }
-
-    constructor(context: Context) : this(context.dataStore)
 
     private val THEME_KEY = stringPreferencesKey("theme_pref")
     private val LANG_KEY = stringPreferencesKey("lang_pref")
