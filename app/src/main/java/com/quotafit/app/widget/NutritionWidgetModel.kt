@@ -1,5 +1,6 @@
 package com.quotafit.app.widget
 
+import com.quotafit.app.utils.decimalSeparator
 import com.quotafit.app.domain.model.NutritionTargets
 import com.quotafit.app.ui.viewmodels.food.NutritionAmounts
 import com.quotafit.app.utils.NutritionFormat
@@ -20,7 +21,7 @@ data class NutritionWidgetModel(
 object NutritionWidgetMapper {
     fun map(consumed: NutritionAmounts, targets: NutritionTargets, locale: Locale): NutritionWidgetModel {
         fun macro(value: Double, goal: Double) =
-            WidgetValue(NutritionFormat.macro(value, locale), NutritionFormat.macro(goal, locale), progress(value, goal))
+            WidgetValue(NutritionFormat.macro(value, locale.decimalSeparator), NutritionFormat.macro(goal, locale.decimalSeparator), progress(value, goal))
         val kcalGoal = targets.calories.toDouble()
         return NutritionWidgetModel(
             calories = WidgetValue(NutritionFormat.kcal(consumed.calories), NutritionFormat.kcal(kcalGoal),

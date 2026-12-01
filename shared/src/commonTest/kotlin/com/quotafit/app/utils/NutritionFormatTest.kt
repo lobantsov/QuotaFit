@@ -1,17 +1,17 @@
 package com.quotafit.app.utils
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
-import java.util.Locale
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class NutritionFormatTest {
-    private val uk = Locale.forLanguageTag("uk-UA")
+    private val uk = ','
+    private val us = '.'
 
     @Test
     fun `macro uses one decimal and locale separator`() {
         assertEquals("12,3", NutritionFormat.macro(12.34, uk))
         assertEquals("12,0", NutritionFormat.macro(12.0, uk))
-        assertEquals("12.3", NutritionFormat.macro(12.34, Locale.US))
+        assertEquals("12.3", NutritionFormat.macro(12.34, us))
         assertEquals("1234,5", NutritionFormat.macro(1234.5, uk))
     }
 
@@ -31,6 +31,15 @@ class NutritionFormatTest {
     }
 
     @Test
+    fun `large and tiny values are not printed in exponent form`() {
+        assertEquals("12345678,9", NutritionFormat.macro(12345678.94, uk))
+        assertEquals("0,0", NutritionFormat.macro(0.00001, uk))
+        assertEquals("10000000000", NutritionFormat.kcal(1.0E10))
+        assertEquals("0,01", NutritionFormat.editable(0.005, 2, uk))
+        assertEquals("1000", NutritionFormat.editable(999.999, 2, us))
+    }
+
+    @Test
     fun `kcal is a rounded whole number`() {
         assertEquals("1450", NutritionFormat.kcal(1449.5))
         assertEquals("1449", NutritionFormat.kcal(1449.49))
@@ -44,7 +53,7 @@ class NutritionFormatTest {
         assertEquals("195,65", NutritionFormat.editable(195.65217391304347, 2, uk))
         assertEquals("66,7", NutritionFormat.editable(66.66666666666667, 1, uk))
         assertEquals("150", NutritionFormat.editable(150.0, 1, uk))
-        assertEquals("0.5", NutritionFormat.editable(0.5, 2, Locale.US))
+        assertEquals("0.5", NutritionFormat.editable(0.5, 2, us))
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.quotafit.app.ui.components
 
+import com.quotafit.app.utils.decimalSeparator
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
@@ -48,7 +49,7 @@ fun currentLocale(): Locale = LocalConfiguration.current.locales[0] ?: Locale.ge
 /** Protein, fat or carbs for display: one decimal ("12,3"). */
 @Composable
 @ReadOnlyComposable
-fun macroText(grams: Double): String = NutritionFormat.macro(grams, currentLocale())
+fun macroText(grams: Double): String = NutritionFormat.macro(grams, currentLocale().decimalSeparator)
 
 /** Energy for display: whole kilocalories. */
 fun kcalText(value: Double): String = NutritionFormat.kcal(value)
