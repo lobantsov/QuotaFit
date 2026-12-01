@@ -121,9 +121,9 @@ private fun PlanExerciseRow(row: PlanRow, selecting: Boolean, marked: Boolean, c
 /** Minutes and seconds since the workout started, updated every second. */
 @Composable
 private fun ElapsedTime(startTime: Long) {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var now by remember { mutableLongStateOf(kotlin.time.Clock.System.now().toEpochMilliseconds()) }
     LaunchedEffect(startTime) {
-        while (true) { now = System.currentTimeMillis(); delay(1_000) }
+        while (true) { now = kotlin.time.Clock.System.now().toEpochMilliseconds(); delay(1_000) }
     }
     val seconds = ((now - startTime) / 1_000).coerceAtLeast(0)
     val text = if (seconds >= 3_600) "%d:%02d:%02d".format(seconds / 3_600, seconds % 3_600 / 60, seconds % 60)

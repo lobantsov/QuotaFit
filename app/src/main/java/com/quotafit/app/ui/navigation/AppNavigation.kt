@@ -420,7 +420,7 @@ fun AppNavigation(
                     navArgument("logId") { type = NavType.LongType; defaultValue = -1L }
                 )
             ) { backStackEntry ->
-                val date = backStackEntry.arguments?.getLong("date") ?: System.currentTimeMillis()
+                val date = backStackEntry.arguments?.getLong("date") ?: kotlin.time.Clock.System.now().toEpochMilliseconds()
                 val logId = backStackEntry.arguments?.getLong("logId")
 
                 AddWaterScreen(

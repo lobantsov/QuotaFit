@@ -47,4 +47,14 @@ class CreateDishUseCaseTest {
             dishRepository.createDish(match { it.name == "Test Dish" && it.initialWeight == 500.0 }, any(), true)
         }
     }
+
+    @Test
+    fun `dish timestamp comes from the clock`() = runTest {
+        coEvery { dishRepository.createDish(any(), any(), any()) } returns 1L
+        val useCase = CreateDishUseCase(dishRepository, com.quotafit.app.utils.FixedClock(123_456))
+
+        useCase("Soup", 500.0, listOf(1L to 200.0), 1.0, 1.0, 1.0, 1.0, saveAsRecipe = false)
+
+        coVerify { dishRepository.createDish(match { it.timestamp == 123_456L }, any(), false) }
+    }
 }

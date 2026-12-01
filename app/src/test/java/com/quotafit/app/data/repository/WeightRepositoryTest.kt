@@ -121,4 +121,13 @@ class WeightRepositoryTest : RoomTest() {
         assertEquals(80.0, repository.getEntry(id)!!.log.weightKg, 0.001)
         assertTrue(repository.getEntry(id)!!.measurements.isEmpty())
     }
+
+    @Test
+    fun `entry later than the clock is rejected`() = runBlocking {
+        val clockTime = now - 2 * 86400000L
+        val repository = WeightRepository(database, com.quotafit.app.utils.FixedClock(clockTime))
+        assertTrue(runCatching { repository.save(80.0, clockTime + 60000) }.exceptionOrNull() is IllegalArgumentException)
+        repository.save(80.0, clockTime)
+        assertEquals(1, repository.history().first().size)
+    }
 }

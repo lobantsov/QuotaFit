@@ -83,6 +83,22 @@ class WorkoutUseCasesTest {
         coVerify(exactly = 0) { repository.createWorkout(any(), any()) }
     }
 
+    @Test
+    fun `start without explicit time uses the clock`() = runTest {
+        coEvery { repository.createWorkout(any(), any()) } returns 42
+
+        StartWorkoutSessionUseCase(repository, com.quotafit.app.utils.FixedClock(7_000))("Legs", plan)
+
+        coVerify { repository.createWorkout(WorkoutSessionEntity(name = "Legs", startTime = 7_000), plan) }
+    }
+
+    @Test
+    fun `finish without explicit time uses the clock`() = runTest {
+        FinishWorkoutSessionUseCase(repository, com.quotafit.app.utils.FixedClock(9_000))(sessionId = 5)
+
+        coVerify { repository.updateSession(active.copy(endTime = 9_000)) }
+    }
+
     // Finish
 
     @Test

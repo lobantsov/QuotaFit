@@ -8,10 +8,14 @@ import kotlinx.coroutines.flow.map
 import com.quotafit.app.domain.model.WeightEntry
 import com.quotafit.app.data.local.entity.BodyMeasurementEntity
 import javax.inject.Inject
+import kotlin.time.Clock
 import javax.inject.Singleton
 
 @Singleton
-class WeightRepository @Inject constructor(private val database: AppDatabase) {
+class WeightRepository @Inject constructor(
+    private val database: AppDatabase,
+    private val clock: Clock = Clock.System
+) {
     private val dao get() = database.weightLogDao()
     fun history() = dao.getAll()
 
@@ -30,12 +34,12 @@ class WeightRepository @Inject constructor(private val database: AppDatabase) {
         require(measurements.all { (type, value) ->
             type in com.quotafit.app.domain.model.BodyMeasure.entries.map { it.name } && value.isFinite() && value > 0 && value <= 500
         })
-        require(timestamp >= 0 && timestamp <= System.currentTimeMillis())
+        require(timestamp >= 0 && timestamp <= clock.now().toEpochMilliseconds())
         database.withTransaction {
             if (id == 0L && dao.latest() == null) {
                 database.userDao().getUserOnce()?.let { user ->
                     dao.insert(WeightLogEntity(weightKg = user.currentWeightKg.toDouble(),
-                        timestamp = System.currentTimeMillis() / 60000 * 60000))
+                        timestamp = clock.now().toEpochMilliseconds() / 60000 * 60000))
                 }
             }
             val savedId = if (id == 0L) dao.insert(WeightLogEntity(weightKg = weight, timestamp = timestamp))

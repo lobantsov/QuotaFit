@@ -27,7 +27,8 @@ class AddFoodViewModel @Inject constructor(
     private val getAvailableDishesUseCase: com.quotafit.app.domain.usecase.GetAvailableDishesUseCase,
     private val deleteRecipeUseCase: com.quotafit.app.domain.usecase.DeleteRecipeUseCase,
     private val deleteDishUseCase: com.quotafit.app.domain.usecase.DeleteDishUseCase,
-    preferences: com.quotafit.app.data.local.datastore.AppPreferencesRepository
+    preferences: com.quotafit.app.data.local.datastore.AppPreferencesRepository,
+    private val clock: kotlin.time.Clock = kotlin.time.Clock.System
 ) : ViewModel() {
 
     var savingMeal by mutableStateOf(false)
@@ -279,7 +280,7 @@ class AddFoodViewModel @Inject constructor(
                         customFats = f,
                         customCarbohydrates = c
                     )
-                    if (updatedLog.timestamp > System.currentTimeMillis()) {
+                    if (updatedLog.timestamp > clock.now().toEpochMilliseconds()) {
                         quickMacroError = R.string.quick_macro_invalid
                         return@launch
                     }
@@ -307,7 +308,7 @@ class AddFoodViewModel @Inject constructor(
                     customFats = f,
                     customCarbohydrates = c
                 )
-                if (newLog.timestamp > System.currentTimeMillis()) {
+                if (newLog.timestamp > clock.now().toEpochMilliseconds()) {
                     quickMacroError = R.string.quick_macro_invalid
                     return@launch
                 }

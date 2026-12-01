@@ -18,7 +18,8 @@ import javax.inject.Inject
 @HiltViewModel
 class WeightViewModel @Inject constructor(
     private val repository: WeightRepository,
-    private val preferences: AppPreferencesRepository
+    private val preferences: AppPreferencesRepository,
+    private val clock: kotlin.time.Clock = kotlin.time.Clock.System
 ) : ViewModel() {
     var error by mutableStateOf<Int?>(null)
         private set
@@ -49,7 +50,7 @@ class WeightViewModel @Inject constructor(
     }
 
     private fun openForm(entry: WeightEntry?) {
-        val local = InputValues.local(entry?.log?.timestamp ?: System.currentTimeMillis())
+        val local = InputValues.local(entry?.log?.timestamp ?: clock.now().toEpochMilliseconds())
         editingId = entry?.log?.id ?: 0L
         weight = entry?.log?.weightKg?.toString() ?: ""
         date = local.format(InputValues.dateFormat)
@@ -66,7 +67,7 @@ class WeightViewModel @Inject constructor(
         if (saving) return
         val value = InputValues.positiveNumber(weight)
         val timestamp = InputValues.timestamp(date, time)
-        if (value == null || value > 1000 || timestamp == null || timestamp < 0 || timestamp > System.currentTimeMillis()) {
+        if (value == null || value > 1000 || timestamp == null || timestamp < 0 || timestamp > clock.now().toEpochMilliseconds()) {
             error = R.string.weight_invalid
             return
         }

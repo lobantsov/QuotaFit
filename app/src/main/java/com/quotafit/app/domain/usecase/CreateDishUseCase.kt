@@ -3,9 +3,11 @@ package com.quotafit.app.domain.usecase
 import com.quotafit.app.domain.model.Dish
 import com.quotafit.app.domain.repository.DishRepository
 import javax.inject.Inject
+import kotlin.time.Clock
 
 class CreateDishUseCase @Inject constructor(
-    private val dishRepository: DishRepository
+    private val dishRepository: DishRepository,
+    private val clock: Clock = Clock.System
 ) {
     suspend operator fun invoke(
         name: String,
@@ -24,7 +26,7 @@ class CreateDishUseCase @Inject constructor(
             initialWeight = cookedWeight,
             remainingWeight = cookedWeight,
             recipeId = recipeId,
-            timestamp = System.currentTimeMillis(),
+            timestamp = clock.now().toEpochMilliseconds(),
             totalCalories = totalCalories,
             totalProteins = totalProteins,
             totalFats = totalFats,

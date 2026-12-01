@@ -20,7 +20,8 @@ class CreateDishViewModel @Inject constructor(
     private val createDishUseCase: CreateDishUseCase,
     private val getRecipeWithIngredientsUseCase: GetRecipeWithIngredientsUseCase,
     private val productRepository: ProductRepository,
-    private val dishRepository: com.quotafit.app.domain.repository.DishRepository
+    private val dishRepository: com.quotafit.app.domain.repository.DishRepository,
+    private val clock: kotlin.time.Clock = kotlin.time.Clock.System
 ) : ViewModel() {
 
     private val _saveSuccess = MutableSharedFlow<Boolean>()
@@ -157,7 +158,7 @@ class CreateDishViewModel @Inject constructor(
                     initialWeight = cookedW,
                     remainingWeight = cookedW - consumed,
                     recipeId = currentRecipeId,
-                    timestamp = System.currentTimeMillis(),
+                    timestamp = clock.now().toEpochMilliseconds(),
                     totalCalories = totalCal,
                     totalProteins = totalProt,
                     totalFats = totalFat,

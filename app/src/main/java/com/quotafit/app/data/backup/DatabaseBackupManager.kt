@@ -104,7 +104,7 @@ class DatabaseBackupManager internal constructor(
         .put("format", FORMAT)
         .put("formatVersion", FORMAT_VERSION)
         .put("schemaVersion", AppDatabase.VERSION)
-        .put("createdAt", System.currentTimeMillis())
+        .put("createdAt", kotlin.time.Clock.System.now().toEpochMilliseconds())
         .put("appVersionName", BuildConfig.VERSION_NAME)
         .put("appVersionCode", BuildConfig.VERSION_CODE)
         .toString()

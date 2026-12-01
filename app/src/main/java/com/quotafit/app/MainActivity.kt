@@ -30,7 +30,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        widgetRoute = if (savedInstanceState == null) WidgetLaunch.routeFor(intent?.action, System.currentTimeMillis()) else null
+        widgetRoute = if (savedInstanceState == null) WidgetLaunch.routeFor(intent?.action, kotlin.time.Clock.System.now().toEpochMilliseconds()) else null
         debugDbInitializer.initialize()
         setContent {
             val themePref by appPreferences.themeFlow.collectAsState(initial = "System")
@@ -44,6 +44,6 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        WidgetLaunch.routeFor(intent.action, System.currentTimeMillis())?.let { widgetRoute = it }
+        WidgetLaunch.routeFor(intent.action, kotlin.time.Clock.System.now().toEpochMilliseconds())?.let { widgetRoute = it }
     }
 }

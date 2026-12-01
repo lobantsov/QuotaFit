@@ -23,7 +23,8 @@ import kotlinx.coroutines.CancellationException
 class LogDishPortionViewModel @Inject constructor(
     private val getAvailableDishesUseCase: GetAvailableDishesUseCase,
     private val logDishPortionUseCase: LogDishPortionUseCase,
-    private val deleteDishUseCase: com.quotafit.app.domain.usecase.DeleteDishUseCase
+    private val deleteDishUseCase: com.quotafit.app.domain.usecase.DeleteDishUseCase,
+    private val clock: kotlin.time.Clock = kotlin.time.Clock.System
 ) : ViewModel() {
 
     private val _saveSuccess = MutableSharedFlow<Boolean>()
@@ -36,7 +37,7 @@ class LogDishPortionViewModel @Inject constructor(
     var portionWeight by mutableStateOf("")
 
     private var initialized = false
-    private val now = InputValues.local(System.currentTimeMillis())
+    private val now = InputValues.local(clock.now().toEpochMilliseconds())
     var date by mutableStateOf(now.format(InputValues.dateFormat))
     var time by mutableStateOf(now.format(InputValues.timeFormat))
     var error by mutableStateOf<Int?>(null)
@@ -56,7 +57,7 @@ class LogDishPortionViewModel @Inject constructor(
         val dish = selectedDish ?: return
         val weight = InputValues.positiveNumber(portionWeight)
         val timestamp = InputValues.timestamp(date, time)
-        if (weight == null || weight > dish.remainingWeight || timestamp == null || timestamp < 0 || timestamp > System.currentTimeMillis()) {
+        if (weight == null || weight > dish.remainingWeight || timestamp == null || timestamp < 0 || timestamp > clock.now().toEpochMilliseconds()) {
             error = R.string.portion_invalid
             return
         }

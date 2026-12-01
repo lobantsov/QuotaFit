@@ -65,7 +65,7 @@ class WaterWidget : GlanceAppWidget() {
 class AddWaterAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         try {
-            widgetEntryPoint(context).quickAddWater()(System.currentTimeMillis())
+            widgetEntryPoint(context).quickAddWater()(kotlin.time.Clock.System.now().toEpochMilliseconds())
         } catch (error: Exception) {
             // The database is closed while a backup is restored; nothing to add then.
             Log.w("WaterWidget", "Quick add failed", error)

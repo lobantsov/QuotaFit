@@ -8,15 +8,17 @@ import com.quotafit.app.domain.model.workoutFailure
 import com.quotafit.app.domain.repository.WorkoutRepository
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
+import kotlin.time.Clock
 
 /** Creates a workout from its plan and starts it right away. */
 class StartWorkoutSessionUseCase @Inject constructor(
-    private val repository: WorkoutRepository
+    private val repository: WorkoutRepository,
+    private val clock: Clock = Clock.System
 ) {
     suspend operator fun invoke(
         name: String,
         exercises: List<PlannedExercise>,
-        startTime: Long = System.currentTimeMillis()
+        startTime: Long = clock.now().toEpochMilliseconds()
     ): Result<Long> {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return workoutFailure(WorkoutError.INVALID_NAME)

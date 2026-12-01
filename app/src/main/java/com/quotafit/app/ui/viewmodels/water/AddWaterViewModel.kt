@@ -16,13 +16,14 @@ import javax.inject.Inject
 @HiltViewModel
 class AddWaterViewModel @Inject constructor(
     private val waterRepository: WaterRepository,
-    private val prefsRepository: AppPreferencesRepository
+    private val prefsRepository: AppPreferencesRepository,
+    private val clock: kotlin.time.Clock = kotlin.time.Clock.System
 ) : ViewModel() {
 
     private val _amountMl = MutableStateFlow("")
     val amountMl = _amountMl.asStateFlow()
 
-    private val _selectedTime = MutableStateFlow(DateUtils.formatTime(System.currentTimeMillis()))
+    private val _selectedTime = MutableStateFlow(DateUtils.formatTime(clock.now().toEpochMilliseconds()))
     val selectedTime = _selectedTime.asStateFlow()
 
     val customVolumes = prefsRepository.waterVolumesFlow

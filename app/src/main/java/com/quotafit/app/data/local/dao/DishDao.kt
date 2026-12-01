@@ -14,7 +14,7 @@ interface DishDao : BaseDao<DishEntity> {
 
     @Transaction
     suspend fun logPortion(dishId: Long, weight: Double, timestamp: Long): Boolean {
-        if (!weight.isFinite() || weight <= 0 || timestamp < 0 || timestamp > System.currentTimeMillis()) return false
+        if (!weight.isFinite() || weight <= 0 || timestamp < 0 || timestamp > kotlin.time.Clock.System.now().toEpochMilliseconds()) return false
         val current = getDishWithIngredients(dishId) ?: return false
         val dish = current.dish
         if (weight > dish.remainingWeight || dish.initialWeight <= 0 || current.ingredients.isEmpty()) return false

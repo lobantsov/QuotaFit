@@ -20,7 +20,7 @@ interface UserDao : BaseDao<UserEntity> {
         if (previous == null || previous.currentWeightKg != user.currentWeightKg) {
             insertWeight(com.quotafit.app.data.local.entity.WeightLogEntity(
                 weightKg = user.currentWeightKg.toDouble(),
-                timestamp = System.currentTimeMillis() / 60000 * 60000
+                timestamp = kotlin.time.Clock.System.now().toEpochMilliseconds() / 60000 * 60000
             ))
         }
     }

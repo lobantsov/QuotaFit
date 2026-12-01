@@ -31,6 +31,13 @@ class AddWaterViewModelTest {
     }
 
     @Test
+    fun `initial time comes from the clock`() = runTest {
+        val clockTime = com.quotafit.app.utils.InputValues.timestamp("15.06.2025", "07:45")!!
+        val vm = AddWaterViewModel(waterRepository, prefsRepository, com.quotafit.app.utils.FixedClock(clockTime))
+        assertEquals("07:45", vm.selectedTime.value)
+    }
+
+    @Test
     fun `initial amount should be empty`() = runTest {
         viewModel.amountMl.test {
             assertEquals("", awaitItem())
