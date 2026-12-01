@@ -31,10 +31,14 @@ import com.quotafit.app.data.local.entity.*
         SetLogEntity::class,
         UserEntity::class
     ],
-    version = 8,
-    exportSchema = false
+    version = AppDatabase.VERSION,
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
+    companion object {
+        const val VERSION = 8
+    }
+
     abstract fun weightLogDao(): com.quotafit.app.data.local.dao.WeightLogDao
     abstract fun quotaDao(): QuotaDao
     abstract fun userDao(): UserDao

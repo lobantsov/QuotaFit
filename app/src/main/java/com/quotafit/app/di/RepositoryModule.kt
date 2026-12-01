@@ -10,6 +10,10 @@ import com.quotafit.app.domain.repository.WaterRepository
 import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.domain.repository.DishRepository
 import com.quotafit.app.domain.repository.WorkoutRepository
+import com.quotafit.app.data.backup.DataBackupRepositoryImpl
+import com.quotafit.app.data.backup.ProcessRestarter
+import com.quotafit.app.domain.repository.AppRestarter
+import com.quotafit.app.domain.repository.DataBackupRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -49,4 +53,12 @@ abstract class RepositoryModule {
     abstract fun bindWorkoutRepository(
         workoutRepositoryImpl: WorkoutRepositoryImpl
     ): WorkoutRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDataBackupRepository(impl: DataBackupRepositoryImpl): DataBackupRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAppRestarter(impl: ProcessRestarter): AppRestarter
 }

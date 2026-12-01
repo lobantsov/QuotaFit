@@ -124,4 +124,17 @@ class AppPreferencesRepositoryTest {
         assertNull(repository.nutritionTargetsFlow.first())
         assertNull(repository.preferredMealTimeFlow.first())
     }
+
+    @Test
+    fun `snapshot can replace all values`() = runBlocking {
+        repository.saveTheme("Dark")
+        repository.saveWeightGoal(75.0)
+        val saved = repository.snapshot()
+        repository.saveTheme("Light")
+        repository.saveLanguage("en")
+        repository.replaceAll(saved)
+        assertEquals("Dark", repository.themeFlow.first())
+        assertEquals("System", repository.languageFlow.first())
+        assertEquals(75.0, repository.weightGoalFlow.first()!!, 0.0)
+    }
 }

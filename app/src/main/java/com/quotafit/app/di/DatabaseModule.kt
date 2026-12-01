@@ -1,8 +1,8 @@
 package com.quotafit.app.di
 
 import android.content.Context
-import androidx.room.Room
 import com.quotafit.app.data.local.AppDatabase
+import com.quotafit.app.data.local.QuotaFitDatabase
 import com.quotafit.app.data.local.dao.DishDao
 import com.quotafit.app.data.local.dao.ExerciseDao
 import com.quotafit.app.data.local.dao.ExerciseLogDao
@@ -27,17 +27,7 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase {
-        return Room.databaseBuilder(
-            context,
-            AppDatabase::class.java,
-            "quotafit_db"
-        )
-            .addMigrations(com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_3_4,
-                com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_4_5,
-                com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_5_6,
-                com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_6_7,
-                com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_7_8)
-            .build()
+        return QuotaFitDatabase.build(context)
     }
 
     @Provides

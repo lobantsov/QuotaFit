@@ -67,4 +67,10 @@ object DatabaseMigrations {
             db.execSQL("ALTER TABLE exercises ADD COLUMN workingWeight REAL")
         }
     }
+
+    /** Oldest schema that can still be upgraded in place; older files are rejected, never wiped. */
+    const val MIN_SUPPORTED_VERSION = 3
+
+    /** Every upgrade step, in order. A release that bumps the schema must append its step here. */
+    val ALL: Array<Migration> = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
 }

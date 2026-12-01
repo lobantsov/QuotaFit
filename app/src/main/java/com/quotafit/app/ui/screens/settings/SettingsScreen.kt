@@ -253,6 +253,10 @@ fun SettingsScreen(
                     )
                 }
 
+                Spacer(modifier = Modifier.height(24.dp))
+
+                DataBackupSettings()
+
                 Spacer(modifier = Modifier.height(16.dp))
             }
 

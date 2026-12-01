@@ -46,6 +46,11 @@ android {
     }
 }
 
+// Room writes every schema version here; keep these files in git so future migrations can be verified.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

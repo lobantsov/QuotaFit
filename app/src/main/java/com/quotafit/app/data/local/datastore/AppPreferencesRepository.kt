@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -84,5 +85,17 @@ class AppPreferencesRepository internal constructor(
 
     suspend fun saveLanguage(lang: String) {
         dataStore.edit { it[LANG_KEY] = lang }
+    }
+
+    /** Every stored setting as plain text, for including in a backup. */
+    suspend fun snapshot(): Map<String, String> = dataStore.data.first().asMap()
+        .mapNotNull { (key, value) -> (value as? String)?.let { key.name to it } }.toMap()
+
+    /** Replaces all settings with a previously taken [snapshot]. */
+    suspend fun replaceAll(values: Map<String, String>) {
+        dataStore.edit { prefs ->
+            prefs.clear()
+            values.forEach { (key, value) -> prefs[stringPreferencesKey(key)] = value }
+        }
     }
 }
