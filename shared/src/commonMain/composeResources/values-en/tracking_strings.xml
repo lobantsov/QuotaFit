@@ -1,0 +1,24 @@
+<resources>
+    <string name="birth_date_label">Date of birth (DD.MM.YYYY)</string>
+    <string name="profile_invalid">Enter your name, a valid birth date, height and weight.</string>
+    <string name="storage_error">Could not save or load data. Please try again.</string>
+    <string name="targets_invalid">Enter whole numbers: calories 1–100000, macros 0–10000 g.</string>
+    <string name="targets_hint">Custom targets apply to all days and stay unchanged when your profile changes.</string>
+    <string name="targets_reset">Use automatic targets</string>
+    <string name="entry_date">Date (DD.MM.YYYY)</string>
+    <string name="entry_time">Time (HH:MM)</string>
+    <string name="weight_history">Body weight</string>
+    <string name="weight_add">Add weight entry</string>
+    <string name="weight_edit">Edit weight entry</string>
+    <string name="weight_entry">Weight entry</string>
+    <string name="weight_value">%1$s kg</string>
+    <string name="weight_empty">No weight entries yet.</string>
+    <string name="weight_dashboard_hint">Add a weight entry or view history</string>
+    <string name="weight_history_hint">The latest entry sets your profile weight. Deleting all entries keeps the last known weight.</string>
+    <string name="weight_delete_confirm">Delete this entry? Your profile weight will use the latest remaining entry.</string>
+    <string name="weight_invalid">Enter a weight above 0 and up to 1000 kg, and a valid date and time that are not in the future.</string>
+    <string name="portion_invalid">Check the portion weight, remaining dish weight, date and time. Future times are not allowed.</string>
+    <string name="birth_date_mask">DD.MM.YYYY</string>
+    <string name="birth_date_calendar">Choose date of birth</string>
+    <string name="birth_date_invalid">Enter a valid date of birth in the past.</string>
+</resources>

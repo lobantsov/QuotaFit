@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.google.ksp)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.compose.multiplatform)
 }
 
 kotlin {
@@ -16,6 +18,9 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_11)
         }
 
+        // Compose resources (strings) are packed as Android assets.
+        androidResources { enable = true }
+
         // Runs commonTest on the JVM as Android host (unit) tests.
         withHostTest {}
     }
@@ -26,12 +31,29 @@ kotlin {
             api(libs.androidx.room.runtime.kmp)
             api(libs.kotlinx.coroutines.core)
             api(libs.androidx.datastore.preferences.core)
+            api(libs.cmp.runtime)
+            api(libs.cmp.foundation)
+            api(libs.cmp.ui)
+            api(libs.cmp.material3)
+            api(libs.cmp.material.icons.extended)
+            api(libs.cmp.components.resources)
+            api(libs.cmp.ui.tooling.preview)
+            api(libs.jetbrains.lifecycle.viewmodel.compose)
+            api(libs.jetbrains.lifecycle.runtime.compose)
+            api(project.dependencies.platform(libs.koin.bom))
+            api(libs.koin.compose.viewmodel)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
         }
     }
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "com.quotafit.shared.resources"
+    generateResClass = always
 }
 
 dependencies {

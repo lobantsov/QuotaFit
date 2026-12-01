@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selection_count">Selected: %1$d</string>
+    <string name="selection_close">Cancel selection</string>
+    <string name="selection_delete">Delete selected</string>
+    <string name="selection_hint">Hold an item to select several and delete</string>
+    <string name="selection_selected">Selected</string>
+    <string name="selection_not_selected">Not selected</string>
+    <plurals name="selection_delete_confirmation">
+        <item quantity="one">Delete %1$d item? This cannot be undone.</item>
+        <item quantity="other">Delete %1$d items? This cannot be undone.</item>
+    </plurals>
+    <string name="selection_products_in_use">Products used in dishes or recipes were not deleted. Remove them from there first.</string>
+    <string name="selection_exercises_in_use">Exercises already used in workouts were not deleted.</string>
+    <string name="selection_keep_one_volume">Keep at least one quick-add volume.</string>
+    <string name="selection_remove_from_workout">Remove the selected exercises from the workout along with their logged sets?</string>
+    <string name="action_edit">Edit</string>
+</resources>

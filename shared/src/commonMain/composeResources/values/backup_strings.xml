@@ -1,0 +1,17 @@
+<resources>
+    <string name="backup_section_title">Дані</string>
+    <string name="backup_section_hint">Збережіть копію всіх продуктів, страв, записів, тренувань і ваги у файл. З нього можна відновити дані після перевстановлення або на іншому телефоні.</string>
+    <string name="backup_export">Завантажити свої дані</string>
+    <string name="backup_import">Імпортувати дані</string>
+    <string name="backup_working">Зачекайте, працюємо з даними…</string>
+    <string name="backup_export_done">Копію даних збережено.</string>
+    <string name="backup_export_failed">Не вдалося зберегти копію. Спробуйте інше місце.</string>
+    <string name="backup_import_failed">Не вдалося прочитати файл. Поточні дані не змінено.</string>
+    <string name="backup_error_not_backup">Це не файл резервної копії QuotaFit. Поточні дані не змінено.</string>
+    <string name="backup_error_newer">Копію створено новішою версією застосунку. Оновіть QuotaFit і спробуйте знову.</string>
+    <string name="backup_error_too_old">Копія надто стара для цієї версії застосунку. Поточні дані не змінено.</string>
+    <string name="backup_error_corrupted">Файл копії пошкоджено. Поточні дані не змінено.</string>
+    <string name="backup_import_confirm_title">Замінити поточні дані?</string>
+    <string name="backup_import_confirm_text">Усі дані в застосунку буде замінено вмістом обраного файлу. Після імпорту QuotaFit перезапуститься.</string>
+    <string name="backup_import_confirm">Замінити</string>
+</resources>
