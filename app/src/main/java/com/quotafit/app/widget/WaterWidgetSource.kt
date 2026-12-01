@@ -7,12 +7,9 @@ import com.quotafit.app.utils.DateUtils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Today's water and the selected quick-add volume, from the same data the dashboard card uses. */
-@Singleton
-class WaterWidgetSource @Inject constructor(
+class WaterWidgetSource(
     private val water: WaterRepository,
     private val preferences: AppPreferencesRepository
 ) {

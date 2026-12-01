@@ -5,10 +5,9 @@ import com.quotafit.app.domain.model.WorkoutLimits
 import com.quotafit.app.domain.model.isInProgress
 import com.quotafit.app.domain.model.workoutFailure
 import com.quotafit.app.domain.repository.WorkoutRepository
-import javax.inject.Inject
 
 /** Changes how many sets are planned for an exercise of a workout in progress. */
-class ChangePlannedSetsUseCase @Inject constructor(
+class ChangePlannedSetsUseCase(
     private val repository: WorkoutRepository
 ) {
     suspend operator fun invoke(exerciseLogId: Long, plannedSets: Int): Result<Unit> {

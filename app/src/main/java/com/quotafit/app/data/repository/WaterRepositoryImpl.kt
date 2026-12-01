@@ -5,9 +5,8 @@ import com.quotafit.app.data.local.entity.WaterLogEntity
 import com.quotafit.app.domain.repository.WaterRepository
 import com.quotafit.app.utils.DateUtils
 import kotlinx.coroutines.flow.Flow
-import javax.inject.Inject
 
-class WaterRepositoryImpl @Inject constructor(
+class WaterRepositoryImpl(
     private val waterLogDao: WaterLogDao
 ) : WaterRepository {
 

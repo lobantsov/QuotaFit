@@ -2,7 +2,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.ksp)
-    alias(libs.plugins.dagger.hilt)
 }
 
 android {
@@ -56,6 +55,7 @@ dependencies {
     implementation(libs.kotlinx.datetime)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
+    implementation("androidx.navigation:navigation-compose:2.5.1")
     implementation(libs.koin.androidx.compose)
     implementation(libs.koin.compose.viewmodel)
     testImplementation(platform(libs.koin.bom))
@@ -87,9 +87,6 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
-    implementation(libs.hilt.android)
-    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
-    ksp(libs.hilt.compiler)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.appcompat)

@@ -5,10 +5,9 @@ import com.quotafit.app.data.local.entity.WaterLogEntity
 import com.quotafit.app.domain.model.WaterVolumeCycle
 import com.quotafit.app.domain.repository.WaterRepository
 import kotlinx.coroutines.flow.first
-import javax.inject.Inject
 
 /** Logs the currently selected quick-add volume, the same one the dashboard button shows. Returns the ml added. */
-class QuickAddWaterUseCase @Inject constructor(
+class QuickAddWaterUseCase(
     private val water: WaterRepository,
     private val preferences: AppPreferencesRepository
 ) {

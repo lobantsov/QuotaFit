@@ -4,10 +4,9 @@ import com.quotafit.app.domain.model.WorkoutError
 import com.quotafit.app.domain.model.WorkoutLimits
 import com.quotafit.app.domain.model.workoutFailure
 import com.quotafit.app.domain.repository.WorkoutRepository
-import javax.inject.Inject
 
 /** Adds an exercise to a workout in progress or to a template; finished workouts stay unchanged. */
-class AddExerciseToSessionUseCase @Inject constructor(
+class AddExerciseToSessionUseCase(
     private val repository: WorkoutRepository
 ) {
     suspend operator fun invoke(

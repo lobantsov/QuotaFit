@@ -4,9 +4,8 @@ import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.domain.model.NutritionTargets
 import com.quotafit.app.domain.repository.UserRepository
 import kotlinx.coroutines.flow.combine
-import javax.inject.Inject
 
-class GetNutritionTargetsUseCase @Inject constructor(
+class GetNutritionTargetsUseCase(
     private val users: UserRepository,
     private val preferences: AppPreferencesRepository
 ) {

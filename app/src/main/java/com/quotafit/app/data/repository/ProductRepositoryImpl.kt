@@ -4,9 +4,8 @@ import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.domain.repository.ProductRepository
 import kotlinx.coroutines.flow.Flow
-import javax.inject.Inject
 
-class ProductRepositoryImpl @Inject constructor(
+class ProductRepositoryImpl(
     private val productDao: ProductDao
 ) : ProductRepository {
 

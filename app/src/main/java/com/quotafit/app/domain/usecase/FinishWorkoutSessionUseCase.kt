@@ -4,10 +4,9 @@ import com.quotafit.app.domain.model.WorkoutError
 import com.quotafit.app.domain.model.isInProgress
 import com.quotafit.app.domain.model.workoutFailure
 import com.quotafit.app.domain.repository.WorkoutRepository
-import javax.inject.Inject
 import kotlin.time.Clock
 
-class FinishWorkoutSessionUseCase @Inject constructor(
+class FinishWorkoutSessionUseCase(
     private val repository: WorkoutRepository,
     private val clock: Clock = Clock.System
 ) {

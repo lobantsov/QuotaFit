@@ -10,9 +10,8 @@ import com.quotafit.app.domain.model.RecipeIngredient
 import com.quotafit.app.domain.repository.DishRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
-class DishRepositoryImpl @Inject constructor(
+class DishRepositoryImpl(
     private val dishDao: DishDao,
     private val mealLogDao: MealLogDao,
     private val productDao: ProductDao

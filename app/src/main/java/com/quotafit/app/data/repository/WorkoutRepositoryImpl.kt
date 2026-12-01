@@ -12,9 +12,8 @@ import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import com.quotafit.app.domain.model.PlannedExercise
 import com.quotafit.app.domain.repository.WorkoutRepository
 import kotlinx.coroutines.flow.Flow
-import javax.inject.Inject
 
-class WorkoutRepositoryImpl @Inject constructor(
+class WorkoutRepositoryImpl(
     private val exerciseDao: ExerciseDao,
     private val sessionDao: WorkoutSessionDao,
     private val exerciseLogDao: ExerciseLogDao,

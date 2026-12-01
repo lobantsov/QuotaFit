@@ -2,10 +2,9 @@ package com.quotafit.app.domain.usecase
 
 import com.quotafit.app.domain.model.Dish
 import com.quotafit.app.domain.repository.DishRepository
-import javax.inject.Inject
 import kotlin.time.Clock
 
-class CreateDishUseCase @Inject constructor(
+class CreateDishUseCase(
     private val dishRepository: DishRepository,
     private val clock: Clock = Clock.System
 ) {

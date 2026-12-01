@@ -5,11 +5,8 @@ import com.quotafit.app.data.local.entity.UserEntity
 import com.quotafit.app.domain.repository.UserRepository
 import kotlinx.coroutines.flow.Flow
 import java.util.Calendar
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class UserRepositoryImpl @Inject constructor(
+class UserRepositoryImpl(
     private val userDao: UserDao
 ) : UserRepository {
     override fun getUser(): Flow<UserEntity?> {

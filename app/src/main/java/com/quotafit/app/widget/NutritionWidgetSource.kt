@@ -8,12 +8,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
 import java.util.Locale
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Today's totals and goals for the widget, from the same data the dashboard uses. */
-@Singleton
-class NutritionWidgetSource @Inject constructor(
+class NutritionWidgetSource(
     private val productDao: ProductDao,
     private val getTargets: GetNutritionTargetsUseCase
 ) {

@@ -7,15 +7,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
 class DebugDbInitializer internal constructor(
     private val productRepository: ProductRepository,
     private val enabled: Boolean
 ) {
-    @Inject
     constructor(productRepository: ProductRepository) : this(productRepository, BuildConfig.DEBUG)
 
     fun initialize() {

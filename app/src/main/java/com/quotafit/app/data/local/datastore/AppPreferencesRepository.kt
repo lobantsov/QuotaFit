@@ -6,16 +6,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
-import javax.inject.Singleton
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "app_prefs")
 
-@Singleton
 class AppPreferencesRepository internal constructor(
     private val dataStore: DataStore<Preferences>
 ) {
@@ -57,8 +53,7 @@ class AppPreferencesRepository internal constructor(
         }
     }
 
-    @Inject
-    constructor(@ApplicationContext context: Context) : this(context.dataStore)
+    constructor(context: Context) : this(context.dataStore)
 
     private val THEME_KEY = stringPreferencesKey("theme_pref")
     private val LANG_KEY = stringPreferencesKey("lang_pref")

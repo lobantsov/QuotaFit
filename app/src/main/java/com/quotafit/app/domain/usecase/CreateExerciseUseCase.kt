@@ -6,10 +6,9 @@ import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.model.WorkoutError
 import com.quotafit.app.domain.model.workoutFailure
 import com.quotafit.app.domain.repository.WorkoutRepository
-import javax.inject.Inject
 
 /** Adds an exercise to the catalog; names are unique regardless of letter case. */
-class CreateExerciseUseCase @Inject constructor(
+class CreateExerciseUseCase(
     private val repository: WorkoutRepository
 ) {
     suspend operator fun invoke(

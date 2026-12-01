@@ -5,14 +5,10 @@ import android.content.Intent
 import android.net.Uri
 import com.quotafit.app.domain.repository.AppRestarter
 import com.quotafit.app.domain.repository.DataBackupRepository
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class DataBackupRepositoryImpl @Inject constructor(
-    @ApplicationContext private val context: Context,
+class DataBackupRepositoryImpl(
+    private val context: Context,
     private val manager: DatabaseBackupManager
 ) : DataBackupRepository {
     override suspend fun exportTo(target: Uri) {
@@ -28,9 +24,8 @@ class DataBackupRepositoryImpl @Inject constructor(
     }
 }
 
-@Singleton
-class ProcessRestarter @Inject constructor(
-    @ApplicationContext private val context: Context
+class ProcessRestarter(
+    private val context: Context
 ) : AppRestarter {
     override fun restart() {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component ?: return

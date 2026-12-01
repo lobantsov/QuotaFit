@@ -7,12 +7,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import com.quotafit.app.domain.model.WeightEntry
 import com.quotafit.app.data.local.entity.BodyMeasurementEntity
-import javax.inject.Inject
 import kotlin.time.Clock
-import javax.inject.Singleton
 
-@Singleton
-class WeightRepository @Inject constructor(
+class WeightRepository(
     private val database: AppDatabase,
     private val clock: Clock = Clock.System
 ) {
