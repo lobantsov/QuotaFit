@@ -1,6 +1,7 @@
 package com.quotafit.app.ui.viewmodels.settings
 
 import android.net.Uri
+import com.quotafit.app.data.backup.toFileRef
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +36,7 @@ class DataBackupViewModel(
     fun suggestedFileName(today: LocalDate = DateUtils.today()) = "quotafit-backup-$today.zip"
 
     fun export(target: Uri) = launchAction(R.string.backup_export_failed) {
-        repository.exportTo(target)
+        repository.exportTo(target.toFileRef())
         message = R.string.backup_export_done
     }
 
@@ -53,7 +54,7 @@ class DataBackupViewModel(
         val source = pendingImport ?: return
         pendingImport = null
         launchAction(R.string.backup_import_failed) {
-            repository.importFrom(source)
+            repository.importFrom(source.toFileRef())
             restarter.restart()
         }
     }

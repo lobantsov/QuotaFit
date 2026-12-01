@@ -2,7 +2,7 @@ package com.quotafit.app.data.backup
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import com.quotafit.app.domain.repository.FileRef
 import com.quotafit.app.domain.repository.AppRestarter
 import com.quotafit.app.domain.repository.DataBackupRepository
 import java.io.IOException
@@ -11,14 +11,14 @@ class DataBackupRepositoryImpl(
     private val context: Context,
     private val manager: DatabaseBackupManager
 ) : DataBackupRepository {
-    override suspend fun exportTo(target: Uri) {
-        val output = context.contentResolver.openOutputStream(target, "wt")
+    override suspend fun exportTo(target: FileRef) {
+        val output = context.contentResolver.openOutputStream(target.toUri(), "wt")
             ?: throw IOException("Cannot open the chosen file")
         output.use { manager.export(it) }
     }
 
-    override suspend fun importFrom(source: Uri) {
-        val input = context.contentResolver.openInputStream(source)
+    override suspend fun importFrom(source: FileRef) {
+        val input = context.contentResolver.openInputStream(source.toUri())
             ?: throw IOException("Cannot open the chosen file")
         input.use { manager.restore(it) }
     }

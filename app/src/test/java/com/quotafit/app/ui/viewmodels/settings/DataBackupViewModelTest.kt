@@ -28,6 +28,7 @@ class DataBackupViewModelTest {
     private val repository = mockk<DataBackupRepository>(relaxed = true)
     private val restarter = mockk<AppRestarter>(relaxed = true)
     private val uri = Uri.parse("content://docs/backup.zip")
+    private val file = com.quotafit.app.domain.repository.FileRef("content://docs/backup.zip")
     private val vm = DataBackupViewModel(repository, restarter)
 
     @Test
@@ -38,14 +39,14 @@ class DataBackupViewModelTest {
     @Test
     fun `export reports success`() = runTest {
         vm.export(uri)
-        coVerify { repository.exportTo(uri) }
+        coVerify { repository.exportTo(file) }
         assertEquals(R.string.backup_export_done, vm.message)
         assertFalse(vm.busy)
     }
 
     @Test
     fun `export reports failure`() = runTest {
-        coEvery { repository.exportTo(uri) } throws IOException("disk")
+        coEvery { repository.exportTo(file) } throws IOException("disk")
         vm.export(uri)
         assertEquals(R.string.backup_export_failed, vm.message)
         assertFalse(vm.busy)
@@ -65,13 +66,13 @@ class DataBackupViewModelTest {
     fun `confirmed import restarts`() = runTest {
         vm.requestImport(uri)
         vm.confirmImport()
-        coVerifyOrder { repository.importFrom(uri); restarter.restart() }
+        coVerifyOrder { repository.importFrom(file); restarter.restart() }
         assertNull(vm.pendingImport)
     }
 
     @Test
     fun `import error is explained`() = runTest {
-        coEvery { repository.importFrom(uri) } throws BackupException(BackupError.NEWER_VERSION)
+        coEvery { repository.importFrom(file) } throws BackupException(BackupError.NEWER_VERSION)
         vm.requestImport(uri)
         vm.confirmImport()
         assertEquals(R.string.backup_error_newer, vm.message)
