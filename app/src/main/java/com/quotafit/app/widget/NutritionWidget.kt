@@ -40,7 +40,6 @@ import com.quotafit.app.ui.theme.DarkColorScheme
 import com.quotafit.app.ui.theme.LightColorScheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import java.time.ZonedDateTime
 
 /** Home-screen widget: today's kcal, protein, fat and carbs against the goals. */
 class NutritionWidget : GlanceAppWidget() {
@@ -48,7 +47,7 @@ class NutritionWidget : GlanceAppWidget() {
         val source = widgetEntryPoint(context).source()
         val locale = widgetLocale(context)
         // Live for the whole session: update() only recomposes, it never calls provideGlance again.
-        val models = WidgetUpdateTrigger.refreshes(WidgetUpdateTrigger.days { ZonedDateTime.now() }) { date ->
+        val models = WidgetUpdateTrigger.refreshes(WidgetUpdateTrigger.days()) { date ->
             source.modelFor(date, locale)
         }
         val initial = models.first()

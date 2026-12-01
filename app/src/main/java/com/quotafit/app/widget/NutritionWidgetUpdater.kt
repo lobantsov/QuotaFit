@@ -12,7 +12,7 @@ class NutritionWidgetUpdater @Inject constructor(
     private val source: NutritionWidgetSource
 ) : LiveWidgetUpdater<NutritionWidgetModel>(context, "NutritionWidget") {
     override fun widget() = NutritionWidget()
-    override fun modelFor(date: java.time.LocalDate) = source.modelFor(date, widgetLocale(context))
+    override fun modelFor(date: kotlinx.datetime.LocalDate) = source.modelFor(date, widgetLocale(context))
 }
 
 internal fun widgetLocale(context: Context) =

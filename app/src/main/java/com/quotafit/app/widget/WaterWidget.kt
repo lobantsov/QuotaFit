@@ -44,7 +44,6 @@ import com.quotafit.app.R
 import com.quotafit.app.ui.components.NutritionColors
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import java.time.ZonedDateTime
 
 /** Home-screen widget, 2×1: today's water against the goal and a button that adds the selected volume. */
 class WaterWidget : GlanceAppWidget() {
@@ -53,7 +52,7 @@ class WaterWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val source = widgetEntryPoint(context).waterSource()
         // Live for the whole session: update() only recomposes, it never calls provideGlance again.
-        val models = WidgetUpdateTrigger.refreshes(WidgetUpdateTrigger.days { ZonedDateTime.now() }, source::modelFor)
+        val models = WidgetUpdateTrigger.refreshes(WidgetUpdateTrigger.days(), source::modelFor)
         val initial = models.first()
         provideContent {
             GlanceTheme(colors = WidgetColors) { LiveWaterWidget(models, initial) }

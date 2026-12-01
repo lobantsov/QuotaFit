@@ -6,21 +6,33 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
-import java.time.Duration
-import java.time.LocalDate
-import java.time.ZonedDateTime
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** When the widget has to be redrawn: today's totals changed, or a new day started. */
 object WidgetUpdateTrigger {
-    fun nextDayStart(now: ZonedDateTime): ZonedDateTime =
-        now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+    fun nextDayStart(now: Instant, zone: TimeZone): Instant =
+        now.toLocalDateTime(zone).date.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone)
 
-    /** Emits the current date, then the next one right after each local midnight. */
-    fun days(now: () -> ZonedDateTime): Flow<LocalDate> = flow {
+    /**
+     * Emits the current date, then the next one right after each local midnight.
+     * The zone is read on every step, so a time zone change applies from the next day on.
+     */
+    fun days(
+        clock: Clock = Clock.System,
+        zone: () -> TimeZone = { TimeZone.currentSystemDefault() }
+    ): Flow<LocalDate> = flow {
         while (true) {
-            val current = now()
-            emit(current.toLocalDate())
-            delay(Duration.between(current, nextDayStart(current)).toMillis().coerceAtLeast(1))
+            val current = clock.now()
+            val currentZone = zone()
+            emit(current.toLocalDateTime(currentZone).date)
+            delay((nextDayStart(current, currentZone) - current).inWholeMilliseconds.coerceAtLeast(1))
         }
     }.distinctUntilChanged()
 

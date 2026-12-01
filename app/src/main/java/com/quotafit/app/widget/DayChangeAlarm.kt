@@ -9,7 +9,8 @@ import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.time.ZonedDateTime
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
 
 /** Redraws the widget at local midnight so a new day starts from zero even when the app is closed. */
 object DayChangeAlarm {
@@ -17,7 +18,7 @@ object DayChangeAlarm {
 
     fun schedule(context: Context) {
         val alarms = context.getSystemService(AlarmManager::class.java) ?: return
-        val at = WidgetUpdateTrigger.nextDayStart(ZonedDateTime.now()).toInstant().toEpochMilli()
+        val at = WidgetUpdateTrigger.nextDayStart(Clock.System.now(), TimeZone.currentSystemDefault()).toEpochMilliseconds()
         // Inexact on purpose: no exact-alarm permission, and a few minutes after midnight is fine.
         alarms.setAndAllowWhileIdle(AlarmManager.RTC, at, pendingIntent(context))
     }

@@ -13,8 +13,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.ZonedDateTime
+import kotlinx.datetime.LocalDate
 
 /**
  * Keeps one kind of widget in step with the app while the process lives: any change to today's
@@ -37,7 +36,7 @@ abstract class LiveWidgetUpdater<T>(private val context: Context, private val ta
         job = scope.launch {
             if (GlanceAppWidgetManager(context).getGlanceIds(widget().javaClass).isEmpty()) return@launch
             DayChangeAlarm.schedule(context)
-            WidgetUpdateTrigger.refreshes(WidgetUpdateTrigger.days { ZonedDateTime.now() }, ::modelFor)
+            WidgetUpdateTrigger.refreshes(WidgetUpdateTrigger.days(), ::modelFor)
                 // The database is closed while a backup is restored; the app restarts right after.
                 .catch { Log.w(tag, "Widget refresh stopped", it) }
                 .collect { widget().updateAll(context) }

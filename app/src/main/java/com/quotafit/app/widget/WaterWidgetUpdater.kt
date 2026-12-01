@@ -2,7 +2,7 @@ package com.quotafit.app.widget
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 

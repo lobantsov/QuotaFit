@@ -6,8 +6,7 @@ import com.quotafit.app.ui.viewmodels.food.sumNutrition
 import com.quotafit.app.utils.DateUtils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import java.time.LocalDate
-import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,7 +18,7 @@ class NutritionWidgetSource @Inject constructor(
     private val getTargets: GetNutritionTargetsUseCase
 ) {
     fun modelFor(date: LocalDate, locale: Locale): Flow<NutritionWidgetModel> = combine(
-        productDao.getMealLogsForDay(DateUtils.getStartOfDay(date.toKotlinLocalDate()), DateUtils.getEndOfDay(date.toKotlinLocalDate())),
+        productDao.getMealLogsForDay(DateUtils.getStartOfDay(date), DateUtils.getEndOfDay(date)),
         productDao.getAllProducts(),
         getTargets()
     ) { logs, products, targets ->

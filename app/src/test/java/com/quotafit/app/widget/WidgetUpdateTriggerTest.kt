@@ -14,15 +14,20 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Instant
 import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WidgetUpdateTriggerTest {
-    private val kyiv = ZoneId.of("Europe/Kyiv")
+    private val kyiv = TimeZone.of("Europe/Kyiv")
     private val targets = NutritionTargets(2000, 150.0, 70.0, 200.0)
 
     private fun model(kcal: Double) =
@@ -30,35 +35,38 @@ class WidgetUpdateTriggerTest {
 
     @Test
     fun nextDayStartIsLocalMidnight() {
-        val now = ZonedDateTime.of(2026, 12, 1, 23, 59, 30, 0, kyiv)
+        val now = LocalDateTime(2026, 12, 1, 23, 59, 30).toInstant(kyiv)
 
-        assertEquals(ZonedDateTime.of(2026, 12, 2, 0, 0, 0, 0, kyiv), WidgetUpdateTrigger.nextDayStart(now))
+        assertEquals(LocalDateTime(2026, 12, 2, 0, 0).toInstant(kyiv), WidgetUpdateTrigger.nextDayStart(now, kyiv))
+        assertEquals(Instant.parse("2026-12-01T22:00:00Z"), WidgetUpdateTrigger.nextDayStart(now, kyiv))
     }
 
     @Test
     fun nextDayStartAcrossDst() {
-        val now = ZonedDateTime.of(2026, 3, 28, 12, 0, 0, 0, kyiv)
-        val next = WidgetUpdateTrigger.nextDayStart(now)
+        val now = LocalDateTime(2026, 3, 28, 12, 0).toInstant(kyiv)
+        val next = WidgetUpdateTrigger.nextDayStart(now, kyiv).toLocalDateTime(kyiv)
 
-        assertEquals(LocalDate.of(2026, 3, 29), next.toLocalDate())
+        assertEquals(LocalDate(2026, 3, 29), next.date)
         assertEquals(0, next.hour)
     }
 
     @Test
     fun daysEmitTodayThenNextDayAtMidnight() = runTest {
-        val start = ZonedDateTime.of(2026, 12, 1, 23, 0, 0, 0, kyiv).toInstant().toEpochMilli()
-        val clock = { ZonedDateTime.ofInstant(Instant.ofEpochMilli(start + testScheduler.currentTime), kyiv) }
+        val start = LocalDateTime(2026, 12, 1, 23, 0).toInstant(kyiv).toEpochMilliseconds()
+        val clock = object : Clock {
+            override fun now() = Instant.fromEpochMilliseconds(start + testScheduler.currentTime)
+        }
         val seen = mutableListOf<LocalDate>()
-        val job = launch { WidgetUpdateTrigger.days(clock).collect { seen += it } }
+        val job = launch { WidgetUpdateTrigger.days(clock) { kyiv }.collect { seen += it } }
 
         runCurrent()
-        assertEquals(listOf(LocalDate.of(2026, 12, 1)), seen)
+        assertEquals(listOf(LocalDate(2026, 12, 1)), seen)
         advanceTimeBy(60 * 60 * 1000L - 1)
         runCurrent()
         assertEquals(1, seen.size)
         advanceTimeBy(2)
         runCurrent()
-        assertEquals(listOf(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 2)), seen)
+        assertEquals(listOf(LocalDate(2026, 12, 1), LocalDate(2026, 12, 2)), seen)
         job.cancel()
     }
 
@@ -67,7 +75,7 @@ class WidgetUpdateTriggerTest {
         // Room re-emits on every write to the table, even when today's totals stay the same.
         val emissions = flowOf(model(100.0), model(100.0), model(350.0), model(350.0))
 
-        val seen = WidgetUpdateTrigger.refreshes(flowOf(LocalDate.of(2026, 12, 1))) { emissions }.toList()
+        val seen = WidgetUpdateTrigger.refreshes(flowOf(LocalDate(2026, 12, 1))) { emissions }.toList()
 
         assertEquals(listOf(model(100.0), model(350.0)), seen)
     }
@@ -77,7 +85,7 @@ class WidgetUpdateTriggerTest {
         val day = MutableStateFlow(model(100.0))
         val seen = mutableListOf<NutritionWidgetModel>()
         val job = launch {
-            WidgetUpdateTrigger.refreshes(flowOf(LocalDate.of(2026, 12, 1))) { day }.collect { seen += it }
+            WidgetUpdateTrigger.refreshes(flowOf(LocalDate(2026, 12, 1))) { day }.collect { seen += it }
         }
 
         runCurrent()
@@ -92,8 +100,8 @@ class WidgetUpdateTriggerTest {
 
     @Test
     fun dayChangeSwitchesToNewDayTotals() = runTest {
-        val first = LocalDate.of(2026, 12, 1)
-        val second = first.plusDays(1)
+        val first = LocalDate(2026, 12, 1)
+        val second = first.plus(1, DateTimeUnit.DAY)
         val sources: Map<LocalDate, Flow<NutritionWidgetModel>> =
             mapOf(first to flowOf(model(1800.0)), second to flowOf(model(0.0)))
 
