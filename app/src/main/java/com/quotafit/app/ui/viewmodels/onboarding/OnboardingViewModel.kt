@@ -7,14 +7,11 @@ import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.UserEntity
 import com.quotafit.app.domain.repository.UserRepository
 import com.quotafit.app.utils.InputValues
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class OnboardingViewModel @Inject constructor(private val userRepository: UserRepository) : ViewModel() {
+class OnboardingViewModel(private val userRepository: UserRepository) : ViewModel() {
     var name = MutableStateFlow("")
     var birthDate = MutableStateFlow("")
     var gender = MutableStateFlow("Male")

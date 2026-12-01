@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitWeekCalendar
@@ -37,7 +37,7 @@ fun WaterMainScreen(
     onNavigateBack: () -> Unit,
     onNavigateToAddWater: (Long) -> Unit,
     onNavigateToEditWater: (Long, Long) -> Unit,
-    viewModel: WaterViewModel = hiltViewModel()
+    viewModel: WaterViewModel = koinViewModel()
 ) {
     var revealedId by remember { mutableStateOf<Long?>(null) }
     val selectedDate by viewModel.selectedDate.collectAsState()

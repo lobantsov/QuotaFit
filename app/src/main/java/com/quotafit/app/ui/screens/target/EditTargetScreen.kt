@@ -30,7 +30,7 @@ import com.quotafit.app.utils.NutritionFormat
 
 @Composable
 fun EditTargetScreen(onNavigateBack: () -> Unit,
-    viewModel: EditTargetViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
+    viewModel: EditTargetViewModel = org.koin.compose.viewmodel.koinViewModel(),
     onNavigateToSettings: (() -> Unit)? = null) {
     val protein = (NutritionFormat.parse(viewModel.protein) ?: 0.0).coerceAtLeast(0.0) * 4
     val fats = (NutritionFormat.parse(viewModel.fats) ?: 0.0).coerceAtLeast(0.0) * 9

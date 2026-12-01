@@ -26,9 +26,8 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase {
-        return QuotaFitDatabase.build(context)
-    }
+    // Widgets still reach the database through Hilt; share Koin's instance so Room change tracking stays in one place.
+    fun provideAppDatabase(): AppDatabase = org.koin.core.context.GlobalContext.get().get()
 
     @Provides
     @Singleton

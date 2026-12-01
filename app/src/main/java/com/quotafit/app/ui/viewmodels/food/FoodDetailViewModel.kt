@@ -6,12 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.utils.DateUtils
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import javax.inject.Inject
 
 data class MealGroupUiItem(
     val groupId: String,
@@ -36,8 +34,7 @@ data class DailyNutritionSummary(
     val targetProtein: Double = 150.0
 )
 
-@HiltViewModel
-class FoodDetailViewModel @Inject constructor(
+class FoodDetailViewModel(
     private val productDao: ProductDao,
     private val mealLogDao: com.quotafit.app.data.local.dao.MealLogDao,
     private val getTargets: com.quotafit.app.domain.usecase.GetNutritionTargetsUseCase,

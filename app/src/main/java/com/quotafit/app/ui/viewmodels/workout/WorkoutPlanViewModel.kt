@@ -12,7 +12,6 @@ import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.usecase.AddExerciseToSessionUseCase
 import com.quotafit.app.domain.usecase.FinishWorkoutSessionUseCase
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,7 +20,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class PlanRow(
     val exerciseLogId: Long,
@@ -35,8 +33,7 @@ data class PlanRow(
     val isComplete get() = doneSets >= plannedSets
 }
 
-@HiltViewModel
-class WorkoutPlanViewModel @Inject constructor(
+class WorkoutPlanViewModel(
     private val repository: WorkoutRepository,
     private val addExercise: AddExerciseToSessionUseCase,
     private val finishWorkout: FinishWorkoutSessionUseCase,

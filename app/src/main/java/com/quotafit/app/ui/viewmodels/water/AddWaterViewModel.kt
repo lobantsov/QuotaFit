@@ -7,14 +7,11 @@ import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.data.local.entity.WaterLogEntity
 import com.quotafit.app.domain.repository.WaterRepository
 import com.quotafit.app.utils.DateUtils
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.Calendar
-import javax.inject.Inject
 
-@HiltViewModel
-class AddWaterViewModel @Inject constructor(
+class AddWaterViewModel(
     private val waterRepository: WaterRepository,
     private val prefsRepository: AppPreferencesRepository,
     private val clock: kotlin.time.Clock = kotlin.time.Clock.System

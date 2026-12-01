@@ -11,7 +11,6 @@ import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.usecase.ChangePlannedSetsUseCase
 import com.quotafit.app.domain.usecase.LogSetUseCase
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +18,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class ExerciseSetsState(
     val exerciseName: String,
@@ -31,8 +29,7 @@ data class ExerciseSetsState(
     val nextSetNumber get() = (sets.maxOfOrNull { it.setNumber } ?: 0) + 1
 }
 
-@HiltViewModel
-class ExerciseSetsViewModel @Inject constructor(
+class ExerciseSetsViewModel(
     private val repository: WorkoutRepository,
     private val logSetUseCase: LogSetUseCase,
     private val changePlannedSets: ChangePlannedSetsUseCase,

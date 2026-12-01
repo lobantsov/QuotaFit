@@ -13,7 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaOutlinedButton
@@ -21,7 +21,7 @@ import com.quotafit.app.ui.viewmodels.settings.DataBackupViewModel
 
 /** Settings block that saves all data to a file and restores it, wired to the system file picker. */
 @Composable
-fun DataBackupSettings(viewModel: DataBackupViewModel = hiltViewModel()) {
+fun DataBackupSettings(viewModel: DataBackupViewModel = koinViewModel()) {
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ZIP_MIME)) { uri ->
         uri?.let(viewModel::export)
     }

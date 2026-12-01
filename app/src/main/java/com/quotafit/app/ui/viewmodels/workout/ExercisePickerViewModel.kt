@@ -11,7 +11,6 @@ import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.usecase.CreateExerciseUseCase
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,10 +18,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class ExercisePickerViewModel @Inject constructor(
+class ExercisePickerViewModel(
     private val repository: WorkoutRepository,
     private val createExerciseUseCase: CreateExerciseUseCase
 ) : ViewModel() {

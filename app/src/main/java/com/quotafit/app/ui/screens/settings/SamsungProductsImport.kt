@@ -15,14 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaOutlinedButton
 import com.quotafit.app.ui.viewmodels.settings.SamsungProductsImportViewModel
 
 /** Temporary button for a one-time import of products from a Samsung Health CSV file. */
 @Composable
-fun SamsungProductsImport(viewModel: SamsungProductsImportViewModel = hiltViewModel()) {
+fun SamsungProductsImport(viewModel: SamsungProductsImportViewModel = koinViewModel()) {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(viewModel::pickFile)
     }

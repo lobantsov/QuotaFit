@@ -4,12 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.domain.repository.WaterRepository
 import com.quotafit.app.utils.DateUtils
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import javax.inject.Inject
 
 data class WaterHistoryItem(
     val id: Long,
@@ -18,8 +16,7 @@ data class WaterHistoryItem(
     val timestamp: Long
 )
 
-@HiltViewModel
-class WaterViewModel @Inject constructor(
+class WaterViewModel(
     private val waterRepository: WaterRepository,
     private val clock: kotlin.time.Clock = kotlin.time.Clock.System
 ) : ViewModel() {

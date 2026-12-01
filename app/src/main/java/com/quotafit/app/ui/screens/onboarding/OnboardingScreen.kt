@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitTextField
 import com.quotafit.app.ui.viewmodels.onboarding.OnboardingViewModel
@@ -26,7 +26,7 @@ import com.quotafit.app.ui.viewmodels.onboarding.OnboardingViewModel
 @Composable
 fun OnboardingScreen(
     onNavigateToDashboard: () -> Unit,
-    viewModel: OnboardingViewModel = hiltViewModel()
+    viewModel: OnboardingViewModel = koinViewModel()
 ) {
     var currentStep by remember { mutableIntStateOf(1) }
 

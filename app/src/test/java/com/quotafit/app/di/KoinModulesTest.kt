@@ -15,7 +15,20 @@ import com.quotafit.app.widget.NutritionWidgetSource
 import com.quotafit.app.widget.NutritionWidgetUpdater
 import com.quotafit.app.widget.WaterWidgetSource
 import com.quotafit.app.widget.WaterWidgetUpdater
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import com.quotafit.app.ui.navigation.MainViewModel
+import com.quotafit.app.ui.viewmodels.dashboard.DashboardViewModel
+import com.quotafit.app.ui.viewmodels.food.*
+import com.quotafit.app.ui.viewmodels.onboarding.OnboardingViewModel
+import com.quotafit.app.ui.viewmodels.settings.*
+import com.quotafit.app.ui.viewmodels.target.EditTargetViewModel
+import com.quotafit.app.ui.viewmodels.water.AddWaterViewModel
+import com.quotafit.app.ui.viewmodels.water.WaterViewModel
+import com.quotafit.app.ui.viewmodels.weight.WeightViewModel
+import com.quotafit.app.ui.viewmodels.workout.*
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Before
@@ -23,6 +36,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.Koin
+import org.koin.core.parameter.parametersOf
 import org.koin.dsl.koinApplication
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -76,6 +90,31 @@ class KoinModulesTest {
     @Test
     fun factoriesResolveFresh() {
         for (type in factories) assertNotSame(type.simpleName, koin.get<Any>(type), koin.get<Any>(type))
+    }
+
+    private val viewModels: List<KClass<out ViewModel>> = listOf(
+        MainViewModel::class, DashboardViewModel::class, AddFoodViewModel::class, CreateDishViewModel::class,
+        CreateFoodViewModel::class, EditRecipeViewModel::class, FoodDetailViewModel::class,
+        LogDishPortionViewModel::class, SetPortionViewModel::class, OnboardingViewModel::class,
+        DataBackupViewModel::class, SamsungProductsImportViewModel::class, SettingsViewModel::class,
+        EditTargetViewModel::class, AddWaterViewModel::class, WaterViewModel::class, WeightViewModel::class,
+        ExercisePickerViewModel::class, ExerciseSetsViewModel::class, NewWorkoutViewModel::class,
+        WorkoutDashboardViewModel::class, WorkoutPlanViewModel::class
+    )
+
+    @Test
+    fun viewModelsResolve() {
+        for (type in viewModels) {
+            val first = koin.get<ViewModel>(type) { parametersOf(SavedStateHandle()) }
+            val second = koin.get<ViewModel>(type) { parametersOf(SavedStateHandle()) }
+            assertNotSame(type.simpleName, first, second)
+        }
+    }
+
+    @Test
+    fun viewModelReadsNavigationArgument() {
+        val vm = koin.get<CreateFoodViewModel> { parametersOf(SavedStateHandle(mapOf("productId" to 7L))) }
+        assertEquals(true, vm.isEditMode)
     }
 
     @Test

@@ -14,7 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.NutritionCard
 import com.quotafit.app.ui.components.NutritionIcon
@@ -25,7 +25,7 @@ import com.quotafit.app.ui.viewmodels.workout.WorkoutDashboardViewModel
 fun WorkoutDashboardCard(
     onOpenWorkout: (Long) -> Unit,
     onNewWorkout: () -> Unit,
-    viewModel: WorkoutDashboardViewModel = hiltViewModel()
+    viewModel: WorkoutDashboardViewModel = koinViewModel()
 ) {
     val active by viewModel.active.collectAsState()
     val running = active

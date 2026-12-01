@@ -11,14 +11,11 @@ import com.quotafit.app.R
 import com.quotafit.app.data.samsungimport.SamsungCsvFileReader
 import com.quotafit.app.domain.samsungimport.ImportSamsungProductsUseCase
 import com.quotafit.app.domain.samsungimport.SamsungImportPreview
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** Temporary one-time import of products from a Samsung Health CSV file. */
-@HiltViewModel
-class SamsungProductsImportViewModel @Inject constructor(
+class SamsungProductsImportViewModel(
     private val useCase: ImportSamsungProductsUseCase,
     private val reader: SamsungCsvFileReader
 ) : ViewModel() {

@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.domain.model.Equipment
@@ -39,7 +39,7 @@ fun ExercisePickerDialog(
     excludedIds: Set<Long>,
     onDismiss: () -> Unit,
     onConfirm: (List<Long>) -> Unit,
-    viewModel: ExercisePickerViewModel = hiltViewModel()
+    viewModel: ExercisePickerViewModel = koinViewModel()
 ) {
     val exercises by viewModel.exercises.collectAsState()
     var creating by rememberSaveable { mutableStateOf(false) }

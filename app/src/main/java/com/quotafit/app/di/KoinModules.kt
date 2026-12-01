@@ -105,4 +105,4 @@ val widgetModule = module {
 }
 
 /** Every module the app starts with. */
-val appModules = listOf(clockModule, databaseModule, repositoryModule, useCaseModule, widgetModule)
+val appModules = listOf(clockModule, databaseModule, repositoryModule, useCaseModule, widgetModule, viewModelModule)

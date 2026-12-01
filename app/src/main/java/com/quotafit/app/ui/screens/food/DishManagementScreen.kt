@@ -10,7 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.navigation.NavController
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitSlidingTabs
@@ -29,13 +29,13 @@ fun DishManagementScreen(
     onNavigateToAddIngredient: () -> Unit,
     onEditIngredient: (Long, Double) -> Unit,
     initialTab: Int = 0,
-    createDishViewModel: CreateDishViewModel = hiltViewModel()
+    createDishViewModel: CreateDishViewModel = koinViewModel()
 ) {
     val pagerState = rememberPagerState(pageCount = { 3 }, initialPage = initialTab)
     val coroutineScope = rememberCoroutineScope()
     
-    val logDishPortionViewModel: LogDishPortionViewModel = hiltViewModel()
-    val recipesViewModel: AddFoodViewModel = hiltViewModel()
+    val logDishPortionViewModel: LogDishPortionViewModel = koinViewModel()
+    val recipesViewModel: AddFoodViewModel = koinViewModel()
     val recipeSelection = recipesViewModel.recipeSelection
     val remnantSelection = logDishPortionViewModel.dishSelection
     val selecting = recipeSelection.active || remnantSelection.active

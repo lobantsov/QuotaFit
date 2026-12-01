@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.domain.model.WorkoutLimits
 import com.quotafit.app.ui.components.*
@@ -27,7 +27,7 @@ import com.quotafit.app.ui.viewmodels.workout.labelRes
 fun NewWorkoutScreen(
     onBack: () -> Unit,
     onStarted: (Long) -> Unit,
-    viewModel: NewWorkoutViewModel = hiltViewModel()
+    viewModel: NewWorkoutViewModel = koinViewModel()
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
     Scaffold(

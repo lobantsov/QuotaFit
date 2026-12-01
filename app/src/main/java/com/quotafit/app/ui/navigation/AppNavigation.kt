@@ -11,7 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -35,7 +35,7 @@ import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 
 @Composable
 fun AppNavigation(
-    mainViewModel: MainViewModel = hiltViewModel(),
+    mainViewModel: MainViewModel = koinViewModel(),
     widgetRoute: String? = null,
     onWidgetRouteOpened: () -> Unit = {}
 ) {
@@ -154,7 +154,7 @@ fun AppNavigation(
                 val logIdStr = backStackEntry.arguments?.getString("logId")
                 val logId = logIdStr?.toLongOrNull()
 
-                val viewModel: AddFoodViewModel = hiltViewModel()
+                val viewModel: AddFoodViewModel = koinViewModel()
 
                 QuickAddMacroScreen(
                     logId = logId,
@@ -184,7 +184,7 @@ fun AppNavigation(
 
                 val logIds = logIdsStr?.split(",")?.mapNotNull { it.toLongOrNull() } ?: emptyList()
 
-                val viewModel: AddFoodViewModel = hiltViewModel(backStackEntry)
+                val viewModel: AddFoodViewModel = koinViewModel(viewModelStoreOwner = backStackEntry)
                 val savedStateHandle = backStackEntry.savedStateHandle
 
                 LaunchedEffect(logIds) {
@@ -239,7 +239,7 @@ fun AppNavigation(
                 arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 })
             ) { backStackEntry ->
                 val initialTab = backStackEntry.arguments?.getInt("tab") ?: 0
-                val viewModel: CreateDishViewModel = hiltViewModel(backStackEntry)
+                val viewModel: CreateDishViewModel = koinViewModel(viewModelStoreOwner = backStackEntry)
 
                 DishManagementScreen(
                     navController = navController,
@@ -264,7 +264,7 @@ fun AppNavigation(
 
             composable("select_recipe_ingredient/{recipeId}", arguments = listOf(navArgument("recipeId") { type = NavType.LongType })) { entry ->
                 val editorEntry = remember(entry) { navController.getBackStackEntry("edit_recipe/{recipeId}") }
-                val editor: com.quotafit.app.ui.viewmodels.food.EditRecipeViewModel = hiltViewModel(editorEntry)
+                val editor: com.quotafit.app.ui.viewmodels.food.EditRecipeViewModel = koinViewModel(viewModelStoreOwner = editorEntry)
                 AddFoodScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToCreateFood = { id -> navController.navigate("create_food?productId=$id") },
@@ -281,9 +281,9 @@ fun AppNavigation(
 
             composable("select_ingredient?selectedWeights={selectedWeights}") { backStackEntry ->
                 val dishEntry = remember(backStackEntry) { navController.getBackStackEntry("dish_management?tab={tab}") }
-                val draft: CreateDishViewModel = hiltViewModel(dishEntry)
+                val draft: CreateDishViewModel = koinViewModel(viewModelStoreOwner = dishEntry)
                 val selectedWeightsMap = draft.ingredients.associate { it.productId to it.weightGrams }
-                val viewModel: AddFoodViewModel = hiltViewModel()
+                val viewModel: AddFoodViewModel = koinViewModel()
 
                 AddFoodScreen(
                     onNavigateBack = { navController.popBackStack() },
@@ -310,7 +310,7 @@ fun AppNavigation(
                 )
             ) { portionEntry ->
                 val dishEntry = remember(portionEntry) { navController.getBackStackEntry("dish_management?tab={tab}") }
-                val draft: CreateDishViewModel = hiltViewModel(dishEntry)
+                val draft: CreateDishViewModel = koinViewModel(viewModelStoreOwner = dishEntry)
                 SetPortionScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onConfirmSelection = { prodId, servings ->
@@ -337,7 +337,7 @@ fun AppNavigation(
                     remember(backStackEntry) { navController.previousBackStackEntry }
 
                 if (previousEntry != null) {
-                    val sharedViewModel: AddFoodViewModel = hiltViewModel(previousEntry)
+                    val sharedViewModel: AddFoodViewModel = koinViewModel(viewModelStoreOwner = previousEntry)
 
                     LogMealScreen(
                         onNavigateBack = { navController.popBackStack() },

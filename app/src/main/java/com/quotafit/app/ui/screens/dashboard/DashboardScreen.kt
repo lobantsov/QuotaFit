@@ -37,7 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.screens.weight.WeightDashboardCard
@@ -52,8 +52,8 @@ fun DashboardScreen(
     onNavigateToAddFood: (Long) -> Unit,
     onNavigateToWater: () -> Unit,
     onNavigateToWeight: () -> Unit,
-    viewModel: DashboardViewModel = hiltViewModel(),
-    weightViewModel: com.quotafit.app.ui.viewmodels.weight.WeightViewModel = hiltViewModel(),
+    viewModel: DashboardViewModel = koinViewModel(),
+    weightViewModel: com.quotafit.app.ui.viewmodels.weight.WeightViewModel = koinViewModel(),
     workoutCard: @Composable () -> Unit = {}
 ) {
     val date by viewModel.selectedDate.collectAsState()

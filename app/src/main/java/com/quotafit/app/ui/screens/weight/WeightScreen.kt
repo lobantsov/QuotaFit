@@ -21,7 +21,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.domain.model.*
 import com.quotafit.app.ui.components.QuotaFitTextField
@@ -59,7 +59,7 @@ private fun weightNumber(value: Double) = stringResource(R.string.weight_number,
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WeightScreen(onBack: () -> Unit, viewModel: WeightViewModel = hiltViewModel()) {
+fun WeightScreen(onBack: () -> Unit, viewModel: WeightViewModel = koinViewModel()) {
     val entries by viewModel.history.collectAsState()
     val profile by viewModel.profileWeight.collectAsState()
     val goal by viewModel.goal.collectAsState()
@@ -239,7 +239,7 @@ private fun WeightHistoryCard(entry: WeightEntry, enabled: Boolean, onClick: () 
 }
 
 @Composable
-fun WeightDashboardCard(onClick: () -> Unit, viewModel: WeightViewModel = hiltViewModel()) {
+fun WeightDashboardCard(onClick: () -> Unit, viewModel: WeightViewModel = koinViewModel()) {
     val entries by viewModel.history.collectAsState()
     val profile by viewModel.profileWeight.collectAsState()
     val latest = entries.firstOrNull()?.log

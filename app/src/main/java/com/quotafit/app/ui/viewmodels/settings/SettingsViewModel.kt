@@ -11,16 +11,13 @@ import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.data.local.entity.UserEntity
 import com.quotafit.app.domain.repository.UserRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class SettingsViewModel @Inject constructor(
+class SettingsViewModel(
     private val repository: UserRepository,
     private val appPreferences: AppPreferencesRepository
 ) : ViewModel() {

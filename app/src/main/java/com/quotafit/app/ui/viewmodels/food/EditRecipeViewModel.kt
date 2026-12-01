@@ -9,14 +9,11 @@ import com.quotafit.app.domain.model.Recipe
 import com.quotafit.app.domain.model.RecipeIngredient
 import com.quotafit.app.domain.repository.DishRepository
 import com.quotafit.app.domain.repository.ProductRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class EditRecipeViewModel @Inject constructor(
+class EditRecipeViewModel(
     private val dishes: DishRepository,
     private val products: ProductRepository,
     savedStateHandle: SavedStateHandle

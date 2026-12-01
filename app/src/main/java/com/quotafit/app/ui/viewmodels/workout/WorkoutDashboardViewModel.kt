@@ -3,7 +3,6 @@ package com.quotafit.app.ui.viewmodels.workout
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.domain.repository.WorkoutRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -11,7 +10,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
 
 data class ActiveWorkoutSummary(
     val sessionId: Long,
@@ -21,8 +19,7 @@ data class ActiveWorkoutSummary(
     val plannedSets: Int
 )
 
-@HiltViewModel
-class WorkoutDashboardViewModel @Inject constructor(
+class WorkoutDashboardViewModel(
     repository: WorkoutRepository
 ) : ViewModel() {
     @OptIn(ExperimentalCoroutinesApi::class)

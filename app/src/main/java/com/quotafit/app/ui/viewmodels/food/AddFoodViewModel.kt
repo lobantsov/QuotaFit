@@ -11,14 +11,11 @@ import androidx.compose.runtime.*
 import com.quotafit.app.R
 import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.utils.DateUtils
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-    @HiltViewModel
-class AddFoodViewModel @Inject constructor(
+class AddFoodViewModel(
     private val productRepository: ProductRepository,
     private val productDao: ProductDao,
     private val mealLogDao: MealLogDao,

@@ -9,14 +9,11 @@ import com.quotafit.app.data.repository.WeightRepository
 import com.quotafit.app.domain.model.BodyMeasure
 import com.quotafit.app.domain.model.WeightEntry
 import com.quotafit.app.utils.InputValues
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class WeightViewModel @Inject constructor(
+class WeightViewModel(
     private val repository: WeightRepository,
     private val preferences: AppPreferencesRepository,
     private val clock: kotlin.time.Clock = kotlin.time.Clock.System

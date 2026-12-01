@@ -18,7 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.SelectionMark
@@ -34,7 +34,7 @@ fun AddWaterScreen(
     onNavigateBack: () -> Unit,
     selectedDateMillis: Long,
     editingLogId: Long? = null,
-    viewModel: AddWaterViewModel = hiltViewModel()
+    viewModel: AddWaterViewModel = koinViewModel()
 ) {
     val amountMl by viewModel.amountMl.collectAsState()
     val selectedTime by viewModel.selectedTime.collectAsState()

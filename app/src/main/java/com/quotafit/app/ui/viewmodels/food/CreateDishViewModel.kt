@@ -9,14 +9,11 @@ import com.quotafit.app.domain.model.RecipeIngredient
 import com.quotafit.app.domain.usecase.CreateDishUseCase
 import com.quotafit.app.domain.usecase.GetRecipeWithIngredientsUseCase
 import com.quotafit.app.domain.repository.ProductRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class CreateDishViewModel @Inject constructor(
+class CreateDishViewModel(
     private val createDishUseCase: CreateDishUseCase,
     private val getRecipeWithIngredientsUseCase: GetRecipeWithIngredientsUseCase,
     private val productRepository: ProductRepository,

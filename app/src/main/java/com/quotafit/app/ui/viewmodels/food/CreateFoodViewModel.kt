@@ -9,14 +9,11 @@ import androidx.lifecycle.viewModelScope
 import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.utils.NutritionFormat
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class CreateFoodViewModel @Inject constructor(
+class CreateFoodViewModel(
     private val productRepository: ProductRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {

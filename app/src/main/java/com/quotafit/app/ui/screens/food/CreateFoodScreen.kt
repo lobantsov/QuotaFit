@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun CreateFoodScreen(
     onNavigateBack: () -> Unit,
-    viewModel: CreateFoodViewModel = hiltViewModel()
+    viewModel: CreateFoodViewModel = koinViewModel()
 ) {
     LaunchedEffect(key1 = true) {
         viewModel.saveSuccess.collectLatest { success ->

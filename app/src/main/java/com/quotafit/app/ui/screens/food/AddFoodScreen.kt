@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.ui.components.*
@@ -36,8 +36,8 @@ fun AddFoodScreen(
     onNavigateToLogMeal: () -> Unit,
     onNavigateToQuickAdd: () -> Unit,
     onNavigateToDishManagement: () -> Unit,
-    viewModel: AddFoodViewModel = hiltViewModel(),
-    logDishPortionViewModel: LogDishPortionViewModel = hiltViewModel(),
+    viewModel: AddFoodViewModel = koinViewModel(),
+    logDishPortionViewModel: LogDishPortionViewModel = koinViewModel(),
     isIngredientSelection: Boolean = false,
     initialDateMillis: Long = -1L,
     initialTime: String? = null,

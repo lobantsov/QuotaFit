@@ -8,19 +8,16 @@ import androidx.lifecycle.viewModelScope
 import com.quotafit.app.domain.model.Dish
 import com.quotafit.app.domain.usecase.GetAvailableDishesUseCase
 import com.quotafit.app.domain.usecase.LogDishPortionUseCase
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 import com.quotafit.app.R
 import com.quotafit.app.utils.InputValues
 import kotlinx.coroutines.CancellationException
 
-@HiltViewModel
-class LogDishPortionViewModel @Inject constructor(
+class LogDishPortionViewModel(
     private val getAvailableDishesUseCase: GetAvailableDishesUseCase,
     private val logDishPortionUseCase: LogDishPortionUseCase,
     private val deleteDishUseCase: com.quotafit.app.domain.usecase.DeleteDishUseCase,

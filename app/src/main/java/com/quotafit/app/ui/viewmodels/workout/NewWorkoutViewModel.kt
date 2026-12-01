@@ -11,10 +11,8 @@ import com.quotafit.app.domain.model.PlannedExercise
 import com.quotafit.app.domain.model.WorkoutLimits
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.usecase.StartWorkoutSessionUseCase
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class PlanItem(
     val exerciseId: Long,
@@ -24,8 +22,7 @@ data class PlanItem(
     val workingWeight: Double? = null
 )
 
-@HiltViewModel
-class NewWorkoutViewModel @Inject constructor(
+class NewWorkoutViewModel(
     private val repository: WorkoutRepository,
     private val startWorkout: StartWorkoutSessionUseCase
 ) : ViewModel() {

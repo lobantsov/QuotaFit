@@ -8,14 +8,11 @@ import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.domain.model.NutritionTargets
 import com.quotafit.app.domain.usecase.GetNutritionTargetsUseCase
 import com.quotafit.app.utils.NutritionFormat
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class EditTargetViewModel @Inject constructor(
+class EditTargetViewModel(
     private val preferences: AppPreferencesRepository,
     private val targets: GetNutritionTargetsUseCase
 ) : ViewModel() {

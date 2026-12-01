@@ -7,7 +7,6 @@ import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.domain.model.WaterVolumeCycle
 import com.quotafit.app.domain.repository.UserRepository
 import com.quotafit.app.domain.repository.WaterRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -16,10 +15,8 @@ import com.quotafit.app.utils.DateUtils
 import com.quotafit.app.ui.viewmodels.food.NutritionAmounts
 import com.quotafit.app.ui.viewmodels.food.buildMealGroups
 import com.quotafit.app.ui.viewmodels.food.sumNutrition
-import javax.inject.Inject
 
-@HiltViewModel
-class DashboardViewModel @Inject constructor(
+class DashboardViewModel(
     private val userRepository: UserRepository,
     private val productDao: ProductDao,
     private val waterRepository: WaterRepository,

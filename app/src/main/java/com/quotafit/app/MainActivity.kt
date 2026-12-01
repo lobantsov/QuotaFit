@@ -8,22 +8,17 @@ import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.ui.navigation.AppNavigation
 import com.quotafit.app.ui.theme.QuotaFitTheme
 import com.quotafit.app.utils.DebugDbInitializer
-import jakarta.inject.Inject
+import org.koin.android.ext.android.inject
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.quotafit.app.widget.WidgetLaunch
-import dagger.hilt.android.AndroidEntryPoint
 
-@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
-    @Inject
-    lateinit var appPreferences: AppPreferencesRepository
-
-    @Inject
-    lateinit var debugDbInitializer: DebugDbInitializer
+    private val appPreferences: AppPreferencesRepository by inject()
+    private val debugDbInitializer: DebugDbInitializer by inject()
 
     /** Screen a home-screen widget asked for (add food, water), opened over the dashboard. */
     private var widgetRoute by mutableStateOf<String?>(null)

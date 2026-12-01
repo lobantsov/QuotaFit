@@ -12,15 +12,12 @@ import com.quotafit.app.data.backup.BackupError
 import com.quotafit.app.data.backup.BackupException
 import com.quotafit.app.domain.repository.AppRestarter
 import com.quotafit.app.domain.repository.DataBackupRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.quotafit.app.utils.DateUtils
 import kotlinx.datetime.LocalDate
-import javax.inject.Inject
 
-@HiltViewModel
-class DataBackupViewModel @Inject constructor(
+class DataBackupViewModel(
     private val repository: DataBackupRepository,
     private val restarter: AppRestarter
 ) : ViewModel() {

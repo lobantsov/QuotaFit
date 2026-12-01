@@ -18,7 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.viewmodels.food.FoodDetailViewModel
@@ -38,7 +38,7 @@ fun FoodDetailScreen(
     onAddFoodToMeal: (Long, String, List<Long>) -> Unit,
     onEditMeal: (Long, String, List<Long>) -> Unit,
     onEditQuickMacro: (Long) -> Unit,
-    viewModel: FoodDetailViewModel = hiltViewModel(),
+    viewModel: FoodDetailViewModel = koinViewModel(),
     onNavigateToSettings: (() -> Unit)? = null,
     initialDateMillis: Long = -1L
 ) {
