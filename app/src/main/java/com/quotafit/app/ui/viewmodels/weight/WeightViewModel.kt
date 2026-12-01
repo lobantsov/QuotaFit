@@ -50,11 +50,11 @@ class WeightViewModel @Inject constructor(
     }
 
     private fun openForm(entry: WeightEntry?) {
-        val local = InputValues.local(entry?.log?.timestamp ?: clock.now().toEpochMilliseconds())
+        val shown = entry?.log?.timestamp ?: clock.now().toEpochMilliseconds()
         editingId = entry?.log?.id ?: 0L
         weight = entry?.log?.weightKg?.toString() ?: ""
-        date = local.format(InputValues.dateFormat)
-        time = local.format(InputValues.timeFormat)
+        date = InputValues.dateText(shown)
+        time = InputValues.timeText(shown)
         measurements.clear()
         BodyMeasure.entries.forEach { measurements[it] = entry?.measurements?.get(it.name)?.toString() ?: "" }
         error = null

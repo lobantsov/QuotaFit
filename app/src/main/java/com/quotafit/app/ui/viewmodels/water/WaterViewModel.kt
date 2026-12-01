@@ -8,8 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
 import javax.inject.Inject
 
 data class WaterHistoryItem(
@@ -21,10 +20,11 @@ data class WaterHistoryItem(
 
 @HiltViewModel
 class WaterViewModel @Inject constructor(
-    private val waterRepository: WaterRepository
+    private val waterRepository: WaterRepository,
+    private val clock: kotlin.time.Clock = kotlin.time.Clock.System
 ) : ViewModel() {
 
-    private val _selectedDate = MutableStateFlow(LocalDate.now())
+    private val _selectedDate = MutableStateFlow(DateUtils.today(clock))
     val selectedDate = _selectedDate.asStateFlow()
 
     private val _targetWaterMl = MutableStateFlow(com.quotafit.app.domain.model.WaterGoal.DEFAULT_ML)
@@ -32,7 +32,7 @@ class WaterViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val waterLogs = _selectedDate.flatMapLatest { date ->
-        val timestamp = date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val timestamp = DateUtils.getStartOfDay(date)
         waterRepository.getWaterLogsForDay(timestamp)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 

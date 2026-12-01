@@ -42,9 +42,8 @@ import com.quotafit.app.R
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.screens.weight.WeightDashboardCard
 import com.quotafit.app.ui.viewmodels.dashboard.DashboardViewModel
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import com.quotafit.app.ui.format.DateFormatting
+import com.quotafit.app.utils.DateUtils
 import java.util.Locale
 
 @Composable
@@ -69,7 +68,7 @@ fun DashboardScreen(
     val water by viewModel.consumedWater.collectAsState()
     val waterTarget by viewModel.targetWater.collectAsState()
     val quickWater by viewModel.currentQuickWaterAmount.collectAsState()
-    val timestamp = date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    val timestamp = DateUtils.getStartOfDay(date)
 
     Scaffold(topBar = { NutritionTopBar(stringResource(R.string.dashboard_title), onProfile = onNavigateToSettings) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -78,9 +77,9 @@ fun DashboardScreen(
                 Text(stringResource(R.string.design_nutrition_plan).uppercase(), fontSize = 11.sp, lineHeight = 15.sp,
                     letterSpacing = 1.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (date == LocalDate.now()) stringResource(R.string.design_today_date,
-                        date.format(DateTimeFormatter.ofPattern("d MMMM", Locale.getDefault())))
-                        else date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.getDefault())),
+                    Text(if (date == DateUtils.today()) stringResource(R.string.design_today_date,
+                        DateFormatting.dayMonth(date, Locale.getDefault()))
+                        else DateFormatting.dayMonthYear(date, Locale.getDefault()),
                         style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
 
                 }

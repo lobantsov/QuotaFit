@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.IOException
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 @ExperimentalCoroutinesApi
 @RunWith(RobolectricTestRunner::class)
@@ -32,7 +32,7 @@ class DataBackupViewModelTest {
 
     @Test
     fun `file name contains date`() {
-        assertEquals("quotafit-backup-2026-12-01.zip", vm.suggestedFileName(LocalDate.of(2026, 12, 1)))
+        assertEquals("quotafit-backup-2026-12-01.zip", vm.suggestedFileName(LocalDate(2026, 12, 1)))
     }
 
     @Test

@@ -12,7 +12,6 @@ import com.quotafit.app.R
 import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.utils.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.util.Calendar
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -199,13 +198,8 @@ class AddFoodViewModel @Inject constructor(
             val hour = timeParts.getOrNull(0)?.toIntOrNull() ?: 0
             val minute = timeParts.getOrNull(1)?.toIntOrNull() ?: 0
 
-            val calendar = DateUtils.getCalendarWithTime(hour, minute)
-            if (dateMillis != -1L) {
-                val dateCal = Calendar.getInstance().apply { timeInMillis = dateMillis }
-                calendar.set(Calendar.YEAR, dateCal.get(Calendar.YEAR))
-                calendar.set(Calendar.DAY_OF_YEAR, dateCal.get(Calendar.DAY_OF_YEAR))
-            }
-            val targetTimestamp = calendar.timeInMillis
+            val day = if (dateMillis != -1L) DateUtils.toLocalDate(dateMillis) else DateUtils.today(clock)
+            val targetTimestamp = DateUtils.atTime(day, hour, minute)
 
             val logsToSave = _selectedProducts.value.mapNotNull { (productId, servings) ->
                 if (!servings.isFinite() || servings <= 0.0) return@mapNotNull null
@@ -265,16 +259,8 @@ class AddFoodViewModel @Inject constructor(
             if (logId != null) {
                 val existingLog = productDao.getMealLogById(logId)
                 if (existingLog != null) {
-                    val calendar = DateUtils.getCalendarWithTime(hour, minute).apply {
-                        timeInMillis = existingLog.timestamp
-                        set(Calendar.HOUR_OF_DAY, hour)
-                        set(Calendar.MINUTE, minute)
-                        set(Calendar.SECOND, 0)
-                        set(Calendar.MILLISECOND, 0)
-                    }
-
                     val updatedLog = existingLog.copy(
-                        timestamp = calendar.timeInMillis,
+                        timestamp = DateUtils.atTime(DateUtils.toLocalDate(existingLog.timestamp), hour, minute),
                         customCalories = cal,
                         customProteins = p,
                         customFats = f,
@@ -291,15 +277,10 @@ class AddFoodViewModel @Inject constructor(
                     return@launch
                 }
             } else {
-                val calendar = DateUtils.getCalendarWithTime(hour, minute)
-                if (dateMillis >= 0) {
-                    val chosen = Calendar.getInstance().apply { timeInMillis = dateMillis }
-                    calendar.set(Calendar.YEAR, chosen.get(Calendar.YEAR))
-                    calendar.set(Calendar.DAY_OF_YEAR, chosen.get(Calendar.DAY_OF_YEAR))
-                }
+                val day = if (dateMillis >= 0) DateUtils.toLocalDate(dateMillis) else DateUtils.today(clock)
 
                 val newLog = MealLogEntity(
-                    timestamp = calendar.timeInMillis,
+                    timestamp = DateUtils.atTime(day, hour, minute),
                     weightGrams = 1.0,
                     productId = null,
                     recipeId = null,

@@ -22,9 +22,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.viewmodels.food.FoodDetailViewModel
-import java.time.*
-import java.time.format.DateTimeFormatter
-import java.time.temporal.TemporalAdjusters
+import com.quotafit.app.ui.format.DateFormatting
+import com.quotafit.app.utils.DateUtils
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,9 +48,9 @@ fun FoodDetailScreen(
     val summary by viewModel.dailyNutritionSummary.collectAsState()
     val mealGroups by viewModel.mealGroupsUiList.collectAsState()
     LaunchedEffect(initialDateMillis) {
-        if (initialDateMillis >= 0) viewModel.setSelectedDate(Instant.ofEpochMilli(initialDateMillis).atZone(ZoneId.systemDefault()).toLocalDate())
+        if (initialDateMillis >= 0) viewModel.setSelectedDate(DateUtils.toLocalDate(initialDateMillis))
     }
-    val timestamp = selectedDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    val timestamp = DateUtils.getStartOfDay(selectedDate)
     var revealedGroup by remember(selectedDate) { mutableStateOf<String?>(null) }
     Scaffold(topBar = {
         NutritionTopBar(stringResource(R.string.food_detail_title),
@@ -63,7 +65,7 @@ fun FoodDetailScreen(
                         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Default.CalendarToday, null, Modifier.size(18.dp), tint = NutritionColors.DeepGreen)
-                            Text(selectedDate.format(DateTimeFormatter.ofPattern("d MMMM, EEE", Locale.getDefault())), fontWeight = FontWeight.SemiBold)
+                            Text(DateFormatting.dayMonthWeekday(selectedDate, Locale.getDefault()), fontWeight = FontWeight.SemiBold)
                             Icon(Icons.Default.ExpandMore, null, Modifier.size(18.dp))
                         }
                     }
@@ -135,13 +137,13 @@ fun FoodDetailScreen(
         }
     }
     if (showCalendar) {
-        val state = rememberDatePickerState(initialSelectedDateMillis = selectedDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+        val state = rememberDatePickerState(initialSelectedDateMillis = DateUtils.utcDateMillis(selectedDate),
             selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long) = Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate() <= LocalDate.now()
+                override fun isSelectableDate(utcTimeMillis: Long) = DateUtils.fromUtcDateMillis(utcTimeMillis) <= DateUtils.today()
             })
         DatePickerDialog(onDismissRequest = { showCalendar = false }, confirmButton = {
             TextButton(enabled = state.selectedDateMillis != null, onClick = {
-                state.selectedDateMillis?.let { viewModel.setSelectedDate(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
+                state.selectedDateMillis?.let { viewModel.setSelectedDate(DateUtils.fromUtcDateMillis(it)) }
                 showCalendar = false
             }) { Text(stringResource(R.string.done)) }
         }, dismissButton = { TextButton(onClick = { showCalendar = false }) { Text(stringResource(R.string.action_cancel)) } }) {
@@ -164,28 +166,27 @@ private fun DiaryMacro(label: String, value: Double, target: Double, color: andr
 
 @Composable
 private fun NutritionWeek(selected: LocalDate, hasEntries: Boolean, onDate: (LocalDate) -> Unit) {
-    val firstMonday = LocalDate.of(1970, 1, 5)
-    val lastMonday = LocalDate.now().with(TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
-    val lastPage = java.time.temporal.ChronoUnit.WEEKS.between(firstMonday, lastMonday).toInt()
-    val selectedPage = java.time.temporal.ChronoUnit.WEEKS.between(firstMonday,
-        selected.with(TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))).toInt().coerceIn(0, lastPage)
+    val firstMonday = LocalDate(1970, 1, 5)
+    val today = DateUtils.today()
+    val lastPage = DateUtils.weeksBetween(firstMonday, DateUtils.startOfWeek(today))
+    val selectedPage = DateUtils.weeksBetween(firstMonday, DateUtils.startOfWeek(selected)).coerceIn(0, lastPage)
     val pager = rememberPagerState(initialPage = selectedPage, pageCount = { lastPage + 1 })
     LaunchedEffect(selected) { if (pager.currentPage != selectedPage) pager.scrollToPage(selectedPage) }
     HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().testTag("nutrition_week"), key = { it }) { page ->
-      val monday = firstMonday.plusWeeks(page.toLong())
+      val monday = firstMonday.plus(page * 7, DateTimeUnit.DAY)
       Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         repeat(7) { offset ->
-            val date = monday.plusDays(offset.toLong())
+            val date = monday.plus(offset, DateTimeUnit.DAY)
             val active = date == selected
-            val future = date > LocalDate.now()
+            val future = date > today
             Surface(onClick = { onDate(date) }, enabled = !future, shape = RoundedCornerShape(16.dp),
                 color = if (active) NutritionColors.DeepGreen else MaterialTheme.colorScheme.surface,
                 contentColor = if (active) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = if (future) 0.35f else 1f),
                 shadowElevation = if (active) 2.dp else 0.dp, modifier = Modifier.weight(1f)) {
                 Column(Modifier.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(date.format(DateTimeFormatter.ofPattern("EE", Locale.getDefault())), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 1)
-                    Text("${date.dayOfMonth}", fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
+                    Text(DateFormatting.shortWeekday(date, Locale.getDefault()), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 1)
+                    Text("${date.day}", fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
                     Text(if (active && hasEntries) "•" else " ", fontSize = 14.sp, lineHeight = 18.sp)
                 }
             }

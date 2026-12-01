@@ -27,7 +27,9 @@ import com.quotafit.app.domain.model.*
 import com.quotafit.app.ui.components.QuotaFitTextField
 import com.quotafit.app.ui.viewmodels.weight.WeightViewModel
 import com.quotafit.app.utils.InputValues
-import java.time.LocalDate
+import com.quotafit.app.utils.DateUtils
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
 import kotlin.math.abs
 
 internal val WeightPurple = Color(0xFF7950FF)
@@ -43,11 +45,12 @@ internal fun BodyMeasure.labelRes() = when (this) {
 
 @Composable
 internal fun weightDate(timestamp: Long): String {
-    val date = InputValues.local(timestamp).toLocalDate()
+    val date = DateUtils.toLocalDate(timestamp)
+    val today = DateUtils.today()
     return when (date) {
-        LocalDate.now() -> stringResource(R.string.weight_today)
-        LocalDate.now().minusDays(1) -> stringResource(R.string.weight_yesterday)
-        else -> date.format(InputValues.dateFormat)
+        today -> stringResource(R.string.weight_today)
+        today.minus(1, DateTimeUnit.DAY) -> stringResource(R.string.weight_yesterday)
+        else -> InputValues.dateText(date)
     }
 }
 
@@ -172,7 +175,7 @@ private fun WeightSummary(current: Double?, entries: List<WeightEntry>, goal: Do
             }
             val latest = entries.firstOrNull()?.log
             Text(if (latest != null) stringResource(R.string.weight_updated,
-                weightDate(latest.timestamp), InputValues.local(latest.timestamp).format(InputValues.timeFormat))
+                weightDate(latest.timestamp), InputValues.timeText(latest.timestamp))
                 else stringResource(R.string.weight_no_recent_entry), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -212,7 +215,7 @@ private fun WeightHistoryCard(entry: WeightEntry, enabled: Boolean, onClick: () 
                 Spacer(Modifier.weight(1f))
                 Column(horizontalAlignment = Alignment.End) {
                     Text(weightDate(entry.log.timestamp), fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                    Text(InputValues.local(entry.log.timestamp).format(InputValues.timeFormat), fontSize = 10.sp,
+                    Text(InputValues.timeText(entry.log.timestamp), fontSize = 10.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

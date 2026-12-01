@@ -60,7 +60,7 @@ class SettingsViewModelTest {
         var saved = false
         vm.saveProfile("Test", "Male", "180", "80", "Medium", "Maintain", "15.06.1995", "System", "System") { saved = true }
         assertTrue(saved)
-        assertEquals("15.06.1995", InputValues.local(captured.captured.birthDateTimestamp).format(InputValues.dateFormat))
+        assertEquals("15.06.1995", InputValues.dateText(captured.captured.birthDateTimestamp))
         assertEquals(80f, captured.captured.currentWeightKg)
         assertNull(vm.error)
     }

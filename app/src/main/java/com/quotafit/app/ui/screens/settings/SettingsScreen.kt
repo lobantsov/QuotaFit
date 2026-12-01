@@ -83,7 +83,7 @@ fun SettingsScreen(
 
     LaunchedEffect(user) {
         user?.let {
-            birthDateInput = com.quotafit.app.utils.InputValues.local(it.birthDateTimestamp).format(com.quotafit.app.utils.InputValues.dateFormat)
+            birthDateInput = com.quotafit.app.utils.InputValues.dateText(it.birthDateTimestamp)
             nameInput = it.name
             genderInput = it.gender
             heightInput = it.heightCm.toString()

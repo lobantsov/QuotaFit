@@ -47,7 +47,7 @@ class OnboardingViewModelTest {
         viewModel.saveProfile { finished = true }
         assertFalse(finished)
         assertTrue(viewModel.saving)
-        assertEquals("29.02.2000", InputValues.local(saved.captured.birthDateTimestamp).format(InputValues.dateFormat))
+        assertEquals("29.02.2000", InputValues.dateText(saved.captured.birthDateTimestamp))
         gate.complete(Unit)
         assertTrue(finished)
         assertFalse(viewModel.saving)

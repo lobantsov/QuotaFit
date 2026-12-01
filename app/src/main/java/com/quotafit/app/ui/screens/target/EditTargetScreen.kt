@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.sp
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.viewmodels.target.EditTargetViewModel
-import java.time.LocalTime
 import com.quotafit.app.utils.NutritionFormat
 
 @Composable

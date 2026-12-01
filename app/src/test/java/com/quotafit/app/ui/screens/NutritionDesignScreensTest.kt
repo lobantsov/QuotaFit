@@ -27,7 +27,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.time.LocalDate
+import com.quotafit.app.utils.DateUtils
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -52,7 +55,7 @@ class NutritionDesignScreensTest {
     @Test
     fun `diary card opens existing meal and add button preserves selected date`() {
         val vm = mockk<FoodDetailViewModel>(relaxed = true)
-        val date = LocalDate.now().minusDays(1)
+        val date = DateUtils.today().minus(1, DateTimeUnit.DAY)
         every { vm.selectedDate } returns MutableStateFlow(date)
         every { vm.dailyNutritionSummary } returns MutableStateFlow(DailyNutritionSummary(consumedCalories = 1449.6, consumedProtein = 95.44, consumedFats = 48.0, consumedCarbs = 160.05, targetCalories = 2100, targetProtein = 158.0, targetFats = 70.0, targetCarbs = 210.0))
         every { vm.mealGroupsUiList } returns MutableStateFlow(listOf(group))
@@ -70,7 +73,7 @@ class NutritionDesignScreensTest {
         compose.onNodeWithText("Ж: 14,0г").assertIsDisplayed()
         compose.onNodeWithText("В: 68,3г").assertIsDisplayed()
         compose.onNodeWithText(text(R.string.design_add_meal_record)).assertIsDisplayed().performClick()
-        assertEquals(date.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), addedDate)
+        assertEquals(DateUtils.getStartOfDay(date), addedDate)
         compose.onNodeWithText("14:30").performScrollTo().performClick()
         assertEquals(listOf(5L), edited)
         compose.onNodeWithText("14:30").performTouchInput { swipeLeft() }
@@ -81,8 +84,8 @@ class NutritionDesignScreensTest {
         coVerify(exactly = 0) { vm.deleteMealGroups(any()) }
         compose.onNodeWithTag("nutrition_week").performScrollTo().performTouchInput { swipeRight() }
         compose.waitForIdle()
-        val previousMonday = date.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).minusWeeks(1)
-        compose.onNodeWithText(previousMonday.dayOfMonth.toString()).performClick()
+        val previousMonday = DateUtils.startOfWeek(date).minus(7, DateTimeUnit.DAY)
+        compose.onNodeWithText(previousMonday.day.toString()).performClick()
         verify { vm.setSelectedDate(previousMonday) }
 
     }
@@ -154,7 +157,7 @@ class NutritionDesignScreensTest {
     @Test
     fun `dashboard combined nutrition card opens displayed date without meal shortcuts`() {
         val vm = mockk<DashboardViewModel>(relaxed = true)
-        val date = LocalDate.now().minusDays(1)
+        val date = DateUtils.today().minus(1, DateTimeUnit.DAY)
         every { vm.selectedDate } returns MutableStateFlow(date)
         every { vm.consumedCalories } returns MutableStateFlow(1449.6)
         every { vm.targetCalories } returns MutableStateFlow(2100)
@@ -178,7 +181,7 @@ class NutritionDesignScreensTest {
         export("dashboard")
         compose.onNodeWithContentDescription(text(R.string.design_previous_day)).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.design_day_calories)).assertIsDisplayed().performClick()
-        val timestamp = date.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val timestamp = DateUtils.getStartOfDay(date)
         assertEquals(timestamp, openedDate)
         compose.onNodeWithText(text(R.string.design_quick_actions)).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.design_recent_meals)).assertDoesNotExist()
@@ -191,7 +194,7 @@ class NutritionDesignScreensTest {
     @Test
     fun `water button swipes volume`() {
         val vm = mockk<DashboardViewModel>(relaxed = true)
-        every { vm.selectedDate } returns MutableStateFlow(LocalDate.now())
+        every { vm.selectedDate } returns MutableStateFlow(DateUtils.today())
         every { vm.consumedCalories } returns MutableStateFlow(0.0)
         every { vm.targetCalories } returns MutableStateFlow(2000)
         every { vm.consumedProtein } returns MutableStateFlow(0.0)

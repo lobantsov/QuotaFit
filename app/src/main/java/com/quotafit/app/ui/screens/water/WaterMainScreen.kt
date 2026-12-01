@@ -29,7 +29,7 @@ import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitWeekCalendar
 import com.quotafit.app.ui.viewmodels.water.WaterHistoryItem
 import com.quotafit.app.ui.viewmodels.water.WaterViewModel
-import java.time.ZoneId
+import com.quotafit.app.utils.DateUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,7 +65,7 @@ fun WaterMainScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    val timestamp = selectedDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    val timestamp = DateUtils.getStartOfDay(selectedDate)
                     onNavigateToAddWater(timestamp)
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
@@ -161,7 +161,7 @@ fun WaterMainScreen(
                     WaterHistoryItemRow(
                         item = item,
                         onClick = {
-                            val timestamp = selectedDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                            val timestamp = DateUtils.getStartOfDay(selectedDate)
                             onNavigateToEditWater(item.id, timestamp)
                         }
                     )

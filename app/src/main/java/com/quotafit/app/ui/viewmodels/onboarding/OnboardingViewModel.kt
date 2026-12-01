@@ -11,7 +11,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import java.time.ZoneId
 import javax.inject.Inject
 
 @HiltViewModel
@@ -38,7 +37,7 @@ class OnboardingViewModel @Inject constructor(private val userRepository: UserRe
             return
         }
         val user = UserEntity(1, name.value.trim(), gender.value,
-            dob.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+            com.quotafit.app.utils.DateUtils.getStartOfDay(dob),
             height.toFloat(), weight.toFloat(), activityLevel.value, goal.value)
         saving = true
         error = null

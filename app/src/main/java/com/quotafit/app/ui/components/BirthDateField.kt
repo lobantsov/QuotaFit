@@ -14,9 +14,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.*
 import com.quotafit.app.R
 import com.quotafit.app.utils.InputValues
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
+import com.quotafit.app.utils.DateUtils
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
 
 internal fun birthDateDigits(value: String): String = value.filter { it in '0'..'9' }.take(8)
 
@@ -47,7 +47,7 @@ fun BirthDateField(value: String, onValueChange: (String) -> Unit, modifier: Mod
     var showCalendar by rememberSaveable { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
     val digits = birthDateDigits(value)
-    val today = LocalDate.now()
+    val today = DateUtils.today()
     val invalid = digits.length == 8 && InputValues.birthDate(formatBirthDateDigits(digits), today) == null
 
     OutlinedTextField(
@@ -71,14 +71,14 @@ fun BirthDateField(value: String, onValueChange: (String) -> Unit, modifier: Mod
     if (showCalendar) {
         // Material DatePicker represents calendar dates at midnight UTC, independently of the device zone.
         val selected = InputValues.birthDate(value, today)
-        val earliest = today.minusYears(130)
+        val earliest = today.minus(130, DateTimeUnit.YEAR)
         val picker = rememberDatePickerState(
-            initialSelectedDateMillis = selected?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
-            initialDisplayedMonthMillis = (selected ?: today.minusYears(21)).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            initialSelectedDateMillis = selected?.let(DateUtils::utcDateMillis),
+            initialDisplayedMonthMillis = DateUtils.utcDateMillis(selected ?: today.minus(21, DateTimeUnit.YEAR)),
             yearRange = earliest.year..today.year,
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                    val date = Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate()
+                    val date = DateUtils.fromUtcDateMillis(utcTimeMillis)
                     return date >= earliest && date < today
                 }
             }
@@ -88,8 +88,7 @@ fun BirthDateField(value: String, onValueChange: (String) -> Unit, modifier: Mod
             confirmButton = {
                 TextButton(enabled = picker.selectedDateMillis != null, onClick = {
                     picker.selectedDateMillis?.let {
-                        val date = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                        onValueChange(date.format(InputValues.dateFormat))
+                        onValueChange(InputValues.dateText(DateUtils.fromUtcDateMillis(it)))
                     }
                     showCalendar = false
                 }) { Text(stringResource(R.string.done)) }

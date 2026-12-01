@@ -25,7 +25,7 @@ import com.quotafit.app.R
 import com.quotafit.app.domain.model.BodyMeasure
 import com.quotafit.app.ui.viewmodels.weight.WeightViewModel
 import com.quotafit.app.utils.InputValues
-import java.time.*
+import com.quotafit.app.utils.DateUtils
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -147,17 +147,17 @@ private fun EntryDateTime(date: String, onDate: (String) -> Unit, time: String, 
         }
     }
     if (calendar) {
-        val initial = InputValues.date(date) ?: LocalDate.now()
+        val initial = InputValues.date(date) ?: DateUtils.today()
         val state = rememberDatePickerState(
-            initialSelectedDateMillis = initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-            yearRange = 1970..LocalDate.now().year,
+            initialSelectedDateMillis = DateUtils.utcDateMillis(initial),
+            yearRange = 1970..DateUtils.today().year,
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long) =
-                    Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate() <= LocalDate.now()
+                    DateUtils.fromUtcDateMillis(utcTimeMillis) <= DateUtils.today()
             })
         DatePickerDialog(onDismissRequest = { calendar = false },
             confirmButton = { TextButton(enabled = state.selectedDateMillis != null, onClick = {
-                state.selectedDateMillis?.let { onDate(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().format(InputValues.dateFormat)) }
+                state.selectedDateMillis?.let { onDate(InputValues.dateText(DateUtils.fromUtcDateMillis(it))) }
                 calendar = false
             }) { Text(stringResource(R.string.done)) } },
             dismissButton = { TextButton(onClick = { calendar = false }) { Text(stringResource(R.string.action_cancel)) } }) {
@@ -165,7 +165,7 @@ private fun EntryDateTime(date: String, onDate: (String) -> Unit, time: String, 
         }
     }
     if (clock) {
-        val selected = runCatching { LocalTime.parse(time, InputValues.timeFormat) }.getOrDefault(LocalTime.now())
+        val selected = InputValues.time(time) ?: DateUtils.local(kotlin.time.Clock.System.now().toEpochMilliseconds()).time
         val state = rememberTimePickerState(initialHour = selected.hour, initialMinute = selected.minute, is24Hour = true)
         AlertDialog(onDismissRequest = { clock = false },
             text = { TimePicker(state) },

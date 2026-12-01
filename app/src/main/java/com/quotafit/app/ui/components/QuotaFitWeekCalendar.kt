@@ -19,8 +19,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quotafit.app.R
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import com.quotafit.app.ui.format.DateFormatting
+import com.quotafit.app.utils.DateUtils
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.plus
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -32,7 +36,7 @@ fun QuotaFitWeekCalendar(
     val initialPage = 10000
     val pagerState = rememberPagerState(initialPage = initialPage) { 10001 }
 
-    val today = remember { LocalDate.now() }
+    val today = remember { DateUtils.today() }
 
     HorizontalPager(
         state = pagerState,
@@ -43,13 +47,13 @@ fun QuotaFitWeekCalendar(
         pageSpacing = 8.dp
     ) { page ->
         val dateOffset = page - initialPage
-        val dateForDay = today.plusDays(dateOffset.toLong())
+        val dateForDay = today.plus(dateOffset, DateTimeUnit.DAY)
         
         val isSelected = dateForDay == selectedDate
         val isToday = dateForDay == today
         
-        val dateString = dateForDay.format(DateTimeFormatter.ofPattern("dd/MM"))
-        val dayLabel = when (dateForDay.dayOfWeek.value) {
+        val dateString = DateFormatting.dayMonthNumeric(dateForDay)
+        val dayLabel = when (dateForDay.dayOfWeek.isoDayNumber) {
             1 -> stringResource(id = R.string.day_mon)
             2 -> stringResource(id = R.string.day_tue)
             3 -> stringResource(id = R.string.day_wed)

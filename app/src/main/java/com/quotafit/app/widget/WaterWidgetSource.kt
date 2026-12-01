@@ -7,6 +7,7 @@ import com.quotafit.app.utils.DateUtils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import java.time.LocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,7 +18,7 @@ class WaterWidgetSource @Inject constructor(
     private val preferences: AppPreferencesRepository
 ) {
     fun modelFor(date: LocalDate): Flow<WaterWidgetModel> = combine(
-        water.getWaterLogsForDay(DateUtils.getStartOfDay(date)),
+        water.getWaterLogsForDay(DateUtils.getStartOfDay(date.toKotlinLocalDate())),
         preferences.waterVolumesFlow,
         preferences.currentWaterIndexFlow
     ) { logs, volumes, index ->

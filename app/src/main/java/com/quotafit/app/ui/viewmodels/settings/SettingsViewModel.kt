@@ -6,7 +6,6 @@ import androidx.compose.runtime.*
 import com.quotafit.app.R
 import com.quotafit.app.utils.InputValues
 import kotlinx.coroutines.CancellationException
-import java.time.ZoneId
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.datastore.AppPreferencesRepository
@@ -71,7 +70,7 @@ class SettingsViewModel @Inject constructor(
         }
         val updated = currentUser.copy(name = newName.trim(), gender = newGender, heightCm = height.toFloat(),
             currentWeightKg = weight.toFloat(), activityLevel = newActivityLevel, goal = newGoal,
-            birthDateTimestamp = dob.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli())
+            birthDateTimestamp = com.quotafit.app.utils.DateUtils.getStartOfDay(dob))
         saving = true
         error = null
         viewModelScope.launch {

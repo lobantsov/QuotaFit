@@ -15,7 +15,8 @@ import com.quotafit.app.domain.repository.DataBackupRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import java.time.LocalDate
+import com.quotafit.app.utils.DateUtils
+import kotlinx.datetime.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
@@ -34,7 +35,7 @@ class DataBackupViewModel @Inject constructor(
     var pendingImport by mutableStateOf<Uri?>(null)
         private set
 
-    fun suggestedFileName(today: LocalDate = LocalDate.now()) = "quotafit-backup-$today.zip"
+    fun suggestedFileName(today: LocalDate = DateUtils.today()) = "quotafit-backup-$today.zip"
 
     fun export(target: Uri) = launchAction(R.string.backup_export_failed) {
         repository.exportTo(target)

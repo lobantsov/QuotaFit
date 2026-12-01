@@ -37,9 +37,9 @@ class LogDishPortionViewModel @Inject constructor(
     var portionWeight by mutableStateOf("")
 
     private var initialized = false
-    private val now = InputValues.local(clock.now().toEpochMilliseconds())
-    var date by mutableStateOf(now.format(InputValues.dateFormat))
-    var time by mutableStateOf(now.format(InputValues.timeFormat))
+    private val now = clock.now().toEpochMilliseconds()
+    var date by mutableStateOf(InputValues.dateText(now))
+    var time by mutableStateOf(InputValues.timeText(now))
     var error by mutableStateOf<Int?>(null)
         private set
     var saving by mutableStateOf(false)
@@ -48,7 +48,7 @@ class LogDishPortionViewModel @Inject constructor(
     fun initializeDate(timestamp: Long, initialTime: String?) {
         if (initialized) return
         initialized = true
-        if (timestamp >= 0) date = InputValues.local(timestamp).format(InputValues.dateFormat)
+        if (timestamp >= 0) date = InputValues.dateText(timestamp)
         if (initialTime != null) time = initialTime
     }
 

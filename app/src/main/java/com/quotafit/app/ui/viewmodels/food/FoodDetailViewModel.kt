@@ -10,7 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import javax.inject.Inject
 
 data class MealGroupUiItem(
@@ -40,10 +40,11 @@ data class DailyNutritionSummary(
 class FoodDetailViewModel @Inject constructor(
     private val productDao: ProductDao,
     private val mealLogDao: com.quotafit.app.data.local.dao.MealLogDao,
-    private val getTargets: com.quotafit.app.domain.usecase.GetNutritionTargetsUseCase
+    private val getTargets: com.quotafit.app.domain.usecase.GetNutritionTargetsUseCase,
+    private val clock: kotlin.time.Clock = kotlin.time.Clock.System
 ) : ViewModel() {
 
-    private val _selectedDate = MutableStateFlow(LocalDate.now())
+    private val _selectedDate = MutableStateFlow(DateUtils.today(clock))
     val selectedDate = _selectedDate.asStateFlow()
 
     private val _targetSummary = MutableStateFlow(DailyNutritionSummary())
