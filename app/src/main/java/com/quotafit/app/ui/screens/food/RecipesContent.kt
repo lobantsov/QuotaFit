@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.RestaurantMenu
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,8 +20,10 @@ import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 @Composable
 fun RecipesContent(
     onUseAsTemplate: (Recipe) -> Unit,
+    onEditRecipe: (Recipe) -> Unit,
     viewModel: AddFoodViewModel
 ) {
+    var revealedId by remember { mutableStateOf<Long?>(null) }
     val recipes by viewModel.recipes.collectAsState()
     var recipeToDelete by remember { mutableStateOf<Recipe?>(null) }
 
@@ -57,6 +59,11 @@ fun RecipesContent(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(recipes, key = { it.id }) { recipe ->
+                com.quotafit.app.ui.components.SwipeRevealDelete(
+                    revealed = revealedId == recipe.id,
+                    onRevealedChange = { revealedId = if (it) recipe.id else null },
+                    onDelete = { revealedId = null; recipeToDelete = recipe }
+                ) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
@@ -67,17 +74,18 @@ fun RecipesContent(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(recipe.name, fontWeight = FontWeight.Bold)
-                            Text(stringResource(id = R.string.grams_format, recipe.cookedWeight.toInt()), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.recipe_template_hint), style = MaterialTheme.typography.bodySmall)
                         }
                         
                         IconButton(onClick = { onUseAsTemplate(recipe) }) {
                             Icon(Icons.Default.RestaurantMenu, contentDescription = "Use template", tint = MaterialTheme.colorScheme.primary)
                         }
-
-                        IconButton(onClick = { recipeToDelete = recipe }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
+                        IconButton(onClick = { onEditRecipe(recipe) }) {
+                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit_recipe_title),
+                                tint = MaterialTheme.colorScheme.primary)
                         }
                     }
+                }
                 }
             }
         }

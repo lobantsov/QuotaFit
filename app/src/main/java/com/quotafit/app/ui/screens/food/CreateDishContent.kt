@@ -5,7 +5,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,8 +23,10 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun CreateDishContent(
     onNavigateToAddIngredient: () -> Unit,
+    onEditIngredient: (Long, Double) -> Unit,
     viewModel: CreateDishViewModel
 ) {
+    var revealedIngredient by remember { mutableStateOf<Long?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -85,21 +86,40 @@ fun CreateDishContent(
                 
                 Spacer(modifier = Modifier.height(8.dp))
                 
+                if (viewModel.ingredients.any { it.weightGrams <= 0 }) {
+                    Text(stringResource(R.string.dish_ingredients_required), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp))
+                }
                 viewModel.ingredients.forEach { ingredient ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                    key(ingredient.productId) {
+                        com.quotafit.app.ui.components.ConfirmSwipeDelete(
+                            revealed = revealedIngredient == ingredient.productId,
+                            onRevealedChange = { revealedIngredient = if (it) ingredient.productId else null },
+                            onDelete = { viewModel.removeIngredient(ingredient.productId) },
+                            modifier = Modifier.padding(vertical = 4.dp)
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(ingredient.productName, fontWeight = FontWeight.SemiBold)
-                                Text(stringResource(id = R.string.grams_format, ingredient.weightGrams.toInt()), style = MaterialTheme.typography.bodySmall)
-                            }
-                            IconButton(onClick = { viewModel.removeIngredient(ingredient.productId) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
+                            Card(
+                                onClick = {
+                                    revealedIngredient = null
+                                    onEditIngredient(ingredient.productId, ingredient.weightGrams)
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(ingredient.productName, fontWeight = FontWeight.SemiBold)
+                                        Text(if (ingredient.weightGrams > 0) stringResource(id = R.string.grams_format, ingredient.weightGrams.toInt())
+                                            else stringResource(R.string.ingredient_quantity_required), style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    if (ingredient.weightGrams <= 0) {
+                                        Icon(Icons.Default.Add, contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(12.dp).size(24.dp))
+                                    }
+                                }
                             }
                         }
                     }
@@ -117,7 +137,7 @@ fun CreateDishContent(
 
             QuotaFitPrimaryButton(
                 text = stringResource(id = R.string.action_save),
-                enabled = viewModel.dishName.isNotBlank() && viewModel.cookedWeight.isNotBlank() && viewModel.ingredients.isNotEmpty(),
+                enabled = viewModel.canSave,
                 onClick = { viewModel.saveDish() },
                 modifier = Modifier.padding(vertical = 24.dp)
             )

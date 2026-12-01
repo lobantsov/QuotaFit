@@ -12,6 +12,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,6 +39,7 @@ fun WaterMainScreen(
     onNavigateToEditWater: (Long, Long) -> Unit,
     viewModel: WaterViewModel = hiltViewModel()
 ) {
+    var revealedId by remember { mutableStateOf<Long?>(null) }
     val selectedDate by viewModel.selectedDate.collectAsState()
     val totalWater by viewModel.totalWaterConsumed.collectAsState()
     val targetWater by viewModel.targetWaterMl.collectAsState()
@@ -150,14 +152,21 @@ fun WaterMainScreen(
                 }
             } else {
                 waterHistory.forEach { item ->
+                  key(item.id) {
+                    com.quotafit.app.ui.components.ConfirmSwipeDelete(
+                        revealed = revealedId == item.id,
+                        onRevealedChange = { revealedId = if (it) item.id else null },
+                        onDelete = { viewModel.deleteWaterLog(item.id) }
+                    ) {
                     WaterHistoryItemRow(
                         item = item,
                         onClick = {
                             val timestamp = selectedDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
                             onNavigateToEditWater(item.id, timestamp)
-                        },
-                        onDelete = { viewModel.deleteWaterLog(item.id) }
+                        }
                     )
+                    }
+                  }
                     Spacer(modifier = Modifier.height(8.dp))
                 }
             }
@@ -169,8 +178,7 @@ fun WaterMainScreen(
 @Composable
 fun WaterHistoryItemRow(
     item: WaterHistoryItem,
-    onClick: () -> Unit,
-    onDelete: () -> Unit
+    onClick: () -> Unit
 ) {
     QuotaFitCard(
         modifier = Modifier.clickable { onClick() }
@@ -192,13 +200,7 @@ fun WaterHistoryItemRow(
                     fontWeight = FontWeight.Bold
                 )
             }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    Icons.Default.Delete,
-                    contentDescription = "Delete",
-                    tint = MaterialTheme.colorScheme.error
-                )
-            }
+
         }
     }
 }

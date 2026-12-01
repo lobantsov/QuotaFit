@@ -1,5 +1,6 @@
 package com.quotafit.app.ui.viewmodels.water
 
+import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.datastore.AppPreferencesRepository
@@ -31,6 +32,11 @@ class AddWaterViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     private var editingLogId: Long? = null
+    private var originalTimestamp: Long? = null
+    var saving by mutableStateOf(false)
+        private set
+    var error by mutableStateOf<Int?>(null)
+        private set
 
     fun onAmountChanged(amount: String) {
         _amountMl.value = amount
@@ -87,23 +93,27 @@ class AddWaterViewModel @Inject constructor(
         viewModelScope.launch {
             val log = waterRepository.getWaterLogById(id)
             log?.let {
+                originalTimestamp = it.timestamp
                 _amountMl.value = it.amountMl.toString()
                 _selectedTime.value = DateUtils.formatTime(it.timestamp)
             }
         }
     }
 
-    fun saveWaterLog(selectedDateMillis: Long) {
+    fun saveWaterLog(selectedDateMillis: Long, onSaved: () -> Unit = {}) {
+        val amount = _amountMl.value.toIntOrNull() ?: 0
+        if (saving || amount <= 0 || (editingLogId != null && originalTimestamp == null)) return
+        saving = true
+        error = null
         viewModelScope.launch {
-            val amount = _amountMl.value.toIntOrNull() ?: 0
-            if (amount <= 0) return@launch
+          try {
 
             val timeParts = _selectedTime.value.split(":")
             val hour = timeParts.getOrNull(0)?.toIntOrNull() ?: 0
             val minute = timeParts.getOrNull(1)?.toIntOrNull() ?: 0
 
             val calendar = Calendar.getInstance().apply {
-                timeInMillis = selectedDateMillis
+                timeInMillis = originalTimestamp ?: selectedDateMillis
                 set(Calendar.HOUR_OF_DAY, hour)
                 set(Calendar.MINUTE, minute)
                 set(Calendar.SECOND, 0)
@@ -121,6 +131,10 @@ class AddWaterViewModel @Inject constructor(
                     WaterLogEntity(amountMl = amount, timestamp = timestamp)
                 )
             }
+            onSaved()
+          } catch (e: kotlinx.coroutines.CancellationException) { throw e
+          } catch (_: Exception) { error = com.quotafit.app.R.string.storage_error
+          } finally { saving = false }
         }
     }
 }

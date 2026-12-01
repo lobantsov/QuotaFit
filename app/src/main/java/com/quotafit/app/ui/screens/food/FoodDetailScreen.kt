@@ -1,37 +1,33 @@
 package com.quotafit.app.ui.screens.food
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
-import com.quotafit.app.ui.components.MealGroupItem
-import com.quotafit.app.ui.components.QuotaFitWeekCalendar
-import com.quotafit.app.ui.components.QuotaFitCard
-import com.quotafit.app.ui.components.QuotaFitMacroCircle
+import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.viewmodels.food.FoodDetailViewModel
+import java.time.*
+import java.time.format.DateTimeFormatter
+import java.time.temporal.TemporalAdjusters
+import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FoodDetailScreen(
     onNavigateBack: () -> Unit,
@@ -40,246 +36,160 @@ fun FoodDetailScreen(
     onAddFoodToMeal: (Long, String, List<Long>) -> Unit,
     onEditMeal: (Long, String, List<Long>) -> Unit,
     onEditQuickMacro: (Long) -> Unit,
-    viewModel: FoodDetailViewModel = hiltViewModel()
+    viewModel: FoodDetailViewModel = hiltViewModel(),
+    onNavigateToSettings: (() -> Unit)? = null,
+    initialDateMillis: Long = -1L
 ) {
     var showMenu by remember { mutableStateOf(false) }
-
+    var showCalendar by remember { mutableStateOf(false) }
     val selectedDate by viewModel.selectedDate.collectAsState()
     val summary by viewModel.dailyNutritionSummary.collectAsState()
     val mealGroups by viewModel.mealGroupsUiList.collectAsState()
-
-    val timestamp = remember(selectedDate) {
-        selectedDate.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    LaunchedEffect(initialDateMillis) {
+        if (initialDateMillis >= 0) viewModel.setSelectedDate(Instant.ofEpochMilli(initialDateMillis).atZone(ZoneId.systemDefault()).toLocalDate())
     }
-    
-    var selectedGroups by remember { mutableStateOf(setOf<String>()) }
-
-    val isSelectionModeActive = selectedGroups.isNotEmpty()
-
-    LaunchedEffect(selectedDate) {
-        selectedGroups = emptySet()
-    }
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        if (isSelectionModeActive) stringResource(id = R.string.items_selected, selectedGroups.size)
-                        else stringResource(id = R.string.food_detail_title),
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = {
-                        if (isSelectionModeActive) selectedGroups = emptySet()
-                        else onNavigateBack()
-                    }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
-                actions = {
-                    if (isSelectionModeActive) {
-                        IconButton(onClick = {
-                            val idsToDelete = mealGroups.filter { selectedGroups.contains(it.groupId) }
-                                .flatMap { it.logIds }
-                            viewModel.deleteMealGroups(idsToDelete)
-                            selectedGroups = emptySet()
-                        }) {
-                            Icon(Icons.Default.Delete, "Delete", tint = MaterialTheme.colorScheme.error)
+    val timestamp = selectedDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    var revealedGroup by remember(selectedDate) { mutableStateOf<String?>(null) }
+    Scaffold(topBar = {
+        NutritionTopBar(stringResource(R.string.food_detail_title),
+            onBack = onNavigateBack, onProfile = onNavigateToSettings)
+    }) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(onClick = { showCalendar = true }, shape = RoundedCornerShape(24.dp),
+                        color = NutritionColors.Protein.copy(alpha = 0.05f)) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Default.CalendarToday, null, Modifier.size(18.dp), tint = NutritionColors.DeepGreen)
+                            Text(selectedDate.format(DateTimeFormatter.ofPattern("d MMMM, EEE", Locale.getDefault())), fontWeight = FontWeight.SemiBold)
+                            Icon(Icons.Default.ExpandMore, null, Modifier.size(18.dp))
                         }
-                    } else {
-                        IconButton(onClick = { /* TODO */ }) { Icon(Icons.Default.BarChart, null) }
-                        Box {
-                            IconButton(onClick = { showMenu = true }) {
-                                Icon(
-                                    Icons.Default.MoreVert,
-                                    null
-                                )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Box {
+                        IconButton(onClick = { showMenu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.action_more)) }
+                        DropdownMenu(showMenu, { showMenu = false }) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.action_custom_target)) },
+                                onClick = { showMenu = false; onNavigateToEditTarget() })
+                        }
+                    }
+                }
+            }
+            item {
+                NutritionWeek(selectedDate, mealGroups.isNotEmpty(), viewModel::setSelectedDate)
+            }
+            item {
+                NutritionCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.design_day_calories).uppercase(), fontSize = 11.sp, lineHeight = 15.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 0.6.sp)
+                            Row(verticalAlignment = Alignment.Bottom) {
+                                Text("${summary.consumedCalories}", fontSize = 32.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
+                                Text(" / ${summary.targetCalories} " + stringResource(R.string.calories_suffix),
+                                    fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(bottom = 5.dp))
                             }
-                            DropdownMenu(
-                                expanded = showMenu,
-                                onDismissRequest = { showMenu = false },
-                                modifier = Modifier.background(MaterialTheme.colorScheme.surface)
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(id = R.string.action_custom_target)) },
-                                    onClick = { showMenu = false; onNavigateToEditTarget() }
-                                )
-                            }
+                            Text(stringResource(R.string.design_calories_left, (summary.targetCalories - summary.consumedCalories).coerceAtLeast(0)),
+                                color = NutritionColors.Emerald, fontSize = 13.sp, lineHeight = 17.sp)
+                        }
+                        val percent = nutritionPercent(summary.consumedCalories, summary.targetCalories)
+                        NutritionRing(percent / 100f, NutritionColors.Emerald, size = 66.dp) {
+                            Text("$percent%", fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
-            Spacer(modifier = Modifier.height(8.dp))
-
-            QuotaFitWeekCalendar(
-                selectedDate = selectedDate,
-                onDateSelected = { viewModel.setSelectedDate(it) }
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            QuotaFitCard {
-                val calProgress = if (summary.targetCalories > 0) {
-                    (summary.consumedCalories.toFloat() / summary.targetCalories.toFloat()).coerceIn(0f, 1f)
-                } else 0f
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "${summary.consumedCalories} ${stringResource(id = R.string.calories_suffix)}",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(end = 12.dp)
-                    )
-                    LinearProgressIndicator(
-                        progress = { calProgress },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp)),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        strokeCap = StrokeCap.Round
-                    )
-                    Text(
-                        "${stringResource(id = R.string.target_label)} ${summary.targetCalories}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 12.dp)
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            QuotaFitCard {
-                Text(
-                    stringResource(id = R.string.nutrition_info_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    QuotaFitMacroCircle(
-                        stringResource(id = R.string.carbs),
-                        summary.consumedCarbs,
-                        summary.targetCarbs,
-                        colorResource(id = R.color.qf_macro_carbs)
-                    )
-                    QuotaFitMacroCircle(
-                        stringResource(id = R.string.fats),
-                        summary.consumedFats,
-                        summary.targetFats,
-                        colorResource(id = R.color.qf_macro_fats)
-                    )
-                    QuotaFitMacroCircle(
-                        stringResource(id = R.string.protein),
-                        summary.consumedProtein,
-                        summary.targetProtein,
-                        colorResource(id = R.color.qf_macro_protein)
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            QuotaFitCard {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        stringResource(id = R.string.log_meal_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    IconButton(
-                        onClick = { onNavigateToAddFood(timestamp) },
-                        modifier = Modifier
-                            .background(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                CircleShape
-                            )
-                            .size(40.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Add,
-                            contentDescription = "Add New Meal",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                }
-
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    if (mealGroups.isEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                stringResource(id = R.string.empty_meal_log),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
-                    } else {
-                        mealGroups.forEach { group ->
-                            val isSelected = selectedGroups.contains(group.groupId)
-
-                            MealGroupItem(
-                                group = group,
-                                isSelected = isSelected,
-                                isSelectionModeActive = isSelectionModeActive,
-                                onLongClick = {
-                                    if (!isSelected) selectedGroups = selectedGroups + group.groupId
-                                },
-                                onClick = {
-                                    if (isSelectionModeActive) {
-                                        selectedGroups = if (isSelected) selectedGroups - group.groupId else selectedGroups + group.groupId
-                                    } else {
-                                        if (group.isQuickLogGroup) {
-                                            onEditQuickMacro(group.logIds.first())
-                                        } else {
-                                            onEditMeal(timestamp, group.timeString, group.logIds)
-                                        }
-                                    }
-                                },
-                                onAddClick = {
-                                    if (!isSelectionModeActive) {
-                                        onAddFoodToMeal(timestamp, group.timeString, emptyList())
-                                    }
-                                }
-                            )
-                        }
+                    HorizontalDivider(color = NutritionColors.Border)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        DiaryMacro(stringResource(R.string.protein), summary.consumedProtein, summary.targetProtein, NutritionColors.Protein)
+                        DiaryMacro(stringResource(R.string.fats), summary.consumedFats, summary.targetFats, NutritionColors.Fat)
+                        DiaryMacro(stringResource(R.string.carbs), summary.consumedCarbs, summary.targetCarbs, NutritionColors.Carbs)
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(32.dp))
+            item { NutritionButton(stringResource(R.string.design_add_meal_record), { onNavigateToAddFood(timestamp) }, icon = Icons.Default.AddCircleOutline) }
+            item {
+                Row(Modifier.fillMaxWidth().padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.design_day_meals), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.design_meal_count, mealGroups.size), fontSize = 12.sp, lineHeight = 16.sp, color = NutritionColors.DeepGreen)
+                }
+            }
+            if (mealGroups.isEmpty()) item { Text(stringResource(R.string.empty_meal_log),
+                modifier = Modifier.padding(vertical = 24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            viewModel.deleteError?.let { error -> item { Text(stringResource(error), color = MaterialTheme.colorScheme.error) } }
+            items(mealGroups, key = { it.groupId }) { group ->
+                ConfirmSwipeDelete(
+                    revealed = revealedGroup == group.groupId,
+                    onRevealedChange = { revealedGroup = if (it) group.groupId else null },
+                    onDelete = { viewModel.deleteMealGroups(group.logIds) }
+                ) {
+                    MealGroupItem(group, false, false, onLongClick = {},
+                        onClick = {
+                            if (revealedGroup != null) revealedGroup = null
+                            else if (group.isQuickLogGroup) onEditQuickMacro(group.logIds.first())
+                            else onEditMeal(timestamp, group.timeString, group.logIds)
+                        },
+                        onAddClick = { onAddFoodToMeal(timestamp, group.timeString, emptyList()) })
+                }
+            }
         }
     }
+    if (showCalendar) {
+        val state = rememberDatePickerState(initialSelectedDateMillis = selectedDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) = Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate() <= LocalDate.now()
+            })
+        DatePickerDialog(onDismissRequest = { showCalendar = false }, confirmButton = {
+            TextButton(enabled = state.selectedDateMillis != null, onClick = {
+                state.selectedDateMillis?.let { viewModel.setSelectedDate(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
+                showCalendar = false
+            }) { Text(stringResource(R.string.done)) }
+        }, dismissButton = { TextButton(onClick = { showCalendar = false }) { Text(stringResource(R.string.action_cancel)) } }) {
+            DatePicker(state)
+        }
+    }
+}
+
+@Composable
+private fun DiaryMacro(label: String, value: Int, target: Int, color: androidx.compose.ui.graphics.Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        val percent = nutritionPercent(value, target)
+        NutritionRing(percent / 100f, color, size = 48.dp, stroke = 4.dp) {
+            Text("$percent%", color = color, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Text(label, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text("$value / $target " + stringResource(R.string.nutrition_grams), fontSize = 11.sp, lineHeight = 15.sp)
+    }
+}
+
+@Composable
+private fun NutritionWeek(selected: LocalDate, hasEntries: Boolean, onDate: (LocalDate) -> Unit) {
+    val firstMonday = LocalDate.of(1970, 1, 5)
+    val lastMonday = LocalDate.now().with(TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+    val lastPage = java.time.temporal.ChronoUnit.WEEKS.between(firstMonday, lastMonday).toInt()
+    val selectedPage = java.time.temporal.ChronoUnit.WEEKS.between(firstMonday,
+        selected.with(TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))).toInt().coerceIn(0, lastPage)
+    val pager = rememberPagerState(initialPage = selectedPage, pageCount = { lastPage + 1 })
+    LaunchedEffect(selected) { if (pager.currentPage != selectedPage) pager.scrollToPage(selectedPage) }
+    HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().testTag("nutrition_week"), key = { it }) { page ->
+      val monday = firstMonday.plusWeeks(page.toLong())
+      Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        repeat(7) { offset ->
+            val date = monday.plusDays(offset.toLong())
+            val active = date == selected
+            val future = date > LocalDate.now()
+            Surface(onClick = { onDate(date) }, enabled = !future, shape = RoundedCornerShape(16.dp),
+                color = if (active) NutritionColors.DeepGreen else MaterialTheme.colorScheme.surface,
+                contentColor = if (active) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = if (future) 0.35f else 1f),
+                shadowElevation = if (active) 2.dp else 0.dp, modifier = Modifier.weight(1f)) {
+                Column(Modifier.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(date.format(DateTimeFormatter.ofPattern("EE", Locale.getDefault())), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 1)
+                    Text("${date.dayOfMonth}", fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
+                    Text(if (active && hasEntries) "•" else " ", fontSize = 14.sp, lineHeight = 18.sp)
+                }
+            }
+        }
+    }
+}
 }

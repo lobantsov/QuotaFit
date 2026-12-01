@@ -34,6 +34,8 @@ class ProductRepositoryImpl @Inject constructor(
         productDao.delete(product)
     }
 
+    override suspend fun isProductInUse(id: Long): Boolean = productDao.isProductInUse(id)
+
     override suspend fun existsProductByName(name: String): Boolean {
         return productDao.existsProductByName(name)
     }

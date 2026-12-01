@@ -1,5 +1,6 @@
 package com.quotafit.app.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -16,5 +17,6 @@ import androidx.room.PrimaryKey
 data class ExerciseLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val sessionId: Long,
-    val exerciseId: Long
+    val exerciseId: Long,
+    @ColumnInfo(defaultValue = "3") val plannedSets: Int = 3
 )

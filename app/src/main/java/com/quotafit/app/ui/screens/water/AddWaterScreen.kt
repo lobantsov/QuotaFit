@@ -40,6 +40,7 @@ fun AddWaterScreen(
     val customVolumes by viewModel.customVolumes.collectAsState()
     val currentQuickIndex by viewModel.currentQuickWaterIndex.collectAsState()
     
+    var revealedVolume by remember { mutableStateOf<Int?>(null) }
     var volumeToDelete by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(editingLogId) {
@@ -148,21 +149,22 @@ fun AddWaterScreen(
 
                 val selectedAmount = customVolumes.getOrNull(currentQuickIndex) ?: -1
 
-                androidx.compose.foundation.lazy.LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(customVolumes.size) { index ->
-                        val amount = customVolumes[index]
-                        QuickAddChip(
-                            amount = amount,
-                            isSelected = amount == selectedAmount,
-                            onClick = {
-                                viewModel.onAmountChanged(amount.toString())
-                                viewModel.setCurrentQuickVolume(amount)
-                            },
-                            onLongClick = { volumeToDelete = amount }
-                        )
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    customVolumes.forEach { amount ->
+                        key(amount) {
+                            com.quotafit.app.ui.components.SwipeRevealDelete(
+                                revealed = revealedVolume == amount,
+                                onRevealedChange = { revealedVolume = if (it) amount else null },
+                                onDelete = { revealedVolume = null; volumeToDelete = amount },
+                                modifier = Modifier.width(148.dp)
+                            ) {
+                                QuickAddChip(amount, amount == selectedAmount, onClick = {
+                                    viewModel.onAmountChanged(amount.toString())
+                                    viewModel.setCurrentQuickVolume(amount)
+                                }, onLongClick = {}, modifier = Modifier.fillMaxWidth())
+                            }
+                        }
                     }
                 }
             }
@@ -170,13 +172,13 @@ fun AddWaterScreen(
             Spacer(modifier = Modifier.weight(1f))
             Spacer(modifier = Modifier.height(32.dp))
 
+            viewModel.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
             QuotaFitPrimaryButton(
                 text = stringResource(id = R.string.save_action),
                 onClick = {
-                    viewModel.saveWaterLog(selectedDateMillis)
-                    onNavigateBack()
+                    viewModel.saveWaterLog(selectedDateMillis, onSaved = onNavigateBack)
                 },
-                enabled = amountMl.isNotEmpty() && (amountMl.toIntOrNull() ?: 0) > 0
+                enabled = !viewModel.saving && amountMl.isNotEmpty() && (amountMl.toIntOrNull() ?: 0) > 0
             )
 
             Spacer(modifier = Modifier.height(32.dp))

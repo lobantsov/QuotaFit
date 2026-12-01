@@ -1,9 +1,10 @@
 package com.quotafit.app.ui.viewmodels.food
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.dao.ProductDao
-import com.quotafit.app.domain.repository.UserRepository
 import com.quotafit.app.utils.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,17 +25,6 @@ data class MealGroupUiItem(
     val isQuickLogGroup: Boolean = false
 )
 
-private data class MappedLog(
-    val logId: Long,
-    val timeString: String,
-    val calories: Int,
-    val carbs: Int,
-    val fats: Int,
-    val protein: Int,
-    val name: String,
-    val isQuickLog: Boolean
-)
-
 data class DailyNutritionSummary(
     val consumedCalories: Int = 0,
     val consumedCarbs: Int = 0,
@@ -49,7 +39,8 @@ data class DailyNutritionSummary(
 @HiltViewModel
 class FoodDetailViewModel @Inject constructor(
     private val productDao: ProductDao,
-    private val userRepository: UserRepository
+    private val mealLogDao: com.quotafit.app.data.local.dao.MealLogDao,
+    private val getTargets: com.quotafit.app.domain.usecase.GetNutritionTargetsUseCase
 ) : ViewModel() {
 
     private val _selectedDate = MutableStateFlow(LocalDate.now())
@@ -63,20 +54,13 @@ class FoodDetailViewModel @Inject constructor(
 
     private fun loadUserTargets() {
         viewModelScope.launch {
-            userRepository.getUser().collect { user ->
-                user?.let {
-                    val calories = userRepository.calculateDailyCalories(it)
-                    val protein = ((calories * 0.30) / 4).toInt()
-                    val fats = ((calories * 0.30) / 9).toInt()
-                    val carbs = ((calories * 0.40) / 4).toInt()
-
+            getTargets().collect { targets ->
                     _targetSummary.value = DailyNutritionSummary(
-                        targetCalories = calories,
-                        targetProtein = protein,
-                        targetFats = fats,
-                        targetCarbs = carbs
+                        targetCalories = targets.calories,
+                        targetProtein = targets.protein,
+                        targetFats = targets.fats,
+                        targetCarbs = targets.carbs
                     )
-                }
             }
         }
     }
@@ -90,6 +74,7 @@ class FoodDetailViewModel @Inject constructor(
         Pair(DateUtils.getStartOfDay(date), DateUtils.getEndOfDay(date))
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private val dailyLogs = dayBounds.flatMapLatest { (start, end) ->
         productDao.getMealLogsForDay(start, end)
     }
@@ -98,50 +83,7 @@ class FoodDetailViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val mealGroupsUiList = dailyLogs.combine(allProducts) { logs, products ->
-        val mappedLogs = logs.mapNotNull { log ->
-            if (log.productId != null) {
-                val product = products.find { it.id == log.productId } ?: return@mapNotNull null
-                val ratio = log.weightGrams / 100.0
-
-                MappedLog(
-                    logId = log.id,
-                    timeString = DateUtils.formatTime(log.timestamp),
-                    calories = (product.calories * ratio).coerceIn(0.0, 1000000.0).toInt(),
-                    carbs = (product.carbohydrates * ratio).coerceIn(0.0, 100000.0).toInt(),
-                    fats = (product.fats * ratio).coerceIn(0.0, 100000.0).toInt(),
-                    protein = (product.proteins * ratio).coerceIn(0.0, 100000.0).toInt(),
-                    name = product.name,
-                    isQuickLog = false
-                )
-            } else {
-                MappedLog(
-                    logId = log.id,
-                    timeString = DateUtils.formatTime(log.timestamp),
-                    calories = (log.customCalories ?: 0.0).coerceIn(0.0, 1000000.0).toInt(),
-                    carbs = (log.customCarbohydrates ?: 0.0).coerceIn(0.0, 100000.0).toInt(),
-                    fats = (log.customFats ?: 0.0).coerceIn(0.0, 100000.0).toInt(),
-                    protein = (log.customProteins ?: 0.0).coerceIn(0.0, 100000.0).toInt(),
-                    name = "",
-                    isQuickLog = true
-                )
-            }
-        }
-
-        mappedLogs.groupBy {
-            if (it.isQuickLog) "${it.timeString}_quick_${it.logId}" else "${it.timeString}_normal"
-        }.map { (key, items) ->
-            MealGroupUiItem(
-                groupId = key,
-                timeString = items.first().timeString,
-                totalCalories = items.sumOf { it.calories },
-                totalCarbs = items.sumOf { it.carbs },
-                totalFats = items.sumOf { it.fats },
-                totalProtein = items.sumOf { it.protein },
-                foodsList = items.map { it.name }.distinct().joinToString(", "),
-                logIds = items.map { it.logId },
-                isQuickLogGroup = items.first().isQuickLog
-            )
-        }.sortedByDescending { it.timeString }
+        buildMealGroups(logs, products)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val dailyNutritionSummary =
@@ -152,7 +94,7 @@ class FoodDetailViewModel @Inject constructor(
             var carbs = 0.0
 
             logs.forEach { log ->
-                if (log.productId != null) {
+                if (log.productId != null && log.customCalories == null) {
                     val product = products.find { it.id == log.productId }
                     if (product != null) {
                         val ratio = log.weightGrams / 100.0
@@ -177,11 +119,16 @@ class FoodDetailViewModel @Inject constructor(
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DailyNutritionSummary())
 
+    var deleteError by androidx.compose.runtime.mutableStateOf<Int?>(null)
+        private set
+
     fun deleteMealGroups(logIdsToDelete: List<Long>) {
         viewModelScope.launch {
-            logIdsToDelete.forEach { id ->
-                productDao.deleteMealLog(id)
-            }
+            deleteError = null
+            try {
+                if (!mealLogDao.replaceMealLogs(logIdsToDelete, emptyList())) deleteError = com.quotafit.app.R.string.meal_stock_error
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e
+            } catch (_: Exception) { deleteError = com.quotafit.app.R.string.storage_error }
         }
     }
 }

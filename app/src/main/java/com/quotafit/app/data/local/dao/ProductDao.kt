@@ -20,6 +20,10 @@ interface ProductDao : BaseDao<ProductEntity> {
     @Query("SELECT * FROM products WHERE id = :id LIMIT 1")
     suspend fun getProductById(id: Long): ProductEntity?
 
+    @Query("""SELECT EXISTS(SELECT 1 FROM dish_ingredients WHERE productId = :id)
+        OR EXISTS(SELECT 1 FROM recipe_ingredients WHERE productId = :id)""")
+    suspend fun isProductInUse(id: Long): Boolean
+
     @Query("SELECT EXISTS(SELECT 1 FROM products WHERE name = :name LIMIT 1)")
     suspend fun existsProductByName(name: String): Boolean
 

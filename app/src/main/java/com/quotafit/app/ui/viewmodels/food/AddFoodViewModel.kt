@@ -6,6 +6,9 @@ import com.quotafit.app.data.local.dao.MealLogDao
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.data.local.entity.MealLogEntity
+import com.quotafit.app.data.local.entity.withProductSnapshot
+import androidx.compose.runtime.*
+import com.quotafit.app.R
 import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.utils.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,9 +26,22 @@ class AddFoodViewModel @Inject constructor(
     private val getRecipesUseCase: com.quotafit.app.domain.usecase.GetRecipesUseCase,
     private val getAvailableDishesUseCase: com.quotafit.app.domain.usecase.GetAvailableDishesUseCase,
     private val deleteRecipeUseCase: com.quotafit.app.domain.usecase.DeleteRecipeUseCase,
-    private val deleteDishUseCase: com.quotafit.app.domain.usecase.DeleteDishUseCase
+    private val deleteDishUseCase: com.quotafit.app.domain.usecase.DeleteDishUseCase,
+    preferences: com.quotafit.app.data.local.datastore.AppPreferencesRepository
 ) : ViewModel() {
 
+    var savingMeal by mutableStateOf(false)
+        private set
+    var mealError by mutableStateOf<Int?>(null)
+        private set
+    var productDeleteError by mutableStateOf<Int?>(null)
+        private set
+    var quickMacroError by mutableStateOf<Int?>(null)
+        private set
+    private var savingQuickMacros = false
+
+    val preferredMealTime = preferences.preferredMealTimeFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
@@ -41,6 +57,7 @@ class AddFoodViewModel @Inject constructor(
     private val _deleteModeDishId = MutableStateFlow<Long?>(null)
     val deleteModeDishId: StateFlow<Long?> = _deleteModeDishId.asStateFlow()
 
+    private var editingLogs: List<MealLogEntity> = emptyList()
     private var editingLogIds: List<Long> = emptyList()
     private var isLoaded = false
 
@@ -98,12 +115,25 @@ class AddFoodViewModel @Inject constructor(
     }
 
     fun deleteProduct(product: ProductEntity) {
+        productDeleteError = null
         viewModelScope.launch {
-            productRepository.deleteProduct(product)
+            try {
+                // Dish and recipe ingredients restrict deletion; check first instead of failing in SQLite.
+                if (productRepository.isProductInUse(product.id)) {
+                    productDeleteError = R.string.product_in_use_error
+                } else {
+                    productRepository.deleteProduct(product)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e
+            } catch (_: Exception) { productDeleteError = R.string.storage_error }
             if (_deleteModeProductId.value == product.id) {
                 _deleteModeProductId.value = null
             }
         }
+    }
+
+    fun clearProductDeleteError() {
+        productDeleteError = null
     }
 
     fun deleteRecipe(recipeId: Long) {
@@ -143,6 +173,7 @@ class AddFoodViewModel @Inject constructor(
 
         viewModelScope.launch {
             val logs = productDao.getMealLogsByIds(logIds)
+            editingLogs = logs
 
             val newSelected = mutableMapOf<Long, Double>()
 
@@ -157,8 +188,26 @@ class AddFoodViewModel @Inject constructor(
         }
     }
 
-    fun saveLoggedMeal(timeString: String, dateMillis: Long = -1L) {
+    fun nutritionForSelection(product: ProductEntity, servings: Double): MealLogEntity {
+        val weight = servings * 100.0
+        val original = editingLogs.filter { it.productId == product.id }
+        val originalWeight = original.sumOf { it.weightGrams }
+        val current = MealLogEntity(timestamp = 0, weightGrams = weight, productId = product.id).withProductSnapshot(product)
+        if (originalWeight <= 0) return current
+        val snapshots = original.map { if (it.customCalories == null) it.withProductSnapshot(product) else it }
+        val factor = weight / originalWeight
+        return current.copy(customCalories = snapshots.sumOf { it.customCalories ?: 0.0 } * factor,
+            customProteins = snapshots.sumOf { it.customProteins ?: 0.0 } * factor,
+            customFats = snapshots.sumOf { it.customFats ?: 0.0 } * factor,
+            customCarbohydrates = snapshots.sumOf { it.customCarbohydrates ?: 0.0 } * factor)
+    }
+
+    fun saveLoggedMeal(timeString: String, dateMillis: Long = -1L, onSaved: () -> Unit = {}) {
+        if (savingMeal) return
+        savingMeal = true
+        mealError = null
         viewModelScope.launch {
+          try {
             val timeParts = timeString.split(":")
             val hour = timeParts.getOrNull(0)?.toIntOrNull() ?: 0
             val minute = timeParts.getOrNull(1)?.toIntOrNull() ?: 0
@@ -172,27 +221,28 @@ class AddFoodViewModel @Inject constructor(
             val targetTimestamp = calendar.timeInMillis
 
             val logsToSave = _selectedProducts.value.mapNotNull { (productId, servings) ->
-                if (servings <= 0.0) return@mapNotNull null
+                if (!servings.isFinite() || servings <= 0.0) return@mapNotNull null
+                val product = productDao.getProductById(productId) ?: error("Missing product")
                 val calculatedWeight = (servings * 100.0).coerceIn(0.0, 1000000.0)
                 MealLogEntity(
                     timestamp = targetTimestamp,
                     weightGrams = calculatedWeight,
                     productId = productId
-                )
+                ).withProductSnapshot(product)
             }
 
-            if (logsToSave.isNotEmpty()) {
-                editingLogIds.forEach { productDao.deleteMealLog(it) }
-                logsToSave.forEach { log -> mealLogDao.insert(log) }
-
-                _selectedProducts.value = emptyMap()
-                editingLogIds = emptyList()
-                isLoaded = false
-            } else if (editingLogIds.isNotEmpty()) {
-                editingLogIds.forEach { productDao.deleteMealLog(it) }
-                editingLogIds = emptyList()
-                isLoaded = false
+            if (!mealLogDao.replaceMealLogs(editingLogIds, logsToSave)) {
+                mealError = R.string.meal_stock_error
+                return@launch
             }
+            _selectedProducts.value = emptyMap()
+            editingLogIds = emptyList()
+            editingLogs = emptyList()
+            isLoaded = false
+            onSaved()
+          } catch (e: kotlinx.coroutines.CancellationException) { throw e
+          } catch (_: Exception) { mealError = R.string.storage_error
+          } finally { savingMeal = false }
         }
     }
 
@@ -206,9 +256,21 @@ class AddFoodViewModel @Inject constructor(
         f: Double,
         c: Double,
         timeString: String,
-        logId: Long?
+        logId: Long?,
+        dateMillis: Long = -1L,
+        onSaved: (Long) -> Unit = {}
     ) {
+        val macros = listOf(cal, p, f, c)
+        if (macros.any { !it.isFinite() || it < 0 } || macros.all { it == 0.0 }) {
+            quickMacroError = R.string.quick_macro_invalid
+            return
+        }
+        if (savingQuickMacros) return
+        savingQuickMacros = true
+        quickMacroError = null
         viewModelScope.launch {
+          try {
+            var savedTimestamp = dateMillis
             val parts = timeString.split(":")
             val hour = parts.getOrNull(0)?.toIntOrNull() ?: 0
             val minute = parts.getOrNull(1)?.toIntOrNull() ?: 0
@@ -218,6 +280,10 @@ class AddFoodViewModel @Inject constructor(
                 if (existingLog != null) {
                     val calendar = DateUtils.getCalendarWithTime(hour, minute).apply {
                         timeInMillis = existingLog.timestamp
+                        set(Calendar.HOUR_OF_DAY, hour)
+                        set(Calendar.MINUTE, minute)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
                     }
 
                     val updatedLog = existingLog.copy(
@@ -227,10 +293,23 @@ class AddFoodViewModel @Inject constructor(
                         customFats = f,
                         customCarbohydrates = c
                     )
+                    if (updatedLog.timestamp > System.currentTimeMillis()) {
+                        quickMacroError = R.string.quick_macro_invalid
+                        return@launch
+                    }
                     mealLogDao.update(updatedLog)
+                    savedTimestamp = updatedLog.timestamp
+                } else {
+                    quickMacroError = R.string.storage_error
+                    return@launch
                 }
             } else {
                 val calendar = DateUtils.getCalendarWithTime(hour, minute)
+                if (dateMillis >= 0) {
+                    val chosen = Calendar.getInstance().apply { timeInMillis = dateMillis }
+                    calendar.set(Calendar.YEAR, chosen.get(Calendar.YEAR))
+                    calendar.set(Calendar.DAY_OF_YEAR, chosen.get(Calendar.DAY_OF_YEAR))
+                }
 
                 val newLog = MealLogEntity(
                     timestamp = calendar.timeInMillis,
@@ -242,8 +321,17 @@ class AddFoodViewModel @Inject constructor(
                     customFats = f,
                     customCarbohydrates = c
                 )
+                if (newLog.timestamp > System.currentTimeMillis()) {
+                    quickMacroError = R.string.quick_macro_invalid
+                    return@launch
+                }
                 mealLogDao.insert(newLog)
+                savedTimestamp = newLog.timestamp
             }
+            onSaved(savedTimestamp)
+          } catch (e: kotlinx.coroutines.CancellationException) { throw e
+          } catch (_: Exception) { quickMacroError = R.string.storage_error
+          } finally { savingQuickMacros = false }
         }
     }
 }

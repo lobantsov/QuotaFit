@@ -1,6 +1,9 @@
 package com.quotafit.app.ui.theme
 
+import androidx.compose.ui.graphics.Color
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -12,7 +15,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
-    primary = NeonGreen,
+    primary = Color(0xFF4EDEA3),
+    surfaceContainerLow = Color(0xFF232C34),
+    outlineVariant = Color(0xFF3C4A42),
     onPrimary = DarkBackground,
     background = DarkBackground,
     onBackground = TextWhite,
@@ -23,14 +28,20 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = LightPrimary,
+    primary = Color(0xFF10B981),
+    primaryContainer = Color(0xFFECFDF5),
+    onPrimaryContainer = Color(0xFF006C49),
+    secondary = Color(0xFF6366F1),
+    surfaceContainerLow = Color(0xFFF1F5F9),
+    surfaceContainer = Color(0xFFEAEDFF),
+    outlineVariant = Color(0xFFE2E8F0),
     onPrimary = TextWhite,
-    background = LightBackground,
-    onBackground = TextBlack,
+    background = Color(0xFFFAF8FF),
+    onBackground = Color(0xFF131B2E),
     surface = LightCardBackground,
-    onSurface = TextBlack,
-    onSurfaceVariant = TextGray,
-    error = ErrorRed
+    onSurface = Color(0xFF131B2E),
+    onSurfaceVariant = Color(0xFF6C7A71),
+    error = Color(0xFFEF4444)
 )
 
 @Suppress("DEPRECATION")
@@ -51,7 +62,7 @@ fun QuotaFitTheme(
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as android.app.Activity).window
+            val window = view.context.findActivity()?.window ?: return@SideEffect
             window.statusBarColor = colorScheme.background.toArgb()
             androidx.core.view.WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !useDarkTheme
         }
@@ -62,4 +73,9 @@ fun QuotaFitTheme(
         typography = Typography,
         content = content
     )
+}
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

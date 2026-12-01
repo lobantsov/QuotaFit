@@ -1,0 +1,83 @@
+package com.quotafit.app.ui.viewmodels.workout
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.quotafit.app.R
+import com.quotafit.app.data.local.entity.ExerciseEntity
+import com.quotafit.app.domain.model.Equipment
+import com.quotafit.app.domain.model.ExerciseCategory
+import com.quotafit.app.domain.repository.WorkoutRepository
+import com.quotafit.app.domain.usecase.CreateExerciseUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class ExercisePickerViewModel @Inject constructor(
+    repository: WorkoutRepository,
+    private val createExerciseUseCase: CreateExerciseUseCase
+) : ViewModel() {
+    private val filter = MutableStateFlow<Pair<String, ExerciseCategory?>>("" to null)
+    private var queryState by mutableStateOf("")
+    private var categoryState by mutableStateOf<ExerciseCategory?>(null)
+
+    var query: String
+        get() = queryState
+        set(value) { queryState = value; filter.value = value.trim() to categoryState }
+    var category: ExerciseCategory?
+        get() = categoryState
+        set(value) { categoryState = value; filter.value = queryState.trim() to value }
+    var selected by mutableStateOf<Set<Long>>(emptySet())
+        private set
+    var busy by mutableStateOf(false)
+        private set
+    var error by mutableStateOf<Int?>(null)
+        private set
+
+    val exercises: StateFlow<List<ExerciseEntity>> = combine(
+        repository.getExercises(),
+        filter
+    ) { all, (text, group) ->
+        all.filter {
+            (text.isEmpty() || it.name.contains(text, ignoreCase = true)) &&
+                (group == null || ExerciseCategory.from(it.category) == group)
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    fun toggle(id: Long) {
+        selected = if (id in selected) selected - id else selected + id
+    }
+
+    fun clearSelection() {
+        selected = emptySet()
+        query = ""
+        category = null
+    }
+
+    fun clearError() { error = null }
+
+    fun createExercise(name: String, category: ExerciseCategory, equipment: Equipment, workingWeight: Double? = null,
+        onCreated: () -> Unit) {
+        if (busy) return
+        busy = true
+        error = null
+        viewModelScope.launch {
+            try {
+                createExerciseUseCase(name, category, equipment, workingWeight)
+                    .onSuccess { id -> selected = selected + id; onCreated() }
+                    .onFailure { error = it.workoutMessageRes() }
+            } catch (e: CancellationException) { throw e
+            } catch (_: Exception) { error = R.string.storage_error
+            } finally { busy = false }
+        }
+    }
+}

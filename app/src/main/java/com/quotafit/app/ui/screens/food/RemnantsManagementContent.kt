@@ -22,6 +22,7 @@ fun RemnantsManagementContent(
     onEditDish: (Dish) -> Unit,
     viewModel: LogDishPortionViewModel
 ) {
+    var revealedId by remember { mutableStateOf<Long?>(null) }
     val dishes by viewModel.availableDishes.collectAsState()
     var dishToDelete by remember { mutableStateOf<Dish?>(null) }
 
@@ -57,6 +58,11 @@ fun RemnantsManagementContent(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(dishes, key = { it.id }) { dish ->
+                com.quotafit.app.ui.components.SwipeRevealDelete(
+                    revealed = revealedId == dish.id,
+                    onRevealedChange = { revealedId = if (it) dish.id else null },
+                    onDelete = { revealedId = null; dishToDelete = dish }
+                ) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
@@ -74,10 +80,9 @@ fun RemnantsManagementContent(
                             Icon(Icons.Default.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.primary)
                         }
 
-                        IconButton(onClick = { dishToDelete = dish }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
-                        }
+
                     }
+                }
                 }
             }
         }

@@ -1,0 +1,48 @@
+package com.quotafit.app.domain.repository
+
+import com.quotafit.app.data.local.entity.ExerciseEntity
+import com.quotafit.app.data.local.entity.ExerciseLogEntity
+import com.quotafit.app.data.local.entity.ExerciseLogWithSets
+import com.quotafit.app.data.local.entity.SetLogEntity
+import com.quotafit.app.data.local.entity.WorkoutSessionEntity
+import com.quotafit.app.domain.model.PlannedExercise
+import com.quotafit.app.domain.model.WorkoutLimits
+import kotlinx.coroutines.flow.Flow
+
+interface WorkoutRepository {
+    fun getExercises(): Flow<List<ExerciseEntity>>
+    suspend fun getExerciseById(id: Long): ExerciseEntity?
+    suspend fun findExerciseByName(name: String): ExerciseEntity?
+    suspend fun addExercise(exercise: ExerciseEntity): Long
+    suspend fun updateExercise(exercise: ExerciseEntity)
+    /** Returns false when the exercise is already used in a workout. */
+    suspend fun deleteExercise(exercise: ExerciseEntity): Boolean
+
+    fun getActiveSession(): Flow<WorkoutSessionEntity?>
+    fun getFinishedSessions(): Flow<List<WorkoutSessionEntity>>
+    fun getTemplates(): Flow<List<WorkoutSessionEntity>>
+    suspend fun getSessionById(id: Long): WorkoutSessionEntity?
+    suspend fun insertSession(session: WorkoutSessionEntity): Long
+    /** Saves the workout together with its planned exercises. */
+    suspend fun createWorkout(session: WorkoutSessionEntity, plan: List<PlannedExercise>): Long
+    suspend fun updateSession(session: WorkoutSessionEntity)
+    suspend fun deleteSession(session: WorkoutSessionEntity)
+
+    fun getSessionExercises(sessionId: Long): Flow<List<ExerciseLogWithSets>>
+    fun observeSessionExercise(exerciseLogId: Long): Flow<ExerciseLogWithSets?>
+    suspend fun getExerciseLogById(id: Long): ExerciseLogEntity?
+    suspend fun addExerciseToSession(
+        sessionId: Long,
+        exerciseId: Long,
+        plannedSets: Int = WorkoutLimits.DEFAULT_SETS
+    ): Long
+    suspend fun updatePlannedSets(exerciseLogId: Long, plannedSets: Int)
+    suspend fun removeExerciseFromSession(exerciseLogId: Long)
+
+    /** The final set of this exercise in the latest finished workout, shown as "last time". */
+    suspend fun getLastFinishedSet(exerciseId: Long): SetLogEntity?
+    /** Saves the next set; its weight becomes the exercise's working weight. */
+    suspend fun addSet(exerciseLogId: Long, weight: Double, reps: Int): Long
+    suspend fun updateSet(set: SetLogEntity)
+    suspend fun deleteSet(set: SetLogEntity)
+}

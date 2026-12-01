@@ -26,6 +26,7 @@ fun DishManagementScreen(
     navController: NavController,
     onNavigateBack: () -> Unit,
     onNavigateToAddIngredient: () -> Unit,
+    onEditIngredient: (Long, Double) -> Unit,
     initialTab: Int = 0,
     createDishViewModel: CreateDishViewModel = hiltViewModel()
 ) {
@@ -33,21 +34,6 @@ fun DishManagementScreen(
     val coroutineScope = rememberCoroutineScope()
     
     val logDishPortionViewModel: LogDishPortionViewModel = hiltViewModel()
-
-    // Retrieve added ingredient from SavedStateHandle
-    val entry = remember(navController) { navController.currentBackStackEntry }
-    val addedId by entry?.savedStateHandle?.getStateFlow<Long?>("added_ingredient_id", null)?.collectAsState() ?: remember { mutableStateOf(null) }
-    val addedWeight by entry?.savedStateHandle?.getStateFlow<Double?>("added_ingredient_weight", null)?.collectAsState() ?: remember { mutableStateOf(null) }
-
-    LaunchedEffect(addedId, addedWeight) {
-        val id = addedId
-        val weight = addedWeight
-        if (id != null && weight != null) {
-            createDishViewModel.addIngredient(id, weight)
-            entry?.savedStateHandle?.remove<Long>("added_ingredient_id")
-            entry?.savedStateHandle?.remove<Double>("added_ingredient_weight")
-        }
-    }
 
     LaunchedEffect(key1 = true) {
         createDishViewModel.saveSuccess.collectLatest { success ->
@@ -93,9 +79,11 @@ fun DishManagementScreen(
                 when (page) {
                     0 -> CreateDishContent(
                         onNavigateToAddIngredient = onNavigateToAddIngredient,
+                        onEditIngredient = onEditIngredient,
                         viewModel = createDishViewModel
                     )
                     1 -> RecipesContent(
+                        onEditRecipe = { recipe -> navController.navigate("edit_recipe/${recipe.id}") },
                         onUseAsTemplate = { recipe: com.quotafit.app.domain.model.Recipe ->
                             createDishViewModel.loadFromRecipe(recipe.id)
                             coroutineScope.launch { pagerState.animateScrollToPage(0) }

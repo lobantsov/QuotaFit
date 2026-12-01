@@ -32,6 +32,8 @@ fun QuickAddMacroScreen(
     onNavigateBack: () -> Unit,
     onSave: (calories: Double, protein: Double, fats: Double, carbs: Double, time: String) -> Unit
 ) {
+    val preferredTime by viewModel.preferredMealTime.collectAsState()
+    var timeChanged by remember { mutableStateOf(false) }
     var calories by remember { mutableStateOf("") }
     var protein by remember { mutableStateOf("") }
     var fats by remember { mutableStateOf("") }
@@ -40,6 +42,9 @@ fun QuickAddMacroScreen(
     val currentTime = remember { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()) }
     var selectedTime by remember { mutableStateOf(currentTime) }
 
+    LaunchedEffect(preferredTime) {
+        if (logId == null && !timeChanged) selectedTime = preferredTime ?: currentTime
+    }
     LaunchedEffect(logId) {
         if (logId != null) {
             val log = viewModel.getQuickMacroLog(logId)
@@ -82,6 +87,11 @@ fun QuickAddMacroScreen(
                 color = MaterialTheme.colorScheme.background,
                 tonalElevation = 8.dp
             ) {
+              Column {
+                viewModel.quickMacroError?.let {
+                    Text(stringResource(it), color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = 16.dp).padding(top = 12.dp))
+                }
                 QuotaFitPrimaryButton(
                     text = stringResource(id = R.string.action_save),
                     onClick = {
@@ -103,6 +113,7 @@ fun QuickAddMacroScreen(
                              (fats.isNotEmpty() && (fats.toDoubleOrNull() ?: 0.0) > 0) || 
                              (carbs.isNotEmpty() && (carbs.toDoubleOrNull() ?: 0.0) > 0)
                 )
+              }
             }
         }
     ) { paddingValues ->
@@ -119,7 +130,7 @@ fun QuickAddMacroScreen(
 
             QuotaFitTimePicker(
                 timeString = selectedTime,
-                onTimeSelected = { newTime -> selectedTime = newTime }
+                onTimeSelected = { newTime -> selectedTime = newTime; timeChanged = true }
             )
 
             Spacer(modifier = Modifier.height(32.dp))

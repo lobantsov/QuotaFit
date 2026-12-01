@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.quotafit.app.R
+import com.quotafit.app.utils.InputValues
+import kotlinx.coroutines.CancellationException
 
 @HiltViewModel
 class LogDishPortionViewModel @Inject constructor(
@@ -32,15 +35,40 @@ class LogDishPortionViewModel @Inject constructor(
     var selectedDish by mutableStateOf<Dish?>(null)
     var portionWeight by mutableStateOf("")
 
-    fun logPortion() {
-        val dish = selectedDish ?: return
-        val weight = portionWeight.toDoubleOrNull() ?: return
+    private var initialized = false
+    private val now = InputValues.local(System.currentTimeMillis())
+    var date by mutableStateOf(now.format(InputValues.dateFormat))
+    var time by mutableStateOf(now.format(InputValues.timeFormat))
+    var error by mutableStateOf<Int?>(null)
+        private set
+    var saving by mutableStateOf(false)
+        private set
 
+    fun initializeDate(timestamp: Long, initialTime: String?) {
+        if (initialized) return
+        initialized = true
+        if (timestamp >= 0) date = InputValues.local(timestamp).format(InputValues.dateFormat)
+        if (initialTime != null) time = initialTime
+    }
+
+    fun logPortion() {
+        if (saving) return
+        val dish = selectedDish ?: return
+        val weight = InputValues.positiveNumber(portionWeight)
+        val timestamp = InputValues.timestamp(date, time)
+        if (weight == null || weight > dish.remainingWeight || timestamp == null || timestamp < 0 || timestamp > System.currentTimeMillis()) {
+            error = R.string.portion_invalid
+            return
+        }
+        saving = true
+        error = null
         viewModelScope.launch {
-            val success = logDishPortionUseCase(dish, weight, System.currentTimeMillis())
-            if (success) {
-                _saveSuccess.emit(true)
-            }
+            try {
+                if (logDishPortionUseCase(dish, weight, timestamp)) _saveSuccess.emit(true)
+                else error = R.string.portion_invalid
+            } catch (e: CancellationException) { throw e
+            } catch (_: Exception) { error = R.string.storage_error
+            } finally { saving = false }
         }
     }
 

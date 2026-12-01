@@ -8,5 +8,7 @@ data class ExerciseEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val category: String,
-    val equipment: String
+    val equipment: String,
+    /** Weight the person currently trains with; updated by every logged set. */
+    val workingWeight: Double? = null
 )
