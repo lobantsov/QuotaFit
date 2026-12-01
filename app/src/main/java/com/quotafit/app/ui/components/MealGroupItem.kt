@@ -38,7 +38,7 @@ fun MealGroupItem(group: MealGroupUiItem, isSelected: Boolean, isSelectionModeAc
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
                 }
                 Spacer(Modifier.weight(1f))
-                Text("${group.totalCalories}", fontSize = 23.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
+                Text(kcalText(group.totalCalories), fontSize = 23.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.calories_suffix), fontSize = 10.sp, lineHeight = 14.sp, modifier = Modifier.padding(start = 4.dp))
                 if (!group.isQuickLogGroup) IconButton(onClick = onAddClick, enabled = !isSelectionModeActive,
                     modifier = Modifier.padding(start = 4.dp).size(40.dp)) {

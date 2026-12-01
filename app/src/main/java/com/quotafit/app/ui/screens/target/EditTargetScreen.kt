@@ -27,17 +27,17 @@ import com.quotafit.app.R
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.viewmodels.target.EditTargetViewModel
 import java.time.LocalTime
-import kotlin.math.roundToInt
+import com.quotafit.app.utils.NutritionFormat
 
 @Composable
 fun EditTargetScreen(onNavigateBack: () -> Unit,
     viewModel: EditTargetViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
     onNavigateToSettings: (() -> Unit)? = null) {
-    val protein = (viewModel.protein.toIntOrNull() ?: 0) * 4L
-    val fats = (viewModel.fats.toIntOrNull() ?: 0) * 9L
-    val carbs = (viewModel.carbs.toIntOrNull() ?: 0) * 4L
-    val energy = (protein + fats + carbs).coerceAtLeast(0)
-    fun percent(value: Long) = if (energy > 0) (value * 100.0 / energy).roundToInt() else 0
+    val protein = (NutritionFormat.parse(viewModel.protein) ?: 0.0).coerceAtLeast(0.0) * 4
+    val fats = (NutritionFormat.parse(viewModel.fats) ?: 0.0).coerceAtLeast(0.0) * 9
+    val carbs = (NutritionFormat.parse(viewModel.carbs) ?: 0.0).coerceAtLeast(0.0) * 4
+    val energy = protein + fats + carbs
+    fun percent(value: Double) = NutritionFormat.percent(value, energy)
     val enabled = viewModel.ready && !viewModel.saving
 
     Scaffold(topBar = { NutritionTopBar(stringResource(R.string.edit_target_title), onNavigateBack, onNavigateToSettings) },
@@ -58,7 +58,8 @@ fun EditTargetScreen(onNavigateBack: () -> Unit,
                 }
                 TargetStepper(viewModel.calories, { viewModel.calories = it },
                     { viewModel.step("calories", -50) }, { viewModel.step("calories", 50) },
-                    stringResource(R.string.calories_suffix), stringResource(R.string.design_calories), enabled, large = true)
+                    stringResource(R.string.calories_suffix), stringResource(R.string.design_calories), enabled, large = true,
+                    accepts = ::isWholeInput)
             }
             NutritionCard {
                 Row {
@@ -75,13 +76,13 @@ fun EditTargetScreen(onNavigateBack: () -> Unit,
             NutritionCard {
                 Row {
                     Text(stringResource(R.string.design_energy_ratio), fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
-                    Text("$energy " + stringResource(R.string.calories_suffix), fontSize = 11.sp, lineHeight = 15.sp)
+                    Text(kcalText(energy) + " " + stringResource(R.string.calories_suffix), fontSize = 11.sp, lineHeight = 15.sp)
                 }
                 Row(Modifier.fillMaxWidth().height(10.dp).background(NutritionColors.Soft, RoundedCornerShape(8.dp))) {
-                    if (energy > 0) {
-                        if (protein > 0) Box(Modifier.weight(protein.toFloat()).fillMaxHeight().background(NutritionColors.Protein))
-                        if (fats > 0) Box(Modifier.weight(fats.toFloat()).fillMaxHeight().background(NutritionColors.Fat))
-                        if (carbs > 0) Box(Modifier.weight(carbs.toFloat()).fillMaxHeight().background(NutritionColors.Carbs))
+                    if (energy > 0.0) {
+                        if (protein > 0.0) Box(Modifier.weight(protein.toFloat()).fillMaxHeight().background(NutritionColors.Protein))
+                        if (fats > 0.0) Box(Modifier.weight(fats.toFloat()).fillMaxHeight().background(NutritionColors.Fat))
+                        if (carbs > 0.0) Box(Modifier.weight(carbs.toFloat()).fillMaxHeight().background(NutritionColors.Carbs))
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -101,11 +102,11 @@ fun EditTargetScreen(onNavigateBack: () -> Unit,
 
 @Composable
 private fun MacroStepper(label: String, value: String, onChange: (String) -> Unit, minus: () -> Unit, plus: () -> Unit,
-    calories: Long, percent: Int, color: Color, enabled: Boolean) {
+    calories: Double, percent: Int, color: Color, enabled: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row {
             Text("● $label", fontSize = 13.sp, lineHeight = 17.sp, color = color, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            Text("$calories " + stringResource(R.string.calories_suffix) + " ($percent%)", fontSize = 11.sp, lineHeight = 15.sp,
+            Text(kcalText(calories) + " " + stringResource(R.string.calories_suffix) + " ($percent%)", fontSize = 11.sp, lineHeight = 15.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         TargetStepper(value, onChange, minus, plus, stringResource(R.string.nutrition_grams), label, enabled)
@@ -114,15 +115,15 @@ private fun MacroStepper(label: String, value: String, onChange: (String) -> Uni
 
 @Composable
 private fun TargetStepper(value: String, onChange: (String) -> Unit, minus: () -> Unit, plus: () -> Unit,
-    unit: String, label: String, enabled: Boolean, large: Boolean = false) {
+    unit: String, label: String, enabled: Boolean, large: Boolean = false, accepts: (String) -> Boolean = ::isMacroInput) {
     Row(Modifier.fillMaxWidth().background(NutritionColors.Soft, RoundedCornerShape(13.dp)).padding(7.dp),
         verticalAlignment = Alignment.CenterVertically) {
         FilledIconButton(onClick = minus, enabled = enabled, shape = RoundedCornerShape(10.dp),
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Icon(Icons.Default.Remove, stringResource(R.string.design_decrease, label), tint = MaterialTheme.colorScheme.onSurface)
         }
-        BasicTextField(value = value, onValueChange = { if (it.all(Char::isDigit) && it.length <= 6) onChange(it) },
-            enabled = enabled, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        BasicTextField(value = value, onValueChange = { if (accepts(it)) onChange(it) },
+            enabled = enabled, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = if (large) KeyboardType.Number else KeyboardType.Decimal),
             textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = if (large) 30.sp else 24.sp,
                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
             modifier = Modifier.weight(1f).padding(horizontal = 4.dp).heightIn(min = 40.dp).semantics { contentDescription = label },
@@ -134,3 +135,10 @@ private fun TargetStepper(value: String, onChange: (String) -> Unit, minus: () -
         }
     }
 }
+
+private fun isWholeInput(text: String) = text.length <= 6 && text.all(Char::isDigit)
+
+private val macroInput = Regex("""\d{0,5}([.,]\d?)?""")
+
+/** Grams with at most one decimal, written with a comma or a dot. */
+private fun isMacroInput(text: String) = macroInput.matches(text)

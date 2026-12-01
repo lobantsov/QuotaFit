@@ -78,20 +78,20 @@ fun DashboardScreen(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Box(Modifier.size(144.dp), contentAlignment = Alignment.Center) {
-                        NutritionRing(if (target > 0) calories.toFloat() / target else 0f,
+                        NutritionRing(if (target > 0) (calories / target).toFloat() else 0f,
                             NutritionColors.Emerald, size = 144.dp, stroke = 9.dp) {}
-                        NutritionRing(if (targetProtein > 0) protein.toFloat() / targetProtein else 0f,
+                        NutritionRing(if (targetProtein > 0) (protein / targetProtein).toFloat() else 0f,
                             NutritionColors.Protein, size = 118.dp, stroke = 9.dp) {}
-                        NutritionRing(if (targetFat > 0) fat.toFloat() / targetFat else 0f,
+                        NutritionRing(if (targetFat > 0) (fat / targetFat).toFloat() else 0f,
                             NutritionColors.Fat, size = 92.dp, stroke = 9.dp) {}
-                        NutritionRing(if (targetCarbs > 0) carbs.toFloat() / targetCarbs else 0f,
+                        NutritionRing(if (targetCarbs > 0) (carbs / targetCarbs).toFloat() else 0f,
                             NutritionColors.Carbs, size = 66.dp, stroke = 9.dp) {}
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        NutritionLegend(stringResource(R.string.calories_suffix), calories, target, NutritionColors.Emerald)
-                        NutritionLegend(stringResource(R.string.protein), protein, targetProtein, NutritionColors.Protein)
-                        NutritionLegend(stringResource(R.string.fats), fat, targetFat, NutritionColors.Fat)
-                        NutritionLegend(stringResource(R.string.carbs), carbs, targetCarbs, NutritionColors.Carbs)
+                        NutritionLegend(stringResource(R.string.calories_suffix), kcalText(calories), "$target", NutritionColors.Emerald)
+                        NutritionLegend(stringResource(R.string.protein), macroText(protein), macroText(targetProtein), NutritionColors.Protein)
+                        NutritionLegend(stringResource(R.string.fats), macroText(fat), macroText(targetFat), NutritionColors.Fat)
+                        NutritionLegend(stringResource(R.string.carbs), macroText(carbs), macroText(targetCarbs), NutritionColors.Carbs)
                     }
                 }
             }
@@ -116,14 +116,14 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun NutritionLegend(label: String, value: Int, target: Int, color: Color) {
+private fun NutritionLegend(label: String, value: String, target: String, color: Color) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Surface(Modifier.size(6.dp), shape = CircleShape, color = color) {}
             Text(label, fontSize = 11.sp, lineHeight = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("$value", fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold)
+            Text(value, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold)
             Text("/ $target", fontSize = 11.sp, lineHeight = 16.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

@@ -16,24 +16,24 @@ import javax.inject.Inject
 data class MealGroupUiItem(
     val groupId: String,
     val timeString: String,
-    val totalCalories: Int,
-    val totalCarbs: Int,
-    val totalFats: Int,
-    val totalProtein: Int,
+    val totalCalories: Double,
+    val totalCarbs: Double,
+    val totalFats: Double,
+    val totalProtein: Double,
     val foodsList: String,
     val logIds: List<Long>,
     val isQuickLogGroup: Boolean = false
 )
 
 data class DailyNutritionSummary(
-    val consumedCalories: Int = 0,
-    val consumedCarbs: Int = 0,
-    val consumedFats: Int = 0,
-    val consumedProtein: Int = 0,
+    val consumedCalories: Double = 0.0,
+    val consumedCarbs: Double = 0.0,
+    val consumedFats: Double = 0.0,
+    val consumedProtein: Double = 0.0,
     val targetCalories: Int = 2000,
-    val targetCarbs: Int = 250,
-    val targetFats: Int = 70,
-    val targetProtein: Int = 150
+    val targetCarbs: Double = 250.0,
+    val targetFats: Double = 70.0,
+    val targetProtein: Double = 150.0
 )
 
 @HiltViewModel
@@ -88,34 +88,12 @@ class FoodDetailViewModel @Inject constructor(
 
     val dailyNutritionSummary =
         combine(dailyLogs, allProducts, _targetSummary) { logs, products, targets ->
-            var calories = 0.0
-            var proteins = 0.0
-            var fats = 0.0
-            var carbs = 0.0
-
-            logs.forEach { log ->
-                if (log.productId != null && log.customCalories == null) {
-                    val product = products.find { it.id == log.productId }
-                    if (product != null) {
-                        val ratio = log.weightGrams / 100.0
-                        calories += product.calories * ratio
-                        proteins += product.proteins * ratio
-                        fats += product.fats * ratio
-                        carbs += product.carbohydrates * ratio
-                    }
-                } else {
-                    calories += log.customCalories ?: 0.0
-                    proteins += log.customProteins ?: 0.0
-                    fats += log.customFats ?: 0.0
-                    carbs += log.customCarbohydrates ?: 0.0
-                }
-            }
-
+            val total = sumNutrition(logs, products)
             targets.copy(
-                consumedCalories = calories.coerceIn(0.0, 1000000.0).toInt(),
-                consumedCarbs = carbs.coerceIn(0.0, 100000.0).toInt(),
-                consumedFats = fats.coerceIn(0.0, 100000.0).toInt(),
-                consumedProtein = proteins.coerceIn(0.0, 100000.0).toInt()
+                consumedCalories = total.calories,
+                consumedCarbs = total.carbohydrates,
+                consumedFats = total.fats,
+                consumedProtein = total.proteins
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DailyNutritionSummary())
 

@@ -238,7 +238,7 @@ private fun ProductCatalogCard(product: ProductEntity, servings: Double?, deleti
                 Checkbox(selected, onCheckedChange = onCheck, enabled = !alreadyAdded, modifier = Modifier.size(36.dp))
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
                     Text(product.name, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 21.sp)
-                    Text(stringResource(R.string.design_per_100, format.format(product.calories)), fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.design_per_100, kcalText(product.calories)), fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (selected) Surface(shape = RoundedCornerShape(12.dp), color = NutritionColors.Emerald.copy(alpha = 0.08f)) {
                         Text(if (alreadyAdded) stringResource(R.string.ingredient_already_added)
                             else stringResource(R.string.design_selected_portion, format.format(servings), format.format((servings ?: 0.0) * 100)),
@@ -253,7 +253,7 @@ private fun ProductCatalogCard(product: ProductEntity, servings: Double?, deleti
             }
             MacroPills(product.proteins, product.fats, product.carbohydrates)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.Bottom) {
-                Text(format.format(product.calories * (servings ?: 1.0)), fontSize = 23.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
+                Text(kcalText(product.calories * (servings ?: 1.0)), fontSize = 23.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
                 Text(" " + stringResource(R.string.calories_suffix), fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(bottom = 3.dp))
             }
         }

@@ -10,6 +10,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.PersonOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -23,7 +25,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quotafit.app.R
-import kotlin.math.roundToInt
+import com.quotafit.app.utils.NutritionFormat
+import java.util.Locale
 
 object NutritionColors {
     val Emerald = Color(0xFF10B981)
@@ -35,8 +38,20 @@ object NutritionColors {
     val Border @Composable get() = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
 }
 
-fun nutritionPercent(value: Int, target: Int): Int =
-    if (target > 0) (value.toDouble() / target * 100).coerceIn(0.0, 9999.0).roundToInt() else 0
+fun nutritionPercent(value: Double, target: Double): Int = NutritionFormat.percent(value, target)
+
+/** Locale of the current UI configuration, used for decimal separators. */
+@Composable
+@ReadOnlyComposable
+fun currentLocale(): Locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+
+/** Protein, fat or carbs for display: one decimal ("12,3"). */
+@Composable
+@ReadOnlyComposable
+fun macroText(grams: Double): String = NutritionFormat.macro(grams, currentLocale())
+
+/** Energy for display: whole kilocalories. */
+fun kcalText(value: Double): String = NutritionFormat.kcal(value)
 
 @Composable
 fun NutritionCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
@@ -106,16 +121,12 @@ fun MacroPill(label: String, value: String, color: Color, modifier: Modifier = M
 }
 
 @Composable
-fun MacroPills(protein: Int, fat: Int, carbs: Int) = MacroPills(protein.toDouble(), fat.toDouble(), carbs.toDouble())
-
-@Composable
 fun MacroPills(protein: Double, fat: Double, carbs: Double) {
-    val format = java.text.DecimalFormat("0.#")
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         val grams = stringResource(R.string.nutrition_grams)
-        MacroPill(stringResource(R.string.macro_protein_short), "${format.format(protein)}$grams", NutritionColors.Protein)
-        MacroPill(stringResource(R.string.macro_fat_short), "${format.format(fat)}$grams", NutritionColors.Fat)
-        MacroPill(stringResource(R.string.macro_carb_short), "${format.format(carbs)}$grams", NutritionColors.Carbs)
+        MacroPill(stringResource(R.string.macro_protein_short), "${macroText(protein)}$grams", NutritionColors.Protein)
+        MacroPill(stringResource(R.string.macro_fat_short), "${macroText(fat)}$grams", NutritionColors.Fat)
+        MacroPill(stringResource(R.string.macro_carb_short), "${macroText(carbs)}$grams", NutritionColors.Carbs)
     }
 }
 

@@ -1,7 +1,5 @@
 package com.quotafit.app.domain.samsungimport
 
-import java.math.BigDecimal
-import java.math.RoundingMode
 
 /** Product read from a Samsung Health food export, with values per 100 g. */
 data class ImportedProduct(
@@ -61,23 +59,24 @@ object SamsungProductsCsvParser {
             val amount = cells.getOrNull(index[5])?.trim()?.toDoubleOrNull()
             if (amount == null || amount <= 0) return@map null
             val unit = cells.getOrNull(index[6]).orEmpty().trim().lowercase()
-            val factor = if (unit in massUnits) 100.0 / amount else 1.0 / amount
-            product(cells.getOrNull(index[0]), (1..4).map { cells.getOrNull(index[it]) }, factor)
+            val multiplier = if (unit in massUnits) 100.0 else 1.0
+            product(cells.getOrNull(index[0]), (1..4).map { cells.getOrNull(index[it]) }, multiplier, amount)
         }
     }
 
     private fun shortRow(cells: List<String>): ImportedProduct? {
         val unit = cells.getOrNull(5).orEmpty().trim().lowercase()
-        return product(cells.getOrNull(0), cells.subList(1, minOf(5, cells.size)), if (unit in massUnits) 1.0 else 0.01)
+        return product(cells.getOrNull(0), cells.subList(1, minOf(5, cells.size)), 1.0, if (unit in massUnits) 1.0 else 100.0)
     }
 
-    private fun product(rawName: String?, rawValues: List<String?>, factor: Double): ImportedProduct? {
+    /** Scales each value by [multiplier] / [divisor] and keeps the exact result: rounding is for display only. */
+    private fun product(rawName: String?, rawValues: List<String?>, multiplier: Double, divisor: Double): ImportedProduct? {
         val name = rawName.orEmpty().trim().replace(Regex("\\s+"), " ")
         if (name.isEmpty() || rawValues.size < 4) return null
         val values = rawValues.map { raw ->
-            val value = raw?.trim()?.toDoubleOrNull()?.times(factor)
+            val value = raw?.trim()?.toDoubleOrNull()?.let { it * multiplier / divisor }
             if (value == null || !value.isFinite() || value < 0) return null
-            BigDecimal.valueOf(value).setScale(1, RoundingMode.HALF_UP).toDouble()
+            value
         }
         return ImportedProduct(name, values[0], values[1], values[2], values[3])
     }

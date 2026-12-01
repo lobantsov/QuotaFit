@@ -87,14 +87,14 @@ fun FoodDetailScreen(
                             Text(stringResource(R.string.design_day_calories).uppercase(), fontSize = 11.sp, lineHeight = 15.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 0.6.sp)
                             Row(verticalAlignment = Alignment.Bottom) {
-                                Text("${summary.consumedCalories}", fontSize = 32.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
+                                Text(kcalText(summary.consumedCalories), fontSize = 32.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
                                 Text(" / ${summary.targetCalories} " + stringResource(R.string.calories_suffix),
                                     fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(bottom = 5.dp))
                             }
-                            Text(stringResource(R.string.design_calories_left, (summary.targetCalories - summary.consumedCalories).coerceAtLeast(0)),
+                            Text(stringResource(R.string.design_calories_left, com.quotafit.app.utils.NutritionFormat.kcalValue(summary.targetCalories - summary.consumedCalories)),
                                 color = NutritionColors.Emerald, fontSize = 13.sp, lineHeight = 17.sp)
                         }
-                        val percent = nutritionPercent(summary.consumedCalories, summary.targetCalories)
+                        val percent = nutritionPercent(summary.consumedCalories, summary.targetCalories.toDouble())
                         NutritionRing(percent / 100f, NutritionColors.Emerald, size = 66.dp) {
                             Text("$percent%", fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold)
                         }
@@ -151,14 +151,14 @@ fun FoodDetailScreen(
 }
 
 @Composable
-private fun DiaryMacro(label: String, value: Int, target: Int, color: androidx.compose.ui.graphics.Color) {
+private fun DiaryMacro(label: String, value: Double, target: Double, color: androidx.compose.ui.graphics.Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
         val percent = nutritionPercent(value, target)
         NutritionRing(percent / 100f, color, size = 48.dp, stroke = 4.dp) {
             Text("$percent%", color = color, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
         }
         Text(label, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
-        Text("$value / $target " + stringResource(R.string.nutrition_grams), fontSize = 11.sp, lineHeight = 15.sp)
+        Text("${macroText(value)} / ${macroText(target)} " + stringResource(R.string.nutrition_grams), fontSize = 11.sp, lineHeight = 15.sp)
     }
 }
 

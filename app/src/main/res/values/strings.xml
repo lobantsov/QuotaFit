@@ -87,8 +87,8 @@
     <string name="total_calories">Всього калорій</string>
     <string name="foods">Продукти</string>
     <string name="add_food">Додати їжу</string>
-    <string name="meal_summary_macros">Вугл %.1f г, Жири %.1f г, Білки %.1f г</string>
-    <string name="food_item_summary">%1$d %2$s, %3$.1f %4$s</string>
+    <string name="meal_summary_macros">Вугл %1$s г, Жири %2$s г, Білки %3$s г</string>
+    <string name="food_item_summary">%1$s %2$s, %3$.1f %4$s</string>
     <string name="food_selected_subtitle">%1$d %2$s, %3$.2f %4$s</string>
     <string name="food_unselected_subtitle">%1$d %2$s | Б: %3$dг | Ж: %4$dг | В: %5$dг</string>
 

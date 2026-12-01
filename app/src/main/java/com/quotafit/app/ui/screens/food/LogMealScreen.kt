@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quotafit.app.R
+import com.quotafit.app.ui.components.kcalText
+import com.quotafit.app.ui.components.macroText
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
 import com.quotafit.app.ui.components.QuotaFitTimePicker
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
@@ -58,7 +60,7 @@ fun LogMealScreen(
         if (initialTime == null && !timeChanged && preferredTime != null) mealTime = preferredTime!!
     }
 
-    var totalCalories = 0
+    var totalCalories = 0.0
     var totalCarbs = 0.0
     var totalFats = 0.0
     var totalProtein = 0.0
@@ -67,7 +69,7 @@ fun LogMealScreen(
         val prod = allProducts.find { it.id == id }
         if (prod != null) {
             val nutrition = viewModel.nutritionForSelection(prod, servings)
-            totalCalories += (nutrition.customCalories ?: 0.0).toInt()
+            totalCalories += nutrition.customCalories ?: 0.0
             totalCarbs += nutrition.customCarbohydrates ?: 0.0
             totalFats += nutrition.customFats ?: 0.0
             totalProtein += nutrition.customProteins ?: 0.0
@@ -120,7 +122,7 @@ fun LogMealScreen(
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
-                        text = "${stringResource(id = R.string.total_calories)}: $totalCalories ${
+                        text = "${stringResource(id = R.string.total_calories)}: ${kcalText(totalCalories)} ${
                             stringResource(id = R.string.calories_suffix)
                         }",
                         fontSize = 18.sp,
@@ -131,9 +133,9 @@ fun LogMealScreen(
                     Text(
                         text = stringResource(
                             id = R.string.meal_summary_macros,
-                            totalCarbs,
-                            totalFats,
-                            totalProtein
+                            macroText(totalCarbs),
+                            macroText(totalFats),
+                            macroText(totalProtein)
                         ),
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -181,7 +183,7 @@ fun LogMealScreen(
                                         Text(
                                             text = stringResource(
                                                 id = R.string.food_item_summary,
-                                                (viewModel.nutritionForSelection(prod, servings).customCalories ?: 0.0).toInt(),
+                                                kcalText(viewModel.nutritionForSelection(prod, servings).customCalories ?: 0.0),
                                                 stringResource(id = R.string.calories_suffix),
                                                 servings,
                                                 stringResource(id = R.string.serving_suffix)

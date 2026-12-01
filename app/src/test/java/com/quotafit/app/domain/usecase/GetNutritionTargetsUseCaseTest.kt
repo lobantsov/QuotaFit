@@ -23,7 +23,7 @@ class GetNutritionTargetsUseCaseTest {
         every { preferences.nutritionTargetsFlow } returns customFlow
         GetNutritionTargetsUseCase(users, preferences)().test {
             assertEquals(NutritionTargets.automatic(2000), awaitItem())
-            val custom = NutritionTargets(2200, 150, 70, 240)
+            val custom = NutritionTargets(2200, 150.0, 70.0, 240.0)
             customFlow.value = custom
             assertEquals(custom, awaitItem())
             userFlow.value = userFlow.value!!.copy(currentWeightKg = 70f)

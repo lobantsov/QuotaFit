@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
+import com.quotafit.app.ui.components.kcalText
+import com.quotafit.app.ui.components.macroText
 import com.quotafit.app.ui.components.MacroLegendItem
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
@@ -43,10 +45,11 @@ fun SetPortionScreen(
     val fatsColor = colorResource(id = R.color.qf_macro_fats)
     val proteinColor = colorResource(id = R.color.qf_macro_protein)
 
-    val currentCalories = (product.calories * viewModel.servings).coerceIn(0.0, 1000000.0).toInt()
-    val currentCarbs = (product.carbohydrates * viewModel.servings).coerceIn(0.0, 100000.0).toInt()
-    val currentFats = (product.fats * viewModel.servings).coerceIn(0.0, 100000.0).toInt()
-    val currentProtein = (product.proteins * viewModel.servings).coerceIn(0.0, 100000.0).toInt()
+    val currentCalories = kcalText(product.calories * viewModel.servings)
+    val currentCarbs = macroText(product.carbohydrates * viewModel.servings)
+    val currentFats = macroText(product.fats * viewModel.servings)
+    val currentProtein = macroText(product.proteins * viewModel.servings)
+    val grams = stringResource(R.string.nutrition_grams)
 
     val totalMacros = product.carbohydrates + product.fats + product.proteins
     val carbsWeight = if (totalMacros > 0) (product.carbohydrates / totalMacros).toFloat() else 0f
@@ -94,7 +97,7 @@ fun SetPortionScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "$currentCalories Cal",
+                            text = "$currentCalories " + stringResource(R.string.calories_suffix),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold
@@ -134,15 +137,15 @@ fun SetPortionScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             MacroLegendItem(
                                 color = carbsColor,
-                                label = "${stringResource(id = R.string.carbs)}: ${currentCarbs}g"
+                                label = "${stringResource(id = R.string.carbs)}: $currentCarbs$grams"
                             )
                             MacroLegendItem(
                                 color = fatsColor,
-                                label = "${stringResource(id = R.string.fats)}: ${currentFats}g"
+                                label = "${stringResource(id = R.string.fats)}: $currentFats$grams"
                             )
                             MacroLegendItem(
                                 color = proteinColor,
-                                label = "${stringResource(id = R.string.protein)}: ${currentProtein}g"
+                                label = "${stringResource(id = R.string.protein)}: $currentProtein$grams"
                             )
                         }
 

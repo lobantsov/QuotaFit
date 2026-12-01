@@ -16,8 +16,21 @@ class SamsungProductsCsvParserTest {
     fun `raw export converts grams to 100 g`() {
         val csv = rawHeader + "2024-01-01,Fried Egg,90,6.3,6.8,0.4,46,g,abc\n"
         val result = SamsungProductsCsvParser.parse(csv)!!
-        assertEquals(listOf(ImportedProduct("Fried Egg", 195.7, 13.7, 14.8, 0.9)), result.products)
+        val egg = result.products.single()
+        assertEquals("Fried Egg", egg.name)
+        assertEquals(90 * 100 / 46.0, egg.calories, 1e-9)
+        assertEquals(6.3 * 100 / 46.0, egg.proteins, 1e-9)
+        assertEquals(6.8 * 100 / 46.0, egg.fats, 1e-9)
+        assertEquals(0.4 * 100 / 46.0, egg.carbohydrates, 1e-9)
         assertEquals(0, result.invalidRows)
+    }
+
+    @Test
+    fun `values are not rounded`() {
+        val csv = shortHeader + "Oil,884.37,0.04,99.96,0.01,g\n" + "Bar,12345.0,1234.0,55.0,4321.0,120001\n"
+        val (oil, bar) = SamsungProductsCsvParser.parse(csv)!!.products
+        assertEquals(ImportedProduct("Oil", 884.37, 0.04, 99.96, 0.01), oil)
+        assertEquals(ImportedProduct("Bar", 123.45, 12.34, 0.55, 43.21), bar)
     }
 
     @Test

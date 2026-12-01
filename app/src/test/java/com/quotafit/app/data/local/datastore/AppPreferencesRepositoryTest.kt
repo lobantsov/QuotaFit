@@ -80,7 +80,7 @@ class AppPreferencesRepositoryTest {
 
     @Test
     fun `nutrition targets persist and reset to automatic`() = runBlocking {
-        val targets = com.quotafit.app.domain.model.NutritionTargets(2100, 140, 70, 230)
+        val targets = com.quotafit.app.domain.model.NutritionTargets(2100, 140.0, 70.0, 230.0)
         assertNull(repository.nutritionTargetsFlow.first())
         repository.saveNutritionTargets(targets)
         storeJob.cancelAndJoin()
@@ -93,6 +93,22 @@ class AppPreferencesRepositoryTest {
             fail("Invalid targets must be rejected")
         } catch (_: IllegalArgumentException) { }
         assertNull(repository.nutritionTargetsFlow.first())
+    }
+
+    @Test
+    fun `decimal targets stay exact`() = runBlocking {
+        val targets = com.quotafit.app.domain.model.NutritionTargets(2000, 150.0, 66.66666666666667, 200.25)
+        repository.saveNutritionTargets(targets)
+        storeJob.cancelAndJoin()
+        openStore()
+        assertEquals(targets, repository.nutritionTargetsFlow.first())
+    }
+
+    @Test
+    fun `legacy integer targets are read`() = runBlocking {
+        repository.replaceAll(mapOf("nutrition_targets" to "2100,140,70,230"))
+        assertEquals(com.quotafit.app.domain.model.NutritionTargets(2100, 140.0, 70.0, 230.0),
+            repository.nutritionTargetsFlow.first())
     }
 
     @Test
@@ -111,7 +127,7 @@ class AppPreferencesRepositoryTest {
 
     @Test
     fun `nutrition targets and preferred meal time persist and clear together`() = runBlocking {
-        val targets = com.quotafit.app.domain.model.NutritionTargets(2100, 140, 70, 230)
+        val targets = com.quotafit.app.domain.model.NutritionTargets(2100, 140.0, 70.0, 230.0)
         repository.saveNutritionSettings(targets, "08:30")
         storeJob.cancelAndJoin()
         openStore()

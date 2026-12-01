@@ -40,9 +40,13 @@ class AppPreferencesRepository internal constructor(
 
     private val targetsKey = stringPreferencesKey("nutrition_targets")
     val nutritionTargetsFlow: Flow<com.quotafit.app.domain.model.NutritionTargets?> = dataStore.data.map { prefs ->
-        val values = prefs[targetsKey]?.split(",")?.mapNotNull { it.toIntOrNull() }
-        if (values?.size == 4) com.quotafit.app.domain.model.NutritionTargets(values[0], values[1], values[2], values[3])
-            .takeIf { it.isValid() } else null
+        // Calories are whole; macros are stored with full Double precision (older backups hold integers).
+        val parts = prefs[targetsKey]?.split(",")
+        val calories = parts?.getOrNull(0)?.trim()?.toIntOrNull()
+        val macros = parts?.drop(1)?.mapNotNull { it.trim().toDoubleOrNull() }
+        if (parts?.size == 4 && calories != null && macros?.size == 3)
+            com.quotafit.app.domain.model.NutritionTargets(calories, macros[0], macros[1], macros[2]).takeIf { it.isValid() }
+        else null
     }
 
     suspend fun saveNutritionTargets(targets: com.quotafit.app.domain.model.NutritionTargets?) {

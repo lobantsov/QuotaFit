@@ -13,7 +13,9 @@ import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.time.LocalDate
 import com.quotafit.app.utils.DateUtils
+import com.quotafit.app.ui.viewmodels.food.NutritionAmounts
 import com.quotafit.app.ui.viewmodels.food.buildMealGroups
+import com.quotafit.app.ui.viewmodels.food.sumNutrition
 import javax.inject.Inject
 
 @HiltViewModel
@@ -30,13 +32,13 @@ class DashboardViewModel @Inject constructor(
     private val _targetCalories = MutableStateFlow(0)
     val targetCalories = _targetCalories.asStateFlow()
 
-    private val _targetProtein = MutableStateFlow(0)
+    private val _targetProtein = MutableStateFlow(0.0)
     val targetProtein = _targetProtein.asStateFlow()
 
-    private val _targetFats = MutableStateFlow(0)
+    private val _targetFats = MutableStateFlow(0.0)
     val targetFats = _targetFats.asStateFlow()
 
-    private val _targetCarbs = MutableStateFlow(0)
+    private val _targetCarbs = MutableStateFlow(0.0)
     val targetCarbs = _targetCarbs.asStateFlow()
 
     private val _selectedDate = MutableStateFlow(LocalDate.now())
@@ -54,49 +56,20 @@ class DashboardViewModel @Inject constructor(
     val recentMeals = todaysLogs.combine(allProducts) { logs, products -> buildMealGroups(logs, products).take(3) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private val consumedNutrition = todaysLogs.combine(allProducts) { logs, products ->
-        var calories = 0.0
-        var proteins = 0.0
-        var fats = 0.0
-        var carbs = 0.0
-
-        logs.forEach { log ->
-            if (log.productId != null && log.customCalories == null) {
-                val product = products.find { it.id == log.productId }
-                if (product != null) {
-                    val ratio = log.weightGrams / 100.0
-                    calories += product.calories * ratio
-                    proteins += product.proteins * ratio
-                    fats += product.fats * ratio
-                    carbs += product.carbohydrates * ratio
-                }
-            } else {
-                calories += log.customCalories ?: 0.0
-                proteins += log.customProteins ?: 0.0
-                fats += log.customFats ?: 0.0
-                carbs += log.customCarbohydrates ?: 0.0
-            }
-        }
-
-        NutritionSummary(
-            calories.coerceIn(0.0, 1000000.0).toInt(),
-            proteins.coerceIn(0.0, 100000.0).toInt(),
-            fats.coerceIn(0.0, 100000.0).toInt(),
-            carbs.coerceIn(0.0, 100000.0).toInt()
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), NutritionSummary(0, 0, 0, 0))
+    private val consumedNutrition = todaysLogs.combine(allProducts) { logs, products -> sumNutrition(logs, products) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), NutritionAmounts())
 
     val consumedCalories = consumedNutrition.map { it.calories }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 
     val consumedProtein = consumedNutrition.map { it.proteins }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 
     val consumedFats = consumedNutrition.map { it.fats }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 
     val consumedCarbs = consumedNutrition.map { it.carbohydrates }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val consumedWater = dayBounds.flatMapLatest { (start, _) ->
@@ -159,9 +132,3 @@ class DashboardViewModel @Inject constructor(
     }
 }
 
-data class NutritionSummary(
-    val calories: Int,
-    val proteins: Int,
-    val fats: Int,
-    val carbohydrates: Int
-)

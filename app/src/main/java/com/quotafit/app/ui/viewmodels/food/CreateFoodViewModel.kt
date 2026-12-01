@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.data.local.entity.ProductEntity
+import com.quotafit.app.utils.NutritionFormat
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -34,6 +35,8 @@ class CreateFoodViewModel @Inject constructor(
     var protein by mutableStateOf("")
     var fats by mutableStateOf("")
     var carbs by mutableStateOf("")
+    /** Product being edited; an untouched field keeps its exact stored value. */
+    private var original: ProductEntity? = null
 
     init {
         if (isEditMode) {
@@ -46,11 +49,12 @@ class CreateFoodViewModel @Inject constructor(
             val product = productRepository.getProductById(productId)
 
             product?.let {
+                original = it
                 foodName = it.name
-                calories = String.format(java.util.Locale.US, "%.2f", it.calories).trimEnd('0').trimEnd('.')
-                protein = String.format(java.util.Locale.US, "%.2f", it.proteins).trimEnd('0').trimEnd('.')
-                fats = String.format(java.util.Locale.US, "%.2f", it.fats).trimEnd('0').trimEnd('.')
-                carbs = String.format(java.util.Locale.US, "%.2f", it.carbohydrates).trimEnd('0').trimEnd('.')
+                calories = NutritionFormat.editable(it.calories, EDIT_DECIMALS)
+                protein = NutritionFormat.editable(it.proteins, EDIT_DECIMALS)
+                fats = NutritionFormat.editable(it.fats, EDIT_DECIMALS)
+                carbs = NutritionFormat.editable(it.carbohydrates, EDIT_DECIMALS)
             }
         }
     }
@@ -58,10 +62,10 @@ class CreateFoodViewModel @Inject constructor(
     fun saveProduct() {
         if (foodName.isBlank()) return
 
-        val calVal = calories.toDoubleOrNull() ?: 0.0
-        val protVal = protein.toDoubleOrNull() ?: 0.0
-        val fatVal = fats.toDoubleOrNull() ?: 0.0
-        val carbVal = carbs.toDoubleOrNull() ?: 0.0
+        val calVal = value(calories, original?.calories)
+        val protVal = value(protein, original?.proteins)
+        val fatVal = value(fats, original?.fats)
+        val carbVal = value(carbs, original?.carbohydrates)
 
         viewModelScope.launch {
             if (!isEditMode && productRepository.existsProductByName(foodName.trim())) {
@@ -92,4 +96,10 @@ class CreateFoodViewModel @Inject constructor(
             _saveSuccess.emit(true)
         }
     }
+
+    private fun value(text: String, exact: Double?): Double =
+        if (exact != null && text == NutritionFormat.editable(exact, EDIT_DECIMALS)) exact
+        else NutritionFormat.parse(text) ?: 0.0
 }
+
+private const val EDIT_DECIMALS = 2

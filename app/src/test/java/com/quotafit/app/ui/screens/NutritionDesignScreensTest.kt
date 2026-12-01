@@ -47,14 +47,14 @@ class NutritionDesignScreensTest {
             File(folder, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
-    private val group = MealGroupUiItem("one", "14:30", 580, 68, 14, 46, "Chicken, rice", listOf(5))
+    private val group = MealGroupUiItem("one", "14:30", 580.4, 68.25, 14.04, 46.0, "Chicken, rice", listOf(5))
 
     @Test
     fun `diary card opens existing meal and add button preserves selected date`() {
         val vm = mockk<FoodDetailViewModel>(relaxed = true)
         val date = LocalDate.now().minusDays(1)
         every { vm.selectedDate } returns MutableStateFlow(date)
-        every { vm.dailyNutritionSummary } returns MutableStateFlow(DailyNutritionSummary(consumedCalories = 1450, consumedProtein = 95, consumedFats = 48, consumedCarbs = 160, targetCalories = 2100, targetProtein = 158, targetFats = 70, targetCarbs = 210))
+        every { vm.dailyNutritionSummary } returns MutableStateFlow(DailyNutritionSummary(consumedCalories = 1449.6, consumedProtein = 95.44, consumedFats = 48.0, consumedCarbs = 160.05, targetCalories = 2100, targetProtein = 158.0, targetFats = 70.0, targetCarbs = 210.0))
         every { vm.mealGroupsUiList } returns MutableStateFlow(listOf(group))
         every { vm.deleteError } returns null
         var edited: List<Long> = emptyList()
@@ -63,6 +63,12 @@ class NutritionDesignScreensTest {
             FoodDetailScreen({}, {}, { addedDate = it }, { _, _, _ -> }, { _, _, ids -> edited = ids }, {}, vm)
         } }
         export("food_diary")
+        compose.onNodeWithText("1450").assertIsDisplayed()
+        compose.onNodeWithText("95,4 / 158,0 г").assertIsDisplayed()
+        compose.onNodeWithText("580").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Б: 46,0г").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Ж: 14,0г").assertIsDisplayed()
+        compose.onNodeWithText("В: 68,3г").assertIsDisplayed()
         compose.onNodeWithText(text(R.string.design_add_meal_record)).assertIsDisplayed().performClick()
         assertEquals(date.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), addedDate)
         compose.onNodeWithText("14:30").performScrollTo().performClick()
@@ -150,14 +156,14 @@ class NutritionDesignScreensTest {
         val vm = mockk<DashboardViewModel>(relaxed = true)
         val date = LocalDate.now().minusDays(1)
         every { vm.selectedDate } returns MutableStateFlow(date)
-        every { vm.consumedCalories } returns MutableStateFlow(1450)
+        every { vm.consumedCalories } returns MutableStateFlow(1449.6)
         every { vm.targetCalories } returns MutableStateFlow(2100)
-        every { vm.consumedProtein } returns MutableStateFlow(95)
-        every { vm.consumedFats } returns MutableStateFlow(48)
-        every { vm.consumedCarbs } returns MutableStateFlow(160)
-        every { vm.targetProtein } returns MutableStateFlow(158)
-        every { vm.targetFats } returns MutableStateFlow(70)
-        every { vm.targetCarbs } returns MutableStateFlow(210)
+        every { vm.consumedProtein } returns MutableStateFlow(95.44)
+        every { vm.consumedFats } returns MutableStateFlow(48.0)
+        every { vm.consumedCarbs } returns MutableStateFlow(160.05)
+        every { vm.targetProtein } returns MutableStateFlow(158.0)
+        every { vm.targetFats } returns MutableStateFlow(70.0)
+        every { vm.targetCarbs } returns MutableStateFlow(210.0)
         every { vm.recentMeals } returns MutableStateFlow(listOf(group))
         every { vm.consumedWater } returns MutableStateFlow(250)
         every { vm.targetWater } returns MutableStateFlow(2000)
@@ -177,5 +183,8 @@ class NutritionDesignScreensTest {
         compose.onNodeWithText(text(R.string.design_quick_actions)).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.design_recent_meals)).assertDoesNotExist()
         compose.onNodeWithText("1450").assertIsDisplayed()
+        compose.onNodeWithText("95,4").assertIsDisplayed()
+        compose.onNodeWithText("/ 158,0").assertIsDisplayed()
+        compose.onNodeWithText("160,1").assertIsDisplayed()
     }
 }

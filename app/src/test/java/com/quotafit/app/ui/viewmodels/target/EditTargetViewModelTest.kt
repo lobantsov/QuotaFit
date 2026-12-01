@@ -20,7 +20,7 @@ class EditTargetViewModelTest {
     fun `loads current values validates input and navigates only after persistence`() = runTest {
         val prefs = mockk<AppPreferencesRepository>()
         val targets = mockk<GetNutritionTargetsUseCase>()
-        every { targets() } returns flowOf(NutritionTargets(2000, 150, 60, 220))
+        every { targets() } returns flowOf(NutritionTargets(2000, 150.0, 60.0, 220.0))
         every { prefs.preferredMealTimeFlow } returns flowOf(null)
         val vm = EditTargetViewModel(prefs, targets)
         assertTrue(vm.ready)
@@ -38,14 +38,14 @@ class EditTargetViewModelTest {
         assertTrue(vm.saving)
         gate.complete(Unit)
         assertTrue(navigated)
-        coVerify { prefs.saveNutritionSettings(NutritionTargets(2300, 150, 60, 220), null) }
+        coVerify { prefs.saveNutritionSettings(NutritionTargets(2300, 150.0, 60.0, 220.0), null) }
     }
 
     @Test
     fun `storage failure keeps screen open and permits retry`() = runTest {
         val prefs = mockk<AppPreferencesRepository>()
         val targets = mockk<GetNutritionTargetsUseCase>()
-        every { targets() } returns flowOf(NutritionTargets(2000, 150, 60, 220))
+        every { targets() } returns flowOf(NutritionTargets(2000, 150.0, 60.0, 220.0))
         coEvery { prefs.saveNutritionSettings(any(), any()) } throws java.io.IOException("disk")
         every { prefs.preferredMealTimeFlow } returns flowOf(null)
         val vm = EditTargetViewModel(prefs, targets)
@@ -62,7 +62,7 @@ class EditTargetViewModelTest {
     fun `macro edits recalculate calories while manual calories remain editable`() = runTest {
         val prefs = mockk<AppPreferencesRepository>()
         val targets = mockk<GetNutritionTargetsUseCase>()
-        every { targets() } returns flowOf(NutritionTargets(3000, 150, 60, 220))
+        every { targets() } returns flowOf(NutritionTargets(3000, 150.0, 60.0, 220.0))
         coEvery { prefs.saveNutritionSettings(any(), any()) } returns Unit
         val vm = EditTargetViewModel(prefs, targets)
         vm.updateMacro("protein", "100")
@@ -73,12 +73,31 @@ class EditTargetViewModelTest {
         assertEquals("1749", vm.calories)
         vm.calories = "1900"
         vm.save {}
-        coVerify { prefs.saveNutritionSettings(NutritionTargets(1900, 100, 61, 200), null) }
+        coVerify { prefs.saveNutritionSettings(NutritionTargets(1900, 100.0, 61.0, 200.0), null) }
         vm.calories = "1"
         vm.step("calories", -50)
         assertEquals("1", vm.calories)
         vm.protein = "10000"
         vm.step("protein", 1)
         assertEquals("10000", vm.protein)
+    }
+
+    @Test
+    fun `decimal goals keep exact values`() = runTest {
+        val prefs = mockk<AppPreferencesRepository>()
+        val targets = mockk<GetNutritionTargetsUseCase>()
+        val exact = 2000 * 0.30 / 9
+        every { targets() } returns flowOf(NutritionTargets(2000, 150.0, exact, 200.0))
+        coEvery { prefs.saveNutritionSettings(any(), any()) } returns Unit
+        val vm = EditTargetViewModel(prefs, targets)
+        assertEquals(com.quotafit.app.utils.NutritionFormat.editable(exact, 1), vm.fats)
+        vm.save {}
+        coVerify { prefs.saveNutritionSettings(NutritionTargets(2000, 150.0, exact, 200.0), null) }
+        vm.updateMacro("protein", "55,5")
+        assertEquals("1622", vm.calories)
+        vm.step("protein", 1)
+        assertEquals(com.quotafit.app.utils.NutritionFormat.editable(56.5, 1), vm.protein)
+        vm.save {}
+        coVerify { prefs.saveNutritionSettings(NutritionTargets(1626, 56.5, exact, 200.0), null) }
     }
 }

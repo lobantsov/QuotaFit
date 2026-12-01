@@ -12,10 +12,10 @@ class MealHistorySnapshotTest {
             .withProductSnapshot(product)
         val changed = product.copy(name = "Changed", calories = 900.0)
         val existing = buildMealGroups(listOf(log), listOf(changed)).single()
-        assertEquals(50, existing.totalCalories)
+        assertEquals(50.0, existing.totalCalories, 0.0)
         assertEquals("Rice", existing.foodsList)
         val deleted = buildMealGroups(listOf(log.copy(productId = null)), emptyList()).single()
-        assertEquals(50, deleted.totalCalories)
+        assertEquals(50.0, deleted.totalCalories, 0.0)
         assertEquals("Rice", deleted.foodsList)
         assertFalse(deleted.isQuickLogGroup)
     }

@@ -80,6 +80,20 @@ class DatabaseBackupManagerTest {
     }
 
     @Test
+    fun `backup keeps precision`() = runBlocking {
+        val exact = ProductEntity(1, "Egg", 195.65217391304347, 13.695652173913043, 14.782608695652174, 0.8695652173913044)
+        database.productDao().insert(exact)
+        preferences.saveNutritionTargets(com.quotafit.app.domain.model.NutritionTargets(2000, 150.0, 66.66666666666667, 200.0))
+        val backup = exportBytes()
+        database.productDao().delete(exact)
+        preferences.saveNutritionTargets(null)
+        manager.restore(ByteArrayInputStream(backup))
+        reopen()
+        assertEquals(exact, database.productDao().getProductById(1))
+        assertEquals(66.66666666666667, preferences.nutritionTargetsFlow.first()!!.fats, 0.0)
+    }
+
+    @Test
     fun `export writes manifest`() = runBlocking {
         val entries = unzip(exportBytes())
         val manifest = JSONObject(String(entries.getValue(DatabaseBackupManager.MANIFEST_ENTRY)))
