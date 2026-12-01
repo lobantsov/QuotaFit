@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.google.ksp)
 }
 
 kotlin {
@@ -22,7 +23,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.kotlinx.datetime)
-            api(libs.androidx.room.common)
+            api(libs.androidx.room.runtime.kmp)
             api(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {
@@ -30,4 +31,14 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
         }
     }
+}
+
+dependencies {
+    // Room code generation per target; add kspIosArm64 etc. here when iOS targets are added.
+    add("kspAndroid", libs.androidx.room.compiler)
+}
+
+// Same schema folder as before the move, so the exported JSON stays byte-for-byte identical.
+ksp {
+    arg("room.schemaLocation", "${rootDir}/app/schemas")
 }

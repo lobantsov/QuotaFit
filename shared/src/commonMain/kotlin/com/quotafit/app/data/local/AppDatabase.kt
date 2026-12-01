@@ -1,6 +1,8 @@
 package com.quotafit.app.data.local
 
+import androidx.room.ConstructedBy
 import androidx.room.Database
+import androidx.room.RoomDatabaseConstructor
 import androidx.room.RoomDatabase
 import com.quotafit.app.data.local.dao.DishDao
 import com.quotafit.app.data.local.dao.ExerciseDao
@@ -34,6 +36,7 @@ import com.quotafit.app.data.local.entity.*
     version = AppDatabase.VERSION,
     exportSchema = true
 )
+@ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     companion object {
         const val VERSION = 8
@@ -50,4 +53,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun workoutSessionDao(): WorkoutSessionDao
     abstract fun exerciseLogDao(): ExerciseLogDao
     abstract fun setLogDao(): SetLogDao
+}
+
+/** Room generates the actual object for every platform. */
+@Suppress("KotlinNoActualForExpect")
+expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
+    override fun initialize(): AppDatabase
 }

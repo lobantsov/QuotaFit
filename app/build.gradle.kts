@@ -45,10 +45,7 @@ android {
     }
 }
 
-// Room writes every schema version here; keep these files in git so future migrations can be verified.
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-}
+// Room (now in :shared) writes every schema version to app/schemas; keep these files in git.
 
 dependencies {
     implementation(project(":shared"))
@@ -70,7 +67,6 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.room.runtime)
     testImplementation(libs.junit)
