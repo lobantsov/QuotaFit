@@ -1,0 +1,142 @@
+package com.quotafit.app.ui.screens.workout
+
+import android.app.Application
+import android.graphics.Bitmap
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import com.quotafit.app.R
+import com.quotafit.app.data.local.entity.ExerciseEntity
+import com.quotafit.app.data.local.entity.SetLogEntity
+import com.quotafit.app.data.local.entity.WorkoutSessionEntity
+import com.quotafit.app.domain.model.ExerciseCategory
+import com.quotafit.app.ui.theme.QuotaFitTheme
+import com.quotafit.app.ui.viewmodels.workout.*
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [28], application = Application::class, qualifiers = "uk-rUA-w390dp-h844dp")
+class WorkoutScreensTest {
+    @get:Rule val compose = createComposeRule()
+    private fun text(id: Int, vararg args: Any) = RuntimeEnvironment.getApplication().getString(id, *args)
+
+    private fun export(name: String) {
+        compose.runOnIdle {
+            val activity = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).first()
+            val view = activity.window.decorView
+            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            view.draw(android.graphics.Canvas(bitmap))
+            val folder = File("build/reports/workout-design")
+            folder.mkdirs()
+            File(folder, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
+    @Test
+    fun `new workout lists planned exercises with set steppers and starts`() {
+        val vm = mockk<NewWorkoutViewModel>(relaxed = true)
+        every { vm.name } returns "Ноги та спина"
+        every { vm.items } returns listOf(
+            PlanItem(1, "Присід зі штангою", ExerciseCategory.LEGS, 4),
+            PlanItem(2, "Румунська тяга", ExerciseCategory.BACK, 3))
+        every { vm.canStart } returns true
+        every { vm.error } returns null
+        compose.setContent { QuotaFitTheme(themePreference = "Light") { NewWorkoutScreen({}, {}, vm) } }
+        export("1_new_workout")
+
+        compose.onNodeWithText("Присід зі штангою").assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(R.string.workout_more_sets, "Присід зі штангою")).performClick()
+        verify { vm.changeSets(1, 1) }
+        compose.onNodeWithContentDescription(text(R.string.workout_remove_exercise, "Румунська тяга")).performClick()
+        verify { vm.remove(2) }
+        compose.onNodeWithText(text(R.string.workout_start)).performClick()
+        verify { vm.start(any()) }
+    }
+
+    @Test
+    fun `picker marks exercises already in the plan and adds the picked ones`() {
+        val vm = mockk<ExercisePickerViewModel>(relaxed = true)
+        every { vm.exercises } returns MutableStateFlow(listOf(
+            ExerciseEntity(1, "Присід зі штангою", "LEGS", "BARBELL"),
+            ExerciseEntity(4, "Підтягування", "BACK", "BODYWEIGHT"),
+            ExerciseEntity(5, "Жим лежачи", "CHEST", "BARBELL")))
+        every { vm.query } returns ""
+        every { vm.category } returns null
+        every { vm.selected } returns setOf(4L)
+        every { vm.busy } returns false
+        every { vm.error } returns null
+        var confirmed: List<Long>? = null
+        compose.setContent { QuotaFitTheme(themePreference = "Light") {
+            ExercisePickerDialog(excludedIds = setOf(1), onDismiss = {}, onConfirm = { confirmed = it }, viewModel = vm)
+        } }
+        export("2_exercise_picker")
+
+        compose.onNodeWithText(text(R.string.exercise_already_added)).assertIsDisplayed()
+        compose.onNodeWithText("Жим лежачи").performClick()
+        verify { vm.toggle(5) }
+        compose.onNodeWithText(text(R.string.exercise_add_selected, 1)).performClick()
+        assertEquals(listOf(4L), confirmed)
+    }
+
+    @Test
+    fun `plan shows progress per exercise and opens an exercise`() {
+        val vm = mockk<WorkoutPlanViewModel>(relaxed = true)
+        every { vm.session } returns MutableStateFlow(WorkoutSessionEntity(5, "Ноги та спина", startTime = System.currentTimeMillis() - 2_535_000))
+        every { vm.rows } returns MutableStateFlow(listOf(
+            PlanRow(11, 1, "Присід зі штангою", 2, 4, SetLogEntity(2, 11, 2, 70.0, 8)),
+            PlanRow(12, 2, "Румунська тяга", 4, 4, SetLogEntity(6, 12, 4, 85.0, 8)),
+            PlanRow(13, 3, "Жим ногами", 0, 3, null)))
+        every { vm.totals } returns MutableStateFlow(6 to 11)
+        every { vm.busy } returns false
+        every { vm.error } returns null
+        var opened = -1L
+        compose.setContent { QuotaFitTheme(themePreference = "Light") { WorkoutPlanScreen({}, { opened = it }, {}, vm) } }
+        export("3_workout_plan")
+
+        compose.onNodeWithText(text(R.string.workout_progress_total, 6, 11)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.workout_progress_short, 2, 4)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.workout_not_started)).assertIsDisplayed()
+        compose.onNodeWithText("Присід зі штангою").performClick()
+        assertEquals(11L, opened)
+        compose.onNodeWithText(text(R.string.workout_finish)).performClick()
+        compose.onNodeWithText(text(R.string.workout_finish_confirm_title)).assertIsDisplayed()
+        compose.onAllNodesWithText(text(R.string.workout_finish)).onLast().performClick()
+        verify { vm.finish(any()) }
+    }
+
+    @Test
+    fun `exercise screen lists logged, current and planned sets and logs the current one`() {
+        val vm = mockk<ExerciseSetsViewModel>(relaxed = true)
+        every { vm.state } returns MutableStateFlow(ExerciseSetsState("Присід зі штангою",
+            listOf(SetLogEntity(1, 11, 1, 60.0, 10), SetLogEntity(2, 11, 2, 70.0, 8)), 4, SetLogEntity(9, 99, 3, 75.0, 6)))
+        every { vm.weight } returns "75"
+        every { vm.reps } returns ""
+        every { vm.canLog } returns true
+        every { vm.busy } returns false
+        every { vm.error } returns null
+        compose.setContent { QuotaFitTheme(themePreference = "Light") { ExerciseSetsScreen({}, vm) } }
+        export("4_exercise_sets")
+
+        compose.onNodeWithText(text(R.string.workout_done_value, 2, 4)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.workout_set_value, "75", 6)).assertIsDisplayed()
+        compose.onAllNodesWithContentDescription(text(R.string.workout_set_logged)).assertCountEquals(2)
+        compose.onNodeWithText(text(R.string.workout_set_planned)).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(R.string.workout_log_set, 3)).performClick()
+        verify { vm.logSet() }
+        compose.onNodeWithText(text(R.string.workout_add_set)).performClick()
+        verify { vm.addPlannedSet() }
+    }
+}

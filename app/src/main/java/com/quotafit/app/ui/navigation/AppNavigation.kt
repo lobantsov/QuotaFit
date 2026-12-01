@@ -76,8 +76,35 @@ fun AppNavigation(
                     onNavigateToWater = {
                         navController.navigate(Screen.Water.route)
                     },
-                    onNavigateToWeight = { navController.navigate("weight_history") }
+                    onNavigateToWeight = { navController.navigate("weight_history") },
+                    workoutCard = {
+                        com.quotafit.app.ui.screens.workout.WorkoutDashboardCard(
+                            onOpenWorkout = { id -> navController.navigate("workout_plan/$id") },
+                            onNewWorkout = { navController.navigate("workout_new") }
+                        )
+                    }
                 )
+            }
+
+            composable("workout_new") {
+                com.quotafit.app.ui.screens.workout.NewWorkoutScreen(
+                    onBack = { navController.popBackStack() },
+                    onStarted = { id ->
+                        navController.navigate("workout_plan/$id") { popUpTo("workout_new") { inclusive = true } }
+                    }
+                )
+            }
+
+            composable("workout_plan/{sessionId}", arguments = listOf(navArgument("sessionId") { type = NavType.LongType })) {
+                com.quotafit.app.ui.screens.workout.WorkoutPlanScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenExercise = { logId -> navController.navigate("workout_exercise/$logId") },
+                    onFinished = { navController.popBackStack(Screen.Dashboard.route, inclusive = false) }
+                )
+            }
+
+            composable("workout_exercise/{exerciseLogId}", arguments = listOf(navArgument("exerciseLogId") { type = NavType.LongType })) {
+                com.quotafit.app.ui.screens.workout.ExerciseSetsScreen(onBack = { navController.popBackStack() })
             }
 
             composable("weight_history") {

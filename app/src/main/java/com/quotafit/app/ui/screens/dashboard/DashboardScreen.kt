@@ -36,7 +36,8 @@ fun DashboardScreen(
     onNavigateToWater: () -> Unit,
     onNavigateToWeight: () -> Unit,
     viewModel: DashboardViewModel = hiltViewModel(),
-    weightViewModel: com.quotafit.app.ui.viewmodels.weight.WeightViewModel = hiltViewModel()
+    weightViewModel: com.quotafit.app.ui.viewmodels.weight.WeightViewModel = hiltViewModel(),
+    workoutCard: @Composable () -> Unit = {}
 ) {
     val date by viewModel.selectedDate.collectAsState()
     val calories by viewModel.consumedCalories.collectAsState()
@@ -95,6 +96,7 @@ fun DashboardScreen(
                 }
             }
             WeightDashboardCard(onNavigateToWeight, weightViewModel)
+            workoutCard()
             NutritionCard(onClick = onNavigateToWater) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     NutritionIcon(Icons.Default.WaterDrop, NutritionColors.Protein)

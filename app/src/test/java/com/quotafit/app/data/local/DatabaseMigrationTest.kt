@@ -10,7 +10,7 @@ import java.util.UUID
 
 class DatabaseMigrationTest : RoomTest() {
     @Test
-    fun `version 3 to 6 preserves existing data and seeds current weight`() = runBlocking {
+    fun `version 3 to 8 preserves existing data and seeds current weight`() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val name = "migration-${UUID.randomUUID()}.db"
         try {
@@ -33,10 +33,11 @@ class DatabaseMigrationTest : RoomTest() {
                 sql.execSQL("CREATE INDEX index_meal_logs_productId ON meal_logs(productId)")
                 sql.execSQL("CREATE INDEX index_meal_logs_recipeId ON meal_logs(recipeId)")
                 sql.execSQL("INSERT INTO meal_logs (id,timestamp,weightGrams,productId) VALUES (1,100,50,1)")
+                restoreVersion6WorkoutTables(sql)
                 sql.version = 3
             } finally { old.close() }
             val migrated = Room.databaseBuilder(context, AppDatabase::class.java, name)
-                .addMigrations(DatabaseMigrations.MIGRATION_3_4, DatabaseMigrations.MIGRATION_4_5, DatabaseMigrations.MIGRATION_5_6).allowMainThreadQueries().build()
+                .addMigrations(DatabaseMigrations.MIGRATION_3_4, DatabaseMigrations.MIGRATION_4_5, DatabaseMigrations.MIGRATION_5_6, DatabaseMigrations.MIGRATION_6_7, DatabaseMigrations.MIGRATION_7_8).allowMainThreadQueries().build()
             try {
                 assertEquals("Existing", migrated.userDao().getUserOnce()!!.name)
                 assertEquals(1, migrated.productDao().getProductCount())
@@ -45,7 +46,7 @@ class DatabaseMigrationTest : RoomTest() {
                 assertEquals("Rice", preserved.productNameSnapshot)
                 assertNull(preserved.sourceDishId)
                 assertEquals(82.0, migrated.weightLogDao().latest()!!.weightKg, 0.001)
-                assertEquals(6, migrated.openHelper.writableDatabase.version)
+                assertEquals(8, migrated.openHelper.writableDatabase.version)
                 migrated.openHelper.writableDatabase.query("SELECT valueCm, weightLogId FROM body_measurements WHERE id=1").use {
                     assertTrue(it.moveToFirst())
                     assertEquals(95.0, it.getDouble(0), 0.001)
@@ -53,5 +54,52 @@ class DatabaseMigrationTest : RoomTest() {
                 }
             } finally { migrated.close() }
         } finally { context.deleteDatabase(name) }
+    }
+
+    @Test
+    fun `version 6 to 8 adds planned sets and working weight`() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val name = "migration-${UUID.randomUUID()}.db"
+        try {
+            val old = Room.databaseBuilder(context, AppDatabase::class.java, name).allowMainThreadQueries().build()
+            try {
+                val sql = old.openHelper.writableDatabase
+                restoreVersion6WorkoutTables(sql)
+                sql.execSQL("INSERT INTO exercises (id, name, category, equipment) VALUES (1, 'Squat', 'LEGS', 'BARBELL')")
+                sql.execSQL("INSERT INTO workout_sessions (id, name, startTime, endTime, isTemplate) VALUES (1, 'Legs', 10, 20, 0)")
+                sql.execSQL("INSERT INTO exercise_logs (id, sessionId, exerciseId) VALUES (1, 1, 1)")
+                sql.execSQL("INSERT INTO set_logs (id, exerciseLogId, setNumber, weight, reps, isCompleted) VALUES (1, 1, 1, 60, 10, 1)")
+                sql.version = 6
+            } finally { old.close() }
+            val migrated = Room.databaseBuilder(context, AppDatabase::class.java, name)
+                .addMigrations(DatabaseMigrations.MIGRATION_6_7, DatabaseMigrations.MIGRATION_7_8).allowMainThreadQueries().build()
+            try {
+                assertEquals(3, migrated.exerciseLogDao().getExerciseLogById(1)!!.plannedSets)
+                assertEquals(2, migrated.setLogDao().getNextSetNumber(1))
+                assertNull(migrated.exerciseDao().getExerciseById(1)!!.workingWeight)
+                migrated.exerciseDao().updateWorkingWeight(1, 80.0)
+                assertEquals(80.0, migrated.exerciseDao().getExerciseById(1)!!.workingWeight!!, 0.0)
+                assertEquals(8, migrated.openHelper.writableDatabase.version)
+            } finally { migrated.close() }
+        } finally { context.deleteDatabase(name) }
+    }
+
+    /** Recreates the workout tables as they were before planned sets and working weight existed. */
+    private fun restoreVersion6WorkoutTables(sql: androidx.sqlite.db.SupportSQLiteDatabase) {
+        sql.execSQL("DROP TABLE set_logs")
+        sql.execSQL("DROP TABLE exercise_logs")
+        sql.execSQL("DROP TABLE exercises")
+        sql.execSQL("CREATE TABLE exercises (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL, equipment TEXT NOT NULL)")
+        sql.execSQL("""CREATE TABLE exercise_logs (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            sessionId INTEGER NOT NULL, exerciseId INTEGER NOT NULL,
+            FOREIGN KEY(sessionId) REFERENCES workout_sessions(id) ON UPDATE NO ACTION ON DELETE CASCADE,
+            FOREIGN KEY(exerciseId) REFERENCES exercises(id) ON UPDATE NO ACTION ON DELETE RESTRICT)""")
+        sql.execSQL("CREATE INDEX index_exercise_logs_sessionId ON exercise_logs(sessionId)")
+        sql.execSQL("CREATE INDEX index_exercise_logs_exerciseId ON exercise_logs(exerciseId)")
+        sql.execSQL("""CREATE TABLE set_logs (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            exerciseLogId INTEGER NOT NULL, setNumber INTEGER NOT NULL, weight REAL NOT NULL, reps INTEGER NOT NULL,
+            isCompleted INTEGER NOT NULL,
+            FOREIGN KEY(exerciseLogId) REFERENCES exercise_logs(id) ON UPDATE NO ACTION ON DELETE CASCADE)""")
+        sql.execSQL("CREATE INDEX index_set_logs_exerciseLogId ON set_logs(exerciseLogId)")
     }
 }

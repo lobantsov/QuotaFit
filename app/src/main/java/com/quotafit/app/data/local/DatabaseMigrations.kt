@@ -57,4 +57,14 @@ object DatabaseMigrations {
                 db.execSQL("CREATE INDEX index_meal_logs_$column ON meal_logs($column)")
         }
     }
+    val MIGRATION_6_7 = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE exercise_logs ADD COLUMN plannedSets INTEGER NOT NULL DEFAULT 3")
+        }
+    }
+    val MIGRATION_7_8 = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE exercises ADD COLUMN workingWeight REAL")
+        }
+    }
 }

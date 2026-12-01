@@ -4,6 +4,10 @@ import android.content.Context
 import androidx.room.Room
 import com.quotafit.app.data.local.AppDatabase
 import com.quotafit.app.data.local.dao.DishDao
+import com.quotafit.app.data.local.dao.ExerciseDao
+import com.quotafit.app.data.local.dao.ExerciseLogDao
+import com.quotafit.app.data.local.dao.SetLogDao
+import com.quotafit.app.data.local.dao.WorkoutSessionDao
 import com.quotafit.app.data.local.dao.MealLogDao
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.dao.QuotaDao
@@ -30,7 +34,9 @@ object DatabaseModule {
         )
             .addMigrations(com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_3_4,
                 com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_4_5,
-                com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_5_6)
+                com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_5_6,
+                com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_6_7,
+                com.quotafit.app.data.local.DatabaseMigrations.MIGRATION_7_8)
             .build()
     }
 
@@ -69,4 +75,20 @@ object DatabaseModule {
     fun provideDishDao(database: AppDatabase): DishDao {
         return database.dishDao()
     }
+
+    @Provides
+    @Singleton
+    fun provideExerciseDao(database: AppDatabase): ExerciseDao = database.exerciseDao()
+
+    @Provides
+    @Singleton
+    fun provideWorkoutSessionDao(database: AppDatabase): WorkoutSessionDao = database.workoutSessionDao()
+
+    @Provides
+    @Singleton
+    fun provideExerciseLogDao(database: AppDatabase): ExerciseLogDao = database.exerciseLogDao()
+
+    @Provides
+    @Singleton
+    fun provideSetLogDao(database: AppDatabase): SetLogDao = database.setLogDao()
 }

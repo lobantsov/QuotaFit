@@ -1,0 +1,121 @@
+package com.quotafit.app.ui.screens.workout
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.quotafit.app.R
+import com.quotafit.app.ui.components.*
+import com.quotafit.app.ui.viewmodels.workout.PlanRow
+import com.quotafit.app.ui.viewmodels.workout.WorkoutPlanViewModel
+import com.quotafit.app.ui.viewmodels.workout.formatWeight
+import kotlinx.coroutines.delay
+
+@Composable
+fun WorkoutPlanScreen(
+    onBack: () -> Unit,
+    onOpenExercise: (Long) -> Unit,
+    onFinished: () -> Unit,
+    viewModel: WorkoutPlanViewModel = hiltViewModel()
+) {
+    val session by viewModel.session.collectAsState()
+    val rows by viewModel.rows.collectAsState()
+    val totals by viewModel.totals.collectAsState()
+    var picking by rememberSaveable { mutableStateOf(false) }
+    var confirmFinish by rememberSaveable { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            NutritionTopBar(session?.name.orEmpty(), onBack = onBack, actions = {
+                session?.startTime?.let { ElapsedTime(it) }
+            })
+        },
+        bottomBar = {
+            BottomActionBar {
+                viewModel.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
+                QuotaOutlinedButton(stringResource(R.string.workout_finish), { confirmFinish = true },
+                    enabled = !viewModel.busy && session != null, strong = true)
+            }
+        }
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(stringResource(R.string.workout_progress_total, totals.first, totals.second),
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (rows.isNotEmpty()) ListCard {
+                rows.forEachIndexed { index, row ->
+                    if (index > 0) ListDivider()
+                    PlanExerciseRow(row) { onOpenExercise(row.exerciseLogId) }
+                }
+            }
+            QuotaOutlinedButton(stringResource(R.string.workout_add_exercise), { picking = true }, icon = Icons.Default.Add)
+        }
+    }
+
+    if (picking) {
+        ExercisePickerDialog(
+            excludedIds = viewModel.exerciseIds,
+            onDismiss = { picking = false },
+            onConfirm = { ids -> viewModel.addExercises(ids); picking = false }
+        )
+    }
+    if (confirmFinish) {
+        AlertDialog(
+            onDismissRequest = { confirmFinish = false },
+            title = { Text(stringResource(R.string.workout_finish_confirm_title)) },
+            text = { Text(stringResource(R.string.workout_finish_confirm_text, totals.first, totals.second)) },
+            confirmButton = {
+                TextButton(onClick = { confirmFinish = false; viewModel.finish(onFinished) }) {
+                    Text(stringResource(R.string.workout_finish))
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmFinish = false }) { Text(stringResource(R.string.action_cancel)) } }
+        )
+    }
+}
+
+@Composable
+private fun PlanExerciseRow(row: PlanRow, onClick: () -> Unit) {
+    val subtitle = row.lastSet?.let { stringResource(R.string.workout_last_set, formatWeight(it.weight), it.reps) }
+        ?: row.workingWeight?.let { stringResource(R.string.workout_working_weight, formatWeight(it)) }
+        ?: stringResource(R.string.workout_not_started)
+    NavigationRow(row.name, subtitle, onClick) {
+        val progress = stringResource(R.string.workout_progress_short, row.doneSets, row.plannedSets)
+        if (row.isComplete) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Text(progress, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
+            }
+        } else {
+            Text(progress, fontWeight = FontWeight.Medium,
+                color = if (row.doneSets == 0) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+        }
+    }
+}
+
+/** Minutes and seconds since the workout started, updated every second. */
+@Composable
+private fun ElapsedTime(startTime: Long) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(startTime) {
+        while (true) { now = System.currentTimeMillis(); delay(1_000) }
+    }
+    val seconds = ((now - startTime) / 1_000).coerceAtLeast(0)
+    val text = if (seconds >= 3_600) "%d:%02d:%02d".format(seconds / 3_600, seconds % 3_600 / 60, seconds % 60)
+    else "%02d:%02d".format(seconds / 60, seconds % 60)
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp, modifier = Modifier.padding(end = 8.dp))
+}
