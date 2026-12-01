@@ -41,7 +41,7 @@ val viewModelModule = module {
     viewModel { SamsungProductsImportViewModel(get(), get()) }
     viewModel { SettingsViewModel(get(), get()) }
     viewModel { EditTargetViewModel(get(), get()) }
-    viewModel { AddWaterViewModel(get(), get()) }
+    viewModel { AddWaterViewModel(get(), get(), get()) }
     viewModel { WaterViewModel(get(), get(), get()) }
     viewModel { WeightViewModel(get(), get(), get()) }
     viewModel { ExercisePickerViewModel(get(), get()) }
