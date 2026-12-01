@@ -1,18 +1,20 @@
 package com.quotafit.app.data.local
 
 import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 
+/** Written against the SQLiteConnection API so the same steps run with any SQLite driver. */
 object DatabaseMigrations {
     // Schema is unchanged. Preserve the current profile weight as the initial history entry.
     val MIGRATION_3_4 = object : Migration(3, 4) {
-        override fun migrate(db: SupportSQLiteDatabase) {
-            db.execSQL("""
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("""
                 INSERT INTO weight_logs (weightKg, timestamp)
                 SELECT currentWeightKg, (CAST(strftime('%s', 'now') AS INTEGER) / 60) * 60000
                 FROM users WHERE id = 1 AND NOT EXISTS (SELECT 1 FROM weight_logs)
             """.trimIndent())
-            db.execSQL("""
+            connection.execSQL("""
                 UPDATE users SET currentWeightKg =
                 (SELECT weightKg FROM weight_logs ORDER BY timestamp DESC, id DESC LIMIT 1)
                 WHERE id = 1 AND EXISTS (SELECT 1 FROM weight_logs)
@@ -20,30 +22,30 @@ object DatabaseMigrations {
         }
     }
     val MIGRATION_4_5 = object : Migration(4, 5) {
-        override fun migrate(db: SupportSQLiteDatabase) {
-            db.execSQL("""CREATE TABLE body_measurements_new (
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("""CREATE TABLE body_measurements_new (
                 id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                 measurementType TEXT NOT NULL, valueCm REAL NOT NULL, timestamp INTEGER NOT NULL,
                 weightLogId INTEGER,
                 FOREIGN KEY(weightLogId) REFERENCES weight_logs(id) ON UPDATE NO ACTION ON DELETE CASCADE
             )""")
-            db.execSQL("""INSERT INTO body_measurements_new (id, measurementType, valueCm, timestamp)
+            connection.execSQL("""INSERT INTO body_measurements_new (id, measurementType, valueCm, timestamp)
                 SELECT id, measurementType, valueCm, timestamp FROM body_measurements""")
-            db.execSQL("DROP TABLE body_measurements")
-            db.execSQL("ALTER TABLE body_measurements_new RENAME TO body_measurements")
-            db.execSQL("CREATE UNIQUE INDEX index_body_measurements_weightLogId_measurementType ON body_measurements(weightLogId, measurementType)")
+            connection.execSQL("DROP TABLE body_measurements")
+            connection.execSQL("ALTER TABLE body_measurements_new RENAME TO body_measurements")
+            connection.execSQL("CREATE UNIQUE INDEX index_body_measurements_weightLogId_measurementType ON body_measurements(weightLogId, measurementType)")
         }
     }
     val MIGRATION_5_6 = object : Migration(5, 6) {
-        override fun migrate(db: SupportSQLiteDatabase) {
-            db.execSQL("""CREATE TABLE meal_logs_new (
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("""CREATE TABLE meal_logs_new (
                 id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, timestamp INTEGER NOT NULL, weightGrams REAL NOT NULL,
                 productId INTEGER, recipeId INTEGER, customCalories REAL, customProteins REAL, customFats REAL,
                 customCarbohydrates REAL, sourceDishId INTEGER, sourceDishGrams REAL, productNameSnapshot TEXT,
                 FOREIGN KEY(productId) REFERENCES products(id) ON UPDATE NO ACTION ON DELETE SET NULL,
                 FOREIGN KEY(recipeId) REFERENCES recipes(id) ON UPDATE NO ACTION ON DELETE SET NULL,
                 FOREIGN KEY(sourceDishId) REFERENCES dishes(id) ON UPDATE NO ACTION ON DELETE SET NULL)""")
-            db.execSQL("""INSERT INTO meal_logs_new
+            connection.execSQL("""INSERT INTO meal_logs_new
                 (id,timestamp,weightGrams,productId,recipeId,customCalories,customProteins,customFats,customCarbohydrates,productNameSnapshot)
                 SELECT m.id,m.timestamp,m.weightGrams,m.productId,m.recipeId,
                 CASE WHEN p.id IS NULL THEN m.customCalories ELSE p.calories*m.weightGrams/100.0 END,
@@ -51,20 +53,20 @@ object DatabaseMigrations {
                 CASE WHEN p.id IS NULL THEN m.customFats ELSE p.fats*m.weightGrams/100.0 END,
                 CASE WHEN p.id IS NULL THEN m.customCarbohydrates ELSE p.carbohydrates*m.weightGrams/100.0 END,p.name
                 FROM meal_logs m LEFT JOIN products p ON p.id=m.productId""")
-            db.execSQL("DROP TABLE meal_logs")
-            db.execSQL("ALTER TABLE meal_logs_new RENAME TO meal_logs")
+            connection.execSQL("DROP TABLE meal_logs")
+            connection.execSQL("ALTER TABLE meal_logs_new RENAME TO meal_logs")
             for (column in listOf("productId", "recipeId", "sourceDishId"))
-                db.execSQL("CREATE INDEX index_meal_logs_$column ON meal_logs($column)")
+                connection.execSQL("CREATE INDEX index_meal_logs_$column ON meal_logs($column)")
         }
     }
     val MIGRATION_6_7 = object : Migration(6, 7) {
-        override fun migrate(db: SupportSQLiteDatabase) {
-            db.execSQL("ALTER TABLE exercise_logs ADD COLUMN plannedSets INTEGER NOT NULL DEFAULT 3")
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("ALTER TABLE exercise_logs ADD COLUMN plannedSets INTEGER NOT NULL DEFAULT 3")
         }
     }
     val MIGRATION_7_8 = object : Migration(7, 8) {
-        override fun migrate(db: SupportSQLiteDatabase) {
-            db.execSQL("ALTER TABLE exercises ADD COLUMN workingWeight REAL")
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("ALTER TABLE exercises ADD COLUMN workingWeight REAL")
         }
     }
 
