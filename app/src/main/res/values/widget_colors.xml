@@ -1,0 +1,11 @@
+<resources>
+    <color name="widget_surface">#FFFFFFFF</color>
+    <color name="widget_on_surface">#FF131B2E</color>
+    <color name="widget_on_surface_variant">#FF6C7A71</color>
+    <color name="widget_primary">#FF10B981</color>
+    <color name="widget_track">#FFE7EAEF</color>
+    <color name="widget_protein">#FF6366F1</color>
+    <color name="widget_fat">#FFF59E0B</color>
+    <color name="widget_carbs">#FFF97316</color>
+    <color name="widget_water_button">#1F6366F1</color>
+</resources>

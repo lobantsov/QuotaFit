@@ -1,0 +1,16 @@
+<resources>
+    <string name="widget_name">КБЖВ на сьогодні</string>
+    <string name="widget_description">Спожито й ціль за калоріями, білками, жирами та вуглеводами. Торкніться, щоб додати їжу.</string>
+    <string name="widget_today">Сьогодні</string>
+    <string name="widget_add_food">+ Їжа</string>
+    <string name="widget_kcal_goal">/ %1$s ккал</string>
+    <string name="widget_protein">Білки</string>
+    <string name="widget_fat">Жири</string>
+    <string name="widget_carbs">Вуглеводи</string>
+    <string name="widget_macro_value">%1$s / %2$s г</string>
+    <string name="widget_preview_kcal" translatable="false">1240</string>
+    <string name="widget_preview_kcal_goal">/ 2000 ккал</string>
+    <string name="widget_preview_protein">82,5 / 150,0 г</string>
+    <string name="widget_preview_fat">41,2 / 66,7 г</string>
+    <string name="widget_preview_carbs">120,3 / 200,0 г</string>
+</resources>

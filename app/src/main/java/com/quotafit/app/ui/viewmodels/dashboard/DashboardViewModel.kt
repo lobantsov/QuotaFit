@@ -79,14 +79,14 @@ class DashboardViewModel @Inject constructor(
         logs.sumOf { it.amountMl }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
-    val targetWater = MutableStateFlow(2000).asStateFlow()
+    val targetWater = MutableStateFlow(com.quotafit.app.domain.model.WaterGoal.DEFAULT_ML).asStateFlow()
 
     val currentQuickWaterAmount = combine(
         prefsRepository.waterVolumesFlow,
         prefsRepository.currentWaterIndexFlow
     ) { volumes, index ->
-        volumes.getOrNull(index) ?: volumes.firstOrNull() ?: 250
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 250)
+        WaterVolumeCycle.selected(volumes, index)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WaterVolumeCycle.DEFAULT_VOLUME_ML)
 
     fun quickAddWater() {
         viewModelScope.launch {

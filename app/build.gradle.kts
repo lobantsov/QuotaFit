@@ -71,6 +71,7 @@ dependencies {
     testImplementation(libs.androidx.core.testing)
     testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.glance.appwidget.testing)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -83,4 +84,6 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.appcompat)
+    implementation(libs.glance.appwidget)
+    implementation(libs.glance.material3)
 }

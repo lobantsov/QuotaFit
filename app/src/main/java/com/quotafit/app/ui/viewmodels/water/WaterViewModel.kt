@@ -27,7 +27,7 @@ class WaterViewModel @Inject constructor(
     private val _selectedDate = MutableStateFlow(LocalDate.now())
     val selectedDate = _selectedDate.asStateFlow()
 
-    private val _targetWaterMl = MutableStateFlow(2000)
+    private val _targetWaterMl = MutableStateFlow(com.quotafit.app.domain.model.WaterGoal.DEFAULT_ML)
     val targetWaterMl = _targetWaterMl.asStateFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class)

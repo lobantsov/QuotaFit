@@ -35,7 +35,9 @@ import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 
 @Composable
 fun AppNavigation(
-    mainViewModel: MainViewModel = hiltViewModel()
+    mainViewModel: MainViewModel = hiltViewModel(),
+    widgetRoute: String? = null,
+    onWidgetRouteOpened: () -> Unit = {}
 ) {
     val isLoading by mainViewModel.isLoading.collectAsState()
     val startDestination by mainViewModel.startDestination.collectAsState()
@@ -427,6 +429,16 @@ fun AppNavigation(
                     editingLogId = if (logId == -1L) null else logId
                 )
             }
+        }
+
+        // Home-screen widget tap: its screen (add food for today, water), with the dashboard underneath.
+        LaunchedEffect(widgetRoute, startDestination) {
+            val route = widgetRoute ?: return@LaunchedEffect
+            if (startDestination == Screen.Dashboard.route) {
+                navController.popBackStack(Screen.Dashboard.route, inclusive = false)
+                navController.navigate(route)
+            }
+            onWidgetRouteOpened()
         }
     }
 }

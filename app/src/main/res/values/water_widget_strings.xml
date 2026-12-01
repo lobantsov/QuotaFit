@@ -1,0 +1,11 @@
+<resources>
+    <string name="water_widget_name">Вода на сьогодні</string>
+    <string name="water_widget_description">Скільки випито за день і кнопка, що додає вибраний обʼєм. Торкніться віджета, щоб відкрити воду.</string>
+    <string name="water_widget_title">Вода</string>
+    <string name="water_widget_goal">/ %1$s мл</string>
+    <string name="water_widget_add" translatable="false">+%1$d</string>
+    <string name="water_widget_add_description">Додати %1$d мл води</string>
+    <string name="water_widget_preview_consumed" translatable="false">750</string>
+    <string name="water_widget_preview_goal">/ 2000 мл</string>
+    <string name="water_widget_preview_add" translatable="false">+250</string>
+</resources>

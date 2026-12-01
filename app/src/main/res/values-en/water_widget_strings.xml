@@ -1,0 +1,8 @@
+<resources>
+    <string name="water_widget_name">Today\'s water</string>
+    <string name="water_widget_description">Water drunk today and a button that adds the selected volume. Tap the widget to open water.</string>
+    <string name="water_widget_title">Water</string>
+    <string name="water_widget_goal">/ %1$s ml</string>
+    <string name="water_widget_add_description">Add %1$d ml of water</string>
+    <string name="water_widget_preview_goal">/ 2000 ml</string>
+</resources>

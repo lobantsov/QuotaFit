@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val DarkColorScheme = darkColorScheme(
+internal val DarkColorScheme = darkColorScheme(
     primary = Color(0xFF4EDEA3),
     surfaceContainerLow = Color(0xFF232C34),
     outlineVariant = Color(0xFF3C4A42),
@@ -27,7 +27,7 @@ private val DarkColorScheme = darkColorScheme(
     error = ErrorRed
 )
 
-private val LightColorScheme = lightColorScheme(
+internal val LightColorScheme = lightColorScheme(
     primary = Color(0xFF10B981),
     primaryContainer = Color(0xFFECFDF5),
     onPrimaryContainer = Color(0xFF006C49),
