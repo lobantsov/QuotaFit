@@ -1,6 +1,7 @@
 package com.quotafit.app.data.repository
 
-import androidx.room.withTransaction
+import androidx.room.immediateTransaction
+import androidx.room.useWriterConnection
 import com.quotafit.app.data.local.AppDatabase
 import com.quotafit.app.data.local.entity.WeightLogEntity
 import kotlinx.coroutines.flow.combine
@@ -22,7 +23,7 @@ class WeightRepository(
     }
     fun profileWeight() = database.userDao().getUser().map { it?.currentWeightKg?.toDouble() }
 
-    suspend fun getEntry(id: Long): WeightEntry? = database.withTransaction {
+    suspend fun getEntry(id: Long): WeightEntry? = transaction {
         dao.getById(id)?.let { WeightEntry(it, dao.measurementsFor(id).associate { m -> m.measurementType to m.valueCm }) }
     }
 
@@ -32,7 +33,7 @@ class WeightRepository(
             type in com.quotafit.app.domain.model.BodyMeasure.entries.map { it.name } && value.isFinite() && value > 0 && value <= 500
         })
         require(timestamp >= 0 && timestamp <= clock.now().toEpochMilliseconds())
-        database.withTransaction {
+        transaction {
             if (id == 0L && dao.latest() == null) {
                 database.userDao().getUserOnce()?.let { user ->
                     dao.insert(WeightLogEntity(weightKg = user.currentWeightKg.toDouble(),
@@ -53,7 +54,7 @@ class WeightRepository(
         }
     }
 
-    suspend fun delete(id: Long) = database.withTransaction {
+    suspend fun delete(id: Long) = transaction {
         dao.deleteById(id)
         syncProfile()
     }
@@ -62,4 +63,8 @@ class WeightRepository(
         // With no entries left, retain the last known profile weight.
         dao.latest()?.let { dao.updateProfileWeight(it.weightKg.toFloat()) }
     }
+
+    /** Runs [block] in one write transaction; DAO calls inside it share the transaction's connection. */
+    private suspend fun <R> transaction(block: suspend () -> R): R =
+        database.useWriterConnection { it.immediateTransaction { block() } }
 }
