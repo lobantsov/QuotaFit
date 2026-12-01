@@ -52,7 +52,6 @@ dependencies {
     implementation(libs.kotlinx.datetime)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
-    implementation("androidx.navigation:navigation-compose:2.5.1")
     implementation(libs.koin.androidx.compose)
     implementation(libs.koin.compose.viewmodel)
     testImplementation(platform(libs.koin.bom))

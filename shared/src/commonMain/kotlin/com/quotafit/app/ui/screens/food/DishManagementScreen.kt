@@ -98,7 +98,7 @@ fun DishManagementScreen(
                         viewModel = createDishViewModel
                     )
                     1 -> RecipesContent(
-                        onEditRecipe = { recipe -> navController.navigate("edit_recipe/${recipe.id}") },
+                        onEditRecipe = { recipe -> navController.navigate(com.quotafit.app.ui.navigation.EditRecipe(recipe.id)) },
                         onUseAsTemplate = { recipe: com.quotafit.app.domain.model.Recipe ->
                             createDishViewModel.loadFromRecipe(recipe.id)
                             coroutineScope.launch { pagerState.animateScrollToPage(0) }

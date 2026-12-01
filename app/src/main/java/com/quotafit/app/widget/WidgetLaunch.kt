@@ -3,7 +3,8 @@ package com.quotafit.app.widget
 import android.content.Context
 import android.content.Intent
 import com.quotafit.app.MainActivity
-import com.quotafit.app.ui.navigation.Screen
+import com.quotafit.app.ui.navigation.AddFood
+import com.quotafit.app.ui.navigation.Water
 
 /** Widget taps that open the app on a specific screen. */
 object WidgetLaunch {
@@ -19,9 +20,9 @@ object WidgetLaunch {
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
     /** Screen to open over the dashboard for a widget [action], or null when the launch is not from a widget. */
-    fun routeFor(action: String?, nowMillis: Long): String? = when (action) {
-        ACTION_ADD_FOOD -> "add_food?date=$nowMillis"
-        ACTION_OPEN_WATER -> Screen.Water.route
+    fun routeFor(action: String?, nowMillis: Long): Any? = when (action) {
+        ACTION_ADD_FOOD -> AddFood(date = nowMillis)
+        ACTION_OPEN_WATER -> Water
         else -> null
     }
 }

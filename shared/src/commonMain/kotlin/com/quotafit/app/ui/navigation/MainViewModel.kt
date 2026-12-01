@@ -15,7 +15,7 @@ class MainViewModel(
     private val _isLoading = MutableStateFlow(true)
     val isLoading = _isLoading.asStateFlow()
 
-    private val _startDestination = MutableStateFlow(Screen.Onboarding.route)
+    private val _startDestination = MutableStateFlow<Any>(Onboarding)
     val startDestination = _startDestination.asStateFlow()
 
     init {
@@ -23,9 +23,9 @@ class MainViewModel(
             val user = userRepository.getUser().first()
 
             if (user != null) {
-                _startDestination.value = Screen.Dashboard.route
+                _startDestination.value = Dashboard
             } else {
-                _startDestination.value = Screen.Onboarding.route
+                _startDestination.value = Onboarding
             }
 
             _isLoading.value = false

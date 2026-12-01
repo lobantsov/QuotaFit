@@ -21,7 +21,7 @@ class MainActivity : AppCompatActivity() {
     private val debugDbInitializer: DebugDbInitializer by inject()
 
     /** Screen a home-screen widget asked for (add food, water), opened over the dashboard. */
-    private var widgetRoute by mutableStateOf<String?>(null)
+    private var widgetRoute by mutableStateOf<Any?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,7 +31,11 @@ class MainActivity : AppCompatActivity() {
             val themePref by appPreferences.themeFlow.collectAsState(initial = "System")
 
             QuotaFitTheme(themePreference = themePref) {
-                AppNavigation(widgetRoute = widgetRoute, onWidgetRouteOpened = { widgetRoute = null })
+                AppNavigation(
+                    widgetRoute = widgetRoute,
+                    onWidgetRouteOpened = { widgetRoute = null },
+                    dataSection = { com.quotafit.app.ui.screens.settings.DataBackupSettings() }
+                )
             }
         }
     }
