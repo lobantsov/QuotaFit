@@ -1,5 +1,8 @@
 package com.quotafit.app.ui.viewmodels.food
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,7 +27,7 @@ class CreateFoodViewModel(
     private val _saveSuccess = MutableSharedFlow<Boolean>()
     val saveSuccess = _saveSuccess.asSharedFlow()
 
-    private val _error = MutableSharedFlow<Int?>()
+    private val _error = MutableSharedFlow<StringResource?>()
     val error = _error.asSharedFlow()
 
     var foodName by mutableStateOf("")
@@ -66,7 +69,7 @@ class CreateFoodViewModel(
 
         viewModelScope.launch {
             if (!isEditMode && productRepository.existsProductByName(foodName.trim())) {
-                _error.emit(com.quotafit.app.R.string.error_duplicate_name)
+                _error.emit(Res.string.error_duplicate_name)
                 return@launch
             }
 

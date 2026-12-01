@@ -1,12 +1,14 @@
 package com.quotafit.app.ui.viewmodels.workout
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.usecase.ChangePlannedSetsUseCase
@@ -41,7 +43,7 @@ class ExerciseSetsViewModel(
     var reps by mutableStateOf("")
     var busy by mutableStateOf(false)
         private set
-    var error by mutableStateOf<Int?>(null)
+    var error by mutableStateOf<StringResource?>(null)
         private set
     private var weightPrefilled = false
 
@@ -73,9 +75,9 @@ class ExerciseSetsViewModel(
     fun logSet() {
         if (!canLog) return
         val parsedWeight = parseWeight(weight)
-        if (parsedWeight == null) { error = R.string.workout_error_weight; return }
+        if (parsedWeight == null) { error = Res.string.workout_error_weight; return }
         val parsedReps = reps.trim().toIntOrNull()
-        if (parsedReps == null) { error = R.string.workout_error_reps; return }
+        if (parsedReps == null) { error = Res.string.workout_error_reps; return }
         busy = true
         error = null
         viewModelScope.launch {
@@ -84,7 +86,7 @@ class ExerciseSetsViewModel(
                     .onSuccess { weight = formatWeight(parsedWeight); reps = "" }
                     .onFailure { error = it.workoutMessageRes() }
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error
+            } catch (_: Exception) { error = Res.string.storage_error
             } finally { busy = false }
         }
     }
@@ -95,7 +97,7 @@ class ExerciseSetsViewModel(
             try {
                 changePlannedSets(exerciseLogId, current.plannedSets + 1).onFailure { error = it.workoutMessageRes() }
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error }
+            } catch (_: Exception) { error = Res.string.storage_error }
         }
     }
 }

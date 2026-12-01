@@ -1,5 +1,8 @@
 package com.quotafit.app.ui.viewmodels.food
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,7 +27,7 @@ class CreateDishViewModel(
     private val _saveSuccess = MutableSharedFlow<Boolean>()
     val saveSuccess = _saveSuccess.asSharedFlow()
 
-    private val _error = MutableSharedFlow<Int?>()
+    private val _error = MutableSharedFlow<StringResource?>()
     val error = _error.asSharedFlow()
 
     var dishId by mutableStateOf<Long?>(null)
@@ -104,7 +107,7 @@ class CreateDishViewModel(
 
     fun saveDish() {
         if (!canSave) {
-            viewModelScope.launch { _error.emit(com.quotafit.app.R.string.dish_ingredients_required) }
+            viewModelScope.launch { _error.emit(Res.string.dish_ingredients_required) }
             return
         }
         saving = true
@@ -114,7 +117,7 @@ class CreateDishViewModel(
             val currentRecipeId = recipeId
 
             if (saveAsRecipe && currentRecipeId == null && dishRepository.existsRecipeByName(dishName.trim())) {
-                _error.emit(com.quotafit.app.R.string.error_duplicate_name)
+                _error.emit(Res.string.error_duplicate_name)
                 return@launch
             }
 
@@ -129,7 +132,7 @@ class CreateDishViewModel(
             for (ing in ingredients) {
                 val product = productRepository.getProductById(ing.productId)
                 if (product == null) {
-                    _error.emit(com.quotafit.app.R.string.dish_ingredients_required)
+                    _error.emit(Res.string.dish_ingredients_required)
                     return@launch
                 }
                 product.let {
@@ -145,7 +148,7 @@ class CreateDishViewModel(
                 val existing = dishRepository.getDishById(currentDishId) ?: return@launch
                 val consumed = existing.initialWeight - existing.remainingWeight
                 if (cookedW < consumed) {
-                    _error.emit(com.quotafit.app.R.string.dish_weight_below_consumed)
+                    _error.emit(Res.string.dish_weight_below_consumed)
                     return@launch
                 }
                 // Preserve portions already consumed when editing a batch.
@@ -178,7 +181,7 @@ class CreateDishViewModel(
             }
             _saveSuccess.emit(true)
           } catch (e: kotlinx.coroutines.CancellationException) { throw e
-          } catch (_: Exception) { _error.emit(com.quotafit.app.R.string.storage_error)
+          } catch (_: Exception) { _error.emit(Res.string.storage_error)
           } finally { saving = false }
         }
     }

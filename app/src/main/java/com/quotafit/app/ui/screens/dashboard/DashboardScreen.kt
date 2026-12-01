@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.dashboard
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
@@ -33,12 +35,11 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.screens.weight.WeightDashboardCard
 import com.quotafit.app.ui.viewmodels.dashboard.DashboardViewModel
@@ -70,14 +71,14 @@ fun DashboardScreen(
     val quickWater by viewModel.currentQuickWaterAmount.collectAsState()
     val timestamp = DateUtils.getStartOfDay(date)
 
-    Scaffold(topBar = { NutritionTopBar(stringResource(R.string.dashboard_title), onProfile = onNavigateToSettings) }) { padding ->
+    Scaffold(topBar = { NutritionTopBar(stringResource(Res.string.dashboard_title), onProfile = onNavigateToSettings) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.design_nutrition_plan).uppercase(), fontSize = 11.sp, lineHeight = 15.sp,
+                Text(stringResource(Res.string.design_nutrition_plan).uppercase(), fontSize = 11.sp, lineHeight = 15.sp,
                     letterSpacing = 1.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (date == DateUtils.today()) stringResource(R.string.design_today_date,
+                    Text(if (date == DateUtils.today()) stringResource(Res.string.design_today_date,
                         DateFormatting.dayMonth(date, Locale.getDefault()))
                         else DateFormatting.dayMonthYear(date, Locale.getDefault()),
                         style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -86,11 +87,11 @@ fun DashboardScreen(
             }
             NutritionCard(onClick = { onNavigateToAddFood(timestamp) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.design_day_calories), style = MaterialTheme.typography.titleMedium,
+                    Text(stringResource(Res.string.design_day_calories), style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f))
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                 }
-                Text(stringResource(R.string.design_consumed), style = MaterialTheme.typography.bodySmall,
+                Text(stringResource(Res.string.design_consumed), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -105,10 +106,10 @@ fun DashboardScreen(
                             NutritionColors.Carbs, size = 66.dp, stroke = 9.dp) {}
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        NutritionLegend(stringResource(R.string.calories_suffix), kcalText(calories), "$target", NutritionColors.Emerald)
-                        NutritionLegend(stringResource(R.string.protein), macroText(protein), macroText(targetProtein), NutritionColors.Protein)
-                        NutritionLegend(stringResource(R.string.fats), macroText(fat), macroText(targetFat), NutritionColors.Fat)
-                        NutritionLegend(stringResource(R.string.carbs), macroText(carbs), macroText(targetCarbs), NutritionColors.Carbs)
+                        NutritionLegend(stringResource(Res.string.calories_suffix), kcalText(calories), "$target", NutritionColors.Emerald)
+                        NutritionLegend(stringResource(Res.string.protein), macroText(protein), macroText(targetProtein), NutritionColors.Protein)
+                        NutritionLegend(stringResource(Res.string.fats), macroText(fat), macroText(targetFat), NutritionColors.Fat)
+                        NutritionLegend(stringResource(Res.string.carbs), macroText(carbs), macroText(targetCarbs), NutritionColors.Carbs)
                     }
                 }
             }
@@ -118,8 +119,8 @@ fun DashboardScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     NutritionIcon(Icons.Default.WaterDrop, NutritionColors.Protein)
                     Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                        Text(stringResource(R.string.water_tracking_title), fontWeight = FontWeight.Bold)
-                        Text("$water / $waterTarget " + stringResource(R.string.ml_suffix), fontSize = 12.sp, lineHeight = 16.sp)
+                        Text(stringResource(Res.string.water_tracking_title), fontWeight = FontWeight.Bold)
+                        Text("$water / $waterTarget " + stringResource(Res.string.ml_suffix), fontSize = 12.sp, lineHeight = 16.sp)
                     }
                     WaterQuickAddButton(
                         amount = quickWater,
@@ -144,9 +145,9 @@ private fun WaterQuickAddButton(amount: Int, onAdd: () -> Unit, onCycle: (Int) -
     val haptics = LocalHapticFeedback.current
     val stepDistance = with(LocalDensity.current) { WaterSwipeStep.toPx() }
     val currentOnCycle by rememberUpdatedState(onCycle)
-    val description = stringResource(R.string.water_quick_add_description, amount)
-    val larger = stringResource(R.string.water_volume_larger)
-    val smaller = stringResource(R.string.water_volume_smaller)
+    val description = stringResource(Res.string.water_quick_add_description, amount)
+    val larger = stringResource(Res.string.water_volume_larger)
+    val smaller = stringResource(Res.string.water_volume_smaller)
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = NutritionColors.Protein.copy(alpha = 0.10f),

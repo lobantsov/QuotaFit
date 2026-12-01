@@ -1,13 +1,14 @@
 package com.quotafit.app.ui.viewmodels.settings
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import android.net.Uri
-import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.quotafit.app.R
 import com.quotafit.app.data.samsungimport.SamsungCsvFileReader
 import com.quotafit.app.domain.samsungimport.ImportSamsungProductsUseCase
 import com.quotafit.app.domain.samsungimport.SamsungImportPreview
@@ -29,15 +30,14 @@ class SamsungProductsImportViewModel(
     var addedCount by mutableStateOf<Int?>(null)
         private set
 
-    @get:StringRes
-    var error by mutableStateOf<Int?>(null)
+    var error by mutableStateOf<StringResource?>(null)
         private set
 
     fun pickFile(uri: Uri) = launch {
         val preview = useCase.preview(reader.read(uri))
         when {
-            preview == null -> error = R.string.samsung_import_not_samsung
-            preview.toAdd.isEmpty() -> error = R.string.samsung_import_nothing_new
+            preview == null -> error = Res.string.samsung_import_not_samsung
+            preview.toAdd.isEmpty() -> error = Res.string.samsung_import_nothing_new
             else -> pending = preview
         }
     }
@@ -63,7 +63,7 @@ class SamsungProductsImportViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                error = R.string.samsung_import_failed
+                error = Res.string.samsung_import_failed
             } finally {
                 busy = false
             }

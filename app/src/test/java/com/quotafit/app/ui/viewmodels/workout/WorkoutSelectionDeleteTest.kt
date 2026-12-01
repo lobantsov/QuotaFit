@@ -1,7 +1,8 @@
 package com.quotafit.app.ui.viewmodels.workout
 
+import com.quotafit.shared.resources.*
+
 import androidx.lifecycle.SavedStateHandle
-import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.data.local.entity.ExerciseLogEntity
 import com.quotafit.app.data.local.entity.ExerciseLogWithSets
@@ -70,7 +71,7 @@ class WorkoutSelectionDeleteTest {
         vm.deleteSelection.onLongPress(1)
         vm.deleteSelection.onTap(2)
         vm.deleteSelectedExercises()
-        assertEquals(R.string.selection_exercises_in_use, vm.error)
+        assertEquals(Res.string.selection_exercises_in_use, vm.error)
         assertFalse(vm.deleteSelection.active)
     }
 

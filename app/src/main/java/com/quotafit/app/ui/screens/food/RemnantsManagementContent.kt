@@ -1,5 +1,9 @@
 package com.quotafit.app.ui.screens.food
 
+import com.quotafit.app.utils.NutritionFormat
+
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -9,10 +13,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.quotafit.app.R
 import com.quotafit.app.domain.model.Dish
 import com.quotafit.app.ui.components.SelectionMark
 import com.quotafit.app.ui.components.selectionBorder
@@ -31,7 +34,7 @@ fun RemnantsManagementContent(
 
     if (dishes.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(stringResource(id = R.string.empty_my_meals), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Res.string.empty_my_meals), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     } else {
         LazyColumn(
@@ -58,10 +61,10 @@ fun RemnantsManagementContent(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(dish.name, fontWeight = FontWeight.Bold)
-                            Text(stringResource(id = R.string.remaining_weight_format, dish.remainingWeight), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(Res.string.remaining_weight_format, NutritionFormat.fixed(dish.remainingWeight, 1)), style = MaterialTheme.typography.bodySmall)
                         }
                         if (!selection.active) IconButton(onClick = { onEditDish(dish) }) {
-                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.action_edit),
+                            Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.action_edit),
                                 tint = MaterialTheme.colorScheme.primary)
                         }
                     }

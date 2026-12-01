@@ -1,9 +1,11 @@
 package com.quotafit.app.ui.viewmodels.settings
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.compose.runtime.*
-import com.quotafit.app.R
 import com.quotafit.app.utils.InputValues
 import kotlinx.coroutines.CancellationException
 import androidx.lifecycle.ViewModel
@@ -43,7 +45,7 @@ class SettingsViewModel(
 
     var saving by mutableStateOf(false)
         private set
-    var error by mutableStateOf<Int?>(null)
+    var error by mutableStateOf<StringResource?>(null)
         private set
 
     fun saveProfile(
@@ -57,12 +59,12 @@ class SettingsViewModel(
         val dob = InputValues.birthDate(birthDate)
         val currentUser = _user.value ?: return
         if (newName.isBlank() || height == null || height > 300 || weight == null || weight > 1000 || dob == null) {
-            error = R.string.profile_invalid
+            error = Res.string.profile_invalid
             return
         }
         val targetWeight = if (weightGoalInput.isNullOrBlank()) null else InputValues.positiveNumber(weightGoalInput)
         if (!weightGoalInput.isNullOrBlank() && (targetWeight == null || targetWeight > 1000)) {
-            error = R.string.weight_goal_invalid
+            error = Res.string.weight_goal_invalid
             return
         }
         val updated = currentUser.copy(name = newName.trim(), gender = newGender, heightCm = height.toFloat(),
@@ -80,7 +82,7 @@ class SettingsViewModel(
                 AppCompatDelegate.setApplicationLocales(if (language == "System") LocaleListCompat.getEmptyLocaleList()
                     else LocaleListCompat.forLanguageTags(language))
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error
+            } catch (_: Exception) { error = Res.string.storage_error
             } finally { saving = false }
         }
     }

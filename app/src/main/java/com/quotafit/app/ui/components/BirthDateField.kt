@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.components
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -9,10 +11,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.*
-import com.quotafit.app.R
 import com.quotafit.app.utils.InputValues
 import com.quotafit.app.utils.DateUtils
 import kotlinx.datetime.DateTimeUnit
@@ -53,16 +54,16 @@ fun BirthDateField(value: String, onValueChange: (String) -> Unit, modifier: Mod
     OutlinedTextField(
         value = digits,
         onValueChange = { onValueChange(formatBirthDateDigits(it)) },
-        label = { Text(stringResource(R.string.birth_date_label)) },
-        placeholder = { Text(stringResource(R.string.birth_date_mask)) },
+        label = { Text(stringResource(Res.string.birth_date_label)) },
+        placeholder = { Text(stringResource(Res.string.birth_date_mask)) },
         visualTransformation = BirthDateMask,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
         singleLine = true,
         isError = invalid,
-        supportingText = { if (invalid) Text(stringResource(R.string.birth_date_invalid)) },
+        supportingText = { if (invalid) Text(stringResource(Res.string.birth_date_invalid)) },
         trailingIcon = {
             IconButton(onClick = { keyboard?.hide(); showCalendar = true }) {
-                Icon(Icons.Default.DateRange, contentDescription = stringResource(R.string.birth_date_calendar))
+                Icon(Icons.Default.DateRange, contentDescription = stringResource(Res.string.birth_date_calendar))
             }
         },
         modifier = modifier.fillMaxWidth()
@@ -91,14 +92,14 @@ fun BirthDateField(value: String, onValueChange: (String) -> Unit, modifier: Mod
                         onValueChange(InputValues.dateText(DateUtils.fromUtcDateMillis(it)))
                     }
                     showCalendar = false
-                }) { Text(stringResource(R.string.done)) }
+                }) { Text(stringResource(Res.string.done)) }
             },
             dismissButton = {
-                TextButton(onClick = { showCalendar = false }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { showCalendar = false }) { Text(stringResource(Res.string.action_cancel)) }
             }
         ) {
             DatePicker(state = picker, showModeToggle = false,
-                title = { Text(stringResource(R.string.birth_date_calendar)) })
+                title = { Text(stringResource(Res.string.birth_date_calendar)) })
         }
     }
 }

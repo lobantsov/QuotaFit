@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.viewmodels.food
 
+import com.quotafit.shared.resources.*
+
 import app.cash.turbine.test
 import com.quotafit.app.data.local.dao.MealLogDao
 import com.quotafit.app.data.local.dao.ProductDao
@@ -138,7 +140,7 @@ class AddFoodViewModelTest {
         coEvery { productRepository.isProductInUse(3) } returns true
         viewModel.deleteProduct(rice)
         coVerify(exactly = 0) { productRepository.deleteProduct(any()) }
-        assertEquals(com.quotafit.app.R.string.product_in_use_error, viewModel.productDeleteError)
+        assertEquals(Res.string.product_in_use_error, viewModel.productDeleteError)
     }
 
     @Test
@@ -146,7 +148,7 @@ class AddFoodViewModelTest {
         coEvery { productRepository.isProductInUse(3) } returns false
         coEvery { productRepository.deleteProduct(rice) } throws IllegalStateException("constraint")
         viewModel.deleteProduct(rice)
-        assertEquals(com.quotafit.app.R.string.storage_error, viewModel.productDeleteError)
+        assertEquals(Res.string.storage_error, viewModel.productDeleteError)
     }
 
     @Test
@@ -169,7 +171,7 @@ class AddFoodViewModelTest {
             listOf(0.0, 0.0, 0.0, 0.0)
         ).forEach { (cal, p, f, c) ->
             viewModel.saveQuickMacrosLog(cal, p, f, c, "12:30", null, pastDay) { navigated = true }
-            assertEquals(com.quotafit.app.R.string.quick_macro_invalid, viewModel.quickMacroError)
+            assertEquals(Res.string.quick_macro_invalid, viewModel.quickMacroError)
         }
         assertFalse(navigated)
         coVerify(exactly = 0) { mealLogDao.insert(any()) }
@@ -181,7 +183,7 @@ class AddFoodViewModelTest {
         var navigated = false
         viewModel.saveQuickMacrosLog(200.0, 10.0, 5.0, 20.0, "00:00", null, tomorrow) { navigated = true }
         assertFalse(navigated)
-        assertEquals(com.quotafit.app.R.string.quick_macro_invalid, viewModel.quickMacroError)
+        assertEquals(Res.string.quick_macro_invalid, viewModel.quickMacroError)
         coVerify(exactly = 0) { mealLogDao.insert(any()) }
     }
 
@@ -191,6 +193,6 @@ class AddFoodViewModelTest {
         var navigated = false
         viewModel.saveQuickMacrosLog(200.0, 10.0, 5.0, 20.0, "12:30", null, pastDay) { navigated = true }
         assertFalse(navigated)
-        assertEquals(com.quotafit.app.R.string.storage_error, viewModel.quickMacroError)
+        assertEquals(Res.string.storage_error, viewModel.quickMacroError)
     }
 }

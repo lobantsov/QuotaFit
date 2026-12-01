@@ -1,5 +1,8 @@
 package com.quotafit.app.ui.viewmodels.food
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,7 +16,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import com.quotafit.app.R
 import com.quotafit.app.utils.InputValues
 import kotlinx.coroutines.CancellationException
 
@@ -37,7 +39,7 @@ class LogDishPortionViewModel(
     private val now = clock.now().toEpochMilliseconds()
     var date by mutableStateOf(InputValues.dateText(now))
     var time by mutableStateOf(InputValues.timeText(now))
-    var error by mutableStateOf<Int?>(null)
+    var error by mutableStateOf<StringResource?>(null)
         private set
     var saving by mutableStateOf(false)
         private set
@@ -55,7 +57,7 @@ class LogDishPortionViewModel(
         val weight = InputValues.positiveNumber(portionWeight)
         val timestamp = InputValues.timestamp(date, time)
         if (weight == null || weight > dish.remainingWeight || timestamp == null || timestamp < 0 || timestamp > clock.now().toEpochMilliseconds()) {
-            error = R.string.portion_invalid
+            error = Res.string.portion_invalid
             return
         }
         saving = true
@@ -63,9 +65,9 @@ class LogDishPortionViewModel(
         viewModelScope.launch {
             try {
                 if (logDishPortionUseCase(dish, weight, timestamp)) _saveSuccess.emit(true)
-                else error = R.string.portion_invalid
+                else error = Res.string.portion_invalid
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error
+            } catch (_: Exception) { error = Res.string.storage_error
             } finally { saving = false }
         }
     }

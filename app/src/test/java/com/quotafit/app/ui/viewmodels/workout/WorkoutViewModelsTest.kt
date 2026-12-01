@@ -1,7 +1,8 @@
 package com.quotafit.app.ui.viewmodels.workout
 
+import com.quotafit.shared.resources.*
+
 import androidx.lifecycle.SavedStateHandle
-import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.data.local.entity.ExerciseLogEntity
 import com.quotafit.app.data.local.entity.ExerciseLogWithSets
@@ -97,7 +98,7 @@ class WorkoutViewModelsTest {
 
         vm.start { fail("Must not open a second workout") }
 
-        assertEquals(R.string.workout_error_active_exists, vm.error)
+        assertEquals(Res.string.workout_error_active_exists, vm.error)
         assertEquals(1, vm.items.size)
         assertFalse(vm.busy)
     }
@@ -136,7 +137,7 @@ class WorkoutViewModelsTest {
         assertTrue(30L in vm.selected)
 
         vm.createExercise("Squat", ExerciseCategory.LEGS, Equipment.BARBELL) { fail("Duplicate must stay open") }
-        assertEquals(R.string.workout_error_duplicate_exercise, vm.error)
+        assertEquals(Res.string.workout_error_duplicate_exercise, vm.error)
     }
 
     // Workout plan
@@ -229,7 +230,7 @@ class WorkoutViewModelsTest {
         vm.weight = "-5"
         vm.reps = "8"
         vm.logSet()
-        assertEquals(R.string.workout_error_weight, vm.error)
+        assertEquals(Res.string.workout_error_weight, vm.error)
         coVerify(exactly = 0) { repository.addSet(any(), any(), any()) }
 
         vm.addPlannedSet()

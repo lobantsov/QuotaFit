@@ -1,11 +1,13 @@
 package com.quotafit.app.ui.viewmodels.water
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.quotafit.app.R
 import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.domain.model.WaterGoal
 import com.quotafit.app.domain.repository.WaterRepository
@@ -35,7 +37,7 @@ class WaterViewModel(
     val targetWaterMl = preferences.waterGoalFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WaterGoal.DEFAULT_ML)
 
-    var goalError by mutableStateOf<Int?>(null)
+    var goalError by mutableStateOf<StringResource?>(null)
         private set
     var savingGoal by mutableStateOf(false)
         private set
@@ -45,7 +47,7 @@ class WaterViewModel(
     /** Saves the daily goal typed by the user; [onSaved] closes the editor. */
     fun saveWaterGoal(text: String, onSaved: () -> Unit) {
         val ml = WaterGoal.parse(text)
-        if (ml == null) { goalError = R.string.water_goal_invalid; return }
+        if (ml == null) { goalError = Res.string.water_goal_invalid; return }
         if (savingGoal) return
         savingGoal = true
         goalError = null
@@ -54,7 +56,7 @@ class WaterViewModel(
                 preferences.saveWaterGoal(ml)
                 onSaved()
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { goalError = R.string.storage_error
+            } catch (_: Exception) { goalError = Res.string.storage_error
             } finally { savingGoal = false }
         }
     }

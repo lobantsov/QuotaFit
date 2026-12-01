@@ -1,9 +1,14 @@
 package com.quotafit.app.ui.screens.settings
 
+import kotlinx.coroutines.runBlocking
+
+import org.jetbrains.compose.resources.StringResource
+
+import com.quotafit.shared.resources.*
+
 import android.app.Application
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import com.quotafit.app.R
 import com.quotafit.app.ui.theme.QuotaFitTheme
 import org.junit.Assert.*
 import org.junit.Rule
@@ -17,7 +22,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [28], application = Application::class, qualifiers = "uk-rUA-w360dp-h800dp")
 class DataBackupSectionTest {
     @get:Rule val compose = createComposeRule()
-    private fun text(id: Int) = RuntimeEnvironment.getApplication().getString(id)
+    private fun text(id: StringResource) = runBlocking { org.jetbrains.compose.resources.getString(id) }
 
     @Test
     fun `buttons trigger actions`() {
@@ -25,13 +30,13 @@ class DataBackupSectionTest {
         var imported = 0
         compose.setContent {
             QuotaFitTheme(themePreference = "Light") {
-                DataBackupSection(busy = false, message = R.string.backup_export_done,
+                DataBackupSection(busy = false, message = Res.string.backup_export_done,
                     onExport = { exported++ }, onImport = { imported++ })
             }
         }
-        compose.onNodeWithText(text(R.string.backup_export)).performClick()
-        compose.onNodeWithText(text(R.string.backup_import)).performClick()
-        compose.onNodeWithText(text(R.string.backup_export_done)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.backup_export)).performClick()
+        compose.onNodeWithText(text(Res.string.backup_import)).performClick()
+        compose.onNodeWithText(text(Res.string.backup_export_done)).assertIsDisplayed()
         assertEquals(1, exported)
         assertEquals(1, imported)
     }
@@ -43,8 +48,8 @@ class DataBackupSectionTest {
                 DataBackupSection(busy = true, message = null, onExport = {}, onImport = {})
             }
         }
-        compose.onNodeWithText(text(R.string.backup_export)).assertIsNotEnabled()
-        compose.onNodeWithText(text(R.string.backup_import)).assertIsNotEnabled()
+        compose.onNodeWithText(text(Res.string.backup_export)).assertIsNotEnabled()
+        compose.onNodeWithText(text(Res.string.backup_import)).assertIsNotEnabled()
     }
 
     @Test
@@ -55,8 +60,8 @@ class DataBackupSectionTest {
                 ImportConfirmDialog(onConfirm = { confirmed = true }, onDismiss = {})
             }
         }
-        compose.onNodeWithText(text(R.string.backup_import_confirm_text)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.backup_import_confirm)).performClick()
+        compose.onNodeWithText(text(Res.string.backup_import_confirm_text)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.backup_import_confirm)).performClick()
         assertTrue(confirmed)
     }
 }

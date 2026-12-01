@@ -1,5 +1,9 @@
 package com.quotafit.app.ui.screens.food
 
+import com.quotafit.app.utils.NutritionFormat
+
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,11 +18,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.kcalText
 import com.quotafit.app.ui.components.macroText
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
@@ -71,7 +74,7 @@ fun LogMealScreen(
             TopAppBar(
                 title = {
                     Text(
-                        stringResource(id = R.string.log_meal),
+                        stringResource(Res.string.log_meal),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -112,8 +115,8 @@ fun LogMealScreen(
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
-                        text = "${stringResource(id = R.string.total_calories)}: ${kcalText(totalCalories)} ${
-                            stringResource(id = R.string.calories_suffix)
+                        text = "${stringResource(Res.string.total_calories)}: ${kcalText(totalCalories)} ${
+                            stringResource(Res.string.calories_suffix)
                         }",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
@@ -121,8 +124,7 @@ fun LogMealScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = stringResource(
-                            id = R.string.meal_summary_macros,
+                        text = stringResource(Res.string.meal_summary_macros,
                             macroText(totalCarbs),
                             macroText(totalFats),
                             macroText(totalProtein)
@@ -135,7 +137,7 @@ fun LogMealScreen(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
-                    text = stringResource(id = R.string.foods),
+                    text = stringResource(Res.string.foods),
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier
@@ -171,12 +173,11 @@ fun LogMealScreen(
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = stringResource(
-                                                id = R.string.food_item_summary,
+                                            text = stringResource(Res.string.food_item_summary,
                                                 kcalText(viewModel.nutritionForSelection(prod, servings).customCalories ?: 0.0),
-                                                stringResource(id = R.string.calories_suffix),
-                                                servings,
-                                                stringResource(id = R.string.serving_suffix)
+                                                stringResource(Res.string.calories_suffix),
+                                                NutritionFormat.fixed(servings, 1),
+                                                stringResource(Res.string.serving_suffix)
                                             ),
                                             fontSize = 12.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -237,7 +238,7 @@ fun LogMealScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = stringResource(id = R.string.add_food),
+                                text = stringResource(Res.string.add_food),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -256,7 +257,7 @@ fun LogMealScreen(
 
                 viewModel.mealError?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
                 QuotaFitPrimaryButton(
-                    text = stringResource(id = R.string.done),
+                    text = stringResource(Res.string.done),
                     enabled = !viewModel.savingMeal,
                     onClick = {
                         viewModel.saveLoggedMeal(mealTime, dateMillis, onSaved = onDone)

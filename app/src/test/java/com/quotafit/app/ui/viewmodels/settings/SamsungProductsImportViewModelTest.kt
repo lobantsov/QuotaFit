@@ -1,8 +1,9 @@
 package com.quotafit.app.ui.viewmodels.settings
 
+import com.quotafit.shared.resources.*
+
 import android.app.Application
 import android.net.Uri
-import com.quotafit.app.R
 import com.quotafit.app.data.samsungimport.SamsungCsvFileReader
 import com.quotafit.app.domain.samsungimport.ImportSamsungProductsUseCase
 import com.quotafit.app.domain.samsungimport.ImportedProduct
@@ -70,7 +71,7 @@ class SamsungProductsImportViewModelTest {
         coEvery { reader.read(uri) } returns "csv"
         coEvery { useCase.preview("csv") } returns null
         vm.pickFile(uri)
-        assertEquals(R.string.samsung_import_not_samsung, vm.error)
+        assertEquals(Res.string.samsung_import_not_samsung, vm.error)
         assertNull(vm.pending)
     }
 
@@ -79,7 +80,7 @@ class SamsungProductsImportViewModelTest {
         coEvery { reader.read(uri) } returns "csv"
         coEvery { useCase.preview("csv") } returns SamsungImportPreview(emptyList(), 7)
         vm.pickFile(uri)
-        assertEquals(R.string.samsung_import_nothing_new, vm.error)
+        assertEquals(Res.string.samsung_import_nothing_new, vm.error)
         assertNull(vm.pending)
     }
 
@@ -87,7 +88,7 @@ class SamsungProductsImportViewModelTest {
     fun `read failure shows error`() = runTest {
         coEvery { reader.read(uri) } throws IOException("io")
         vm.pickFile(uri)
-        assertEquals(R.string.samsung_import_failed, vm.error)
+        assertEquals(Res.string.samsung_import_failed, vm.error)
         assertFalse(vm.busy)
     }
 }

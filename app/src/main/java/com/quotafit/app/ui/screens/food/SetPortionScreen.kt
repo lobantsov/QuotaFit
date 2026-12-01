@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.food
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.*
@@ -16,7 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -49,7 +51,7 @@ fun SetPortionScreen(
     val currentCarbs = macroText(product.carbohydrates * viewModel.servings)
     val currentFats = macroText(product.fats * viewModel.servings)
     val currentProtein = macroText(product.proteins * viewModel.servings)
-    val grams = stringResource(R.string.nutrition_grams)
+    val grams = stringResource(Res.string.nutrition_grams)
 
     val totalMacros = product.carbohydrates + product.fats + product.proteins
     val carbsWeight = if (totalMacros > 0) (product.carbohydrates / totalMacros).toFloat() else 0f
@@ -61,7 +63,7 @@ fun SetPortionScreen(
             TopAppBar(
                 title = {
                     Text(
-                        stringResource(id = R.string.set_portion_title),
+                        stringResource(Res.string.set_portion_title),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -97,7 +99,7 @@ fun SetPortionScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "$currentCalories " + stringResource(R.string.calories_suffix),
+                            text = "$currentCalories " + stringResource(Res.string.calories_suffix),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold
@@ -108,7 +110,7 @@ fun SetPortionScreen(
                         QuotaFitTextField(
                             value = viewModel.servingsInputText,
                             onValueChange = { viewModel.onTextChanged(it) },
-                            label = stringResource(id = R.string.servings_amount),
+                            label = stringResource(Res.string.servings_amount),
                             keyboardType = KeyboardType.Decimal
                         )
 
@@ -128,7 +130,7 @@ fun SetPortionScreen(
                 QuotaFitCard {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = stringResource(id = R.string.macronutrients),
+                            text = stringResource(Res.string.macronutrients),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -137,15 +139,15 @@ fun SetPortionScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             MacroLegendItem(
                                 color = carbsColor,
-                                label = "${stringResource(id = R.string.carbs)}: $currentCarbs$grams"
+                                label = "${stringResource(Res.string.carbs)}: $currentCarbs$grams"
                             )
                             MacroLegendItem(
                                 color = fatsColor,
-                                label = "${stringResource(id = R.string.fats)}: $currentFats$grams"
+                                label = "${stringResource(Res.string.fats)}: $currentFats$grams"
                             )
                             MacroLegendItem(
                                 color = proteinColor,
-                                label = "${stringResource(id = R.string.protein)}: $currentProtein$grams"
+                                label = "${stringResource(Res.string.protein)}: $currentProtein$grams"
                             )
                         }
 
@@ -189,7 +191,7 @@ fun SetPortionScreen(
             }
 
             QuotaFitPrimaryButton(
-                text = stringResource(id = R.string.save_portion),
+                text = stringResource(Res.string.save_portion),
                 onClick = { onConfirmSelection(product.id, viewModel.servings) },
                 enabled = viewModel.servingsInputText.replace(',', '.').toDoubleOrNull()?.let { it.isFinite() && it > 0 } == true,
                 modifier = Modifier.padding(vertical = 24.dp)

@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.food
 
+import com.quotafit.shared.resources.*
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
@@ -14,12 +16,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.viewmodels.food.FoodDetailViewModel
 import com.quotafit.app.ui.format.DateFormatting
@@ -53,7 +54,7 @@ fun FoodDetailScreen(
     val timestamp = DateUtils.getStartOfDay(selectedDate)
     var revealedGroup by remember(selectedDate) { mutableStateOf<String?>(null) }
     Scaffold(topBar = {
-        NutritionTopBar(stringResource(R.string.food_detail_title),
+        NutritionTopBar(stringResource(Res.string.food_detail_title),
             onBack = onNavigateBack, onProfile = onNavigateToSettings)
     }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp),
@@ -71,9 +72,9 @@ fun FoodDetailScreen(
                     }
                     Spacer(Modifier.weight(1f))
                     Box {
-                        IconButton(onClick = { showMenu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.action_more)) }
+                        IconButton(onClick = { showMenu = true }) { Icon(Icons.Default.MoreVert, stringResource(Res.string.action_more)) }
                         DropdownMenu(showMenu, { showMenu = false }) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.action_custom_target)) },
+                            DropdownMenuItem(text = { Text(stringResource(Res.string.action_custom_target)) },
                                 onClick = { showMenu = false; onNavigateToEditTarget() })
                         }
                     }
@@ -86,14 +87,14 @@ fun FoodDetailScreen(
                 NutritionCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.design_day_calories).uppercase(), fontSize = 11.sp, lineHeight = 15.sp,
+                            Text(stringResource(Res.string.design_day_calories).uppercase(), fontSize = 11.sp, lineHeight = 15.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 0.6.sp)
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text(kcalText(summary.consumedCalories), fontSize = 32.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
-                                Text(" / ${summary.targetCalories} " + stringResource(R.string.calories_suffix),
+                                Text(" / ${summary.targetCalories} " + stringResource(Res.string.calories_suffix),
                                     fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(bottom = 5.dp))
                             }
-                            Text(stringResource(R.string.design_calories_left, com.quotafit.app.utils.NutritionFormat.kcalValue(summary.targetCalories - summary.consumedCalories)),
+                            Text(stringResource(Res.string.design_calories_left, com.quotafit.app.utils.NutritionFormat.kcalValue(summary.targetCalories - summary.consumedCalories)),
                                 color = NutritionColors.Emerald, fontSize = 13.sp, lineHeight = 17.sp)
                         }
                         val percent = nutritionPercent(summary.consumedCalories, summary.targetCalories.toDouble())
@@ -103,20 +104,20 @@ fun FoodDetailScreen(
                     }
                     HorizontalDivider(color = NutritionColors.Border)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        DiaryMacro(stringResource(R.string.protein), summary.consumedProtein, summary.targetProtein, NutritionColors.Protein)
-                        DiaryMacro(stringResource(R.string.fats), summary.consumedFats, summary.targetFats, NutritionColors.Fat)
-                        DiaryMacro(stringResource(R.string.carbs), summary.consumedCarbs, summary.targetCarbs, NutritionColors.Carbs)
+                        DiaryMacro(stringResource(Res.string.protein), summary.consumedProtein, summary.targetProtein, NutritionColors.Protein)
+                        DiaryMacro(stringResource(Res.string.fats), summary.consumedFats, summary.targetFats, NutritionColors.Fat)
+                        DiaryMacro(stringResource(Res.string.carbs), summary.consumedCarbs, summary.targetCarbs, NutritionColors.Carbs)
                     }
                 }
             }
-            item { NutritionButton(stringResource(R.string.design_add_meal_record), { onNavigateToAddFood(timestamp) }, icon = Icons.Default.AddCircleOutline) }
+            item { NutritionButton(stringResource(Res.string.design_add_meal_record), { onNavigateToAddFood(timestamp) }, icon = Icons.Default.AddCircleOutline) }
             item {
                 Row(Modifier.fillMaxWidth().padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.design_day_meals), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Text(stringResource(R.string.design_meal_count, mealGroups.size), fontSize = 12.sp, lineHeight = 16.sp, color = NutritionColors.DeepGreen)
+                    Text(stringResource(Res.string.design_day_meals), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(stringResource(Res.string.design_meal_count, mealGroups.size), fontSize = 12.sp, lineHeight = 16.sp, color = NutritionColors.DeepGreen)
                 }
             }
-            if (mealGroups.isEmpty()) item { Text(stringResource(R.string.empty_meal_log),
+            if (mealGroups.isEmpty()) item { Text(stringResource(Res.string.empty_meal_log),
                 modifier = Modifier.padding(vertical = 24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             viewModel.deleteError?.let { error -> item { Text(stringResource(error), color = MaterialTheme.colorScheme.error) } }
             items(mealGroups, key = { it.groupId }) { group ->
@@ -145,8 +146,8 @@ fun FoodDetailScreen(
             TextButton(enabled = state.selectedDateMillis != null, onClick = {
                 state.selectedDateMillis?.let { viewModel.setSelectedDate(DateUtils.fromUtcDateMillis(it)) }
                 showCalendar = false
-            }) { Text(stringResource(R.string.done)) }
-        }, dismissButton = { TextButton(onClick = { showCalendar = false }) { Text(stringResource(R.string.action_cancel)) } }) {
+            }) { Text(stringResource(Res.string.done)) }
+        }, dismissButton = { TextButton(onClick = { showCalendar = false }) { Text(stringResource(Res.string.action_cancel)) } }) {
             DatePicker(state)
         }
     }
@@ -160,7 +161,7 @@ private fun DiaryMacro(label: String, value: Double, target: Double, color: andr
             Text("$percent%", color = color, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
         }
         Text(label, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
-        Text("${macroText(value)} / ${macroText(target)} " + stringResource(R.string.nutrition_grams), fontSize = 11.sp, lineHeight = 15.sp)
+        Text("${macroText(value)} / ${macroText(target)} " + stringResource(Res.string.nutrition_grams), fontSize = 11.sp, lineHeight = 15.sp)
     }
 }
 

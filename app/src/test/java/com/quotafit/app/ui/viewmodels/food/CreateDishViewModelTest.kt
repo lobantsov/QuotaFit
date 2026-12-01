@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.viewmodels.food
 
+import com.quotafit.shared.resources.*
+
 import com.quotafit.app.domain.repository.DishRepository
 import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.domain.usecase.CreateDishUseCase
@@ -106,12 +108,12 @@ class CreateDishViewModelTest {
             com.quotafit.app.data.local.entity.ProductEntity(1, "Carrot", 100.0, 10.0, 2.0, 15.0)
         viewModel.loadFromDish(5)
         viewModel.cookedWeight = "250"
-        val errors = mutableListOf<Int?>()
+        val errors = mutableListOf<org.jetbrains.compose.resources.StringResource?>()
         val job = backgroundScope.launch(kotlinx.coroutines.test.UnconfinedTestDispatcher(testScheduler)) {
             viewModel.error.collect { errors += it }
         }
         viewModel.saveDish()
-        assertEquals(listOf<Int?>(com.quotafit.app.R.string.dish_weight_below_consumed), errors)
+        assertEquals(listOf<org.jetbrains.compose.resources.StringResource?>(Res.string.dish_weight_below_consumed), errors)
         coVerify(exactly = 0) { dishRepository.updateDish(any(), any(), any()) }
         job.cancel()
     }

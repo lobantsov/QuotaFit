@@ -1,8 +1,11 @@
 package com.quotafit.app.ui.screens.settings
 
+import org.jetbrains.compose.resources.StringResource
+
+import com.quotafit.shared.resources.*
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -13,10 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaOutlinedButton
 import com.quotafit.app.ui.viewmodels.settings.SamsungProductsImportViewModel
 
@@ -38,13 +40,13 @@ fun SamsungProductsImport(viewModel: SamsungProductsImportViewModel = koinViewMo
 }
 
 @Composable
-fun SamsungProductsImportButton(busy: Boolean, addedCount: Int?, @StringRes error: Int?, onPick: () -> Unit) {
+fun SamsungProductsImportButton(busy: Boolean, addedCount: Int?, error: StringResource?, onPick: () -> Unit) {
     Column {
-        QuotaOutlinedButton(stringResource(R.string.samsung_import_button), onPick, enabled = !busy,
+        QuotaOutlinedButton(stringResource(Res.string.samsung_import_button), onPick, enabled = !busy,
             icon = Icons.Outlined.PostAdd)
         val text = when {
             error != null -> stringResource(error)
-            addedCount != null -> stringResource(R.string.samsung_import_done, addedCount)
+            addedCount != null -> stringResource(Res.string.samsung_import_done, addedCount)
             else -> null
         }
         if (text != null) {
@@ -62,10 +64,10 @@ fun SamsungProductsImportButton(busy: Boolean, addedCount: Int?, @StringRes erro
 fun SamsungImportConfirmDialog(toAdd: Int, skipped: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.samsung_import_confirm_title)) },
-        text = { Text(stringResource(R.string.samsung_import_confirm_text, toAdd, skipped)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.samsung_import_confirm)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
+        title = { Text(stringResource(Res.string.samsung_import_confirm_title)) },
+        text = { Text(stringResource(Res.string.samsung_import_confirm_text, toAdd, skipped)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(Res.string.samsung_import_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } }
     )
 }
 

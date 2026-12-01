@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.components
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -20,10 +22,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.quotafit.app.R
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,12 +73,12 @@ fun QuotaFitTimePicker(
                     onTimeSelected(formattedTime)
                     showDialog = false
                 }) {
-                    Text(stringResource(id = R.string.done))
+                    Text(stringResource(Res.string.done))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text(stringResource(id = R.string.action_cancel))
+                    Text(stringResource(Res.string.action_cancel))
                 }
             },
             text = {

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="water_goal_title">Water goal</string>
-    <string name="water_goal_field">Ml per day</string>
-    <string name="water_goal_edit">Change water goal</string>
-    <string name="water_goal_invalid">Enter a whole number from 250 to 10000 ml.</string>
-</resources>

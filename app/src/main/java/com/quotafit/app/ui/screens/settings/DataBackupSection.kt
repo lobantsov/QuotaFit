@@ -1,8 +1,11 @@
 package com.quotafit.app.ui.screens.settings
 
+import org.jetbrains.compose.resources.StringResource
+
+import com.quotafit.shared.resources.*
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FileDownload
@@ -11,10 +14,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaOutlinedButton
 import com.quotafit.app.ui.viewmodels.settings.DataBackupViewModel
@@ -41,26 +43,26 @@ fun DataBackupSettings(viewModel: DataBackupViewModel = koinViewModel()) {
 }
 
 @Composable
-fun DataBackupSection(busy: Boolean, @StringRes message: Int?, onExport: () -> Unit, onImport: () -> Unit
+fun DataBackupSection(busy: Boolean, message: StringResource?, onExport: () -> Unit, onImport: () -> Unit
     /* , showSamsungImport: Boolean = false */) {
     Column {
         Text(
-            text = stringResource(R.string.backup_section_title),
+            text = stringResource(Res.string.backup_section_title),
             color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(bottom = 8.dp)
         )
         QuotaFitCard {
             Text(
-                text = stringResource(R.string.backup_section_hint),
+                text = stringResource(Res.string.backup_section_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(16.dp))
-            QuotaOutlinedButton(stringResource(R.string.backup_export), onExport, enabled = !busy,
+            QuotaOutlinedButton(stringResource(Res.string.backup_export), onExport, enabled = !busy,
                 icon = Icons.Outlined.FileDownload)
             Spacer(Modifier.height(8.dp))
-            QuotaOutlinedButton(stringResource(R.string.backup_import), onImport, enabled = !busy,
+            QuotaOutlinedButton(stringResource(Res.string.backup_import), onImport, enabled = !busy,
                 icon = Icons.Outlined.FileUpload)
             // One-time Samsung Health products import (SamsungProductsImport.kt), hidden after use.
             // if (showSamsungImport) {
@@ -71,7 +73,7 @@ fun DataBackupSection(busy: Boolean, @StringRes message: Int?, onExport: () -> U
                 Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Text(stringResource(R.string.backup_working), style = MaterialTheme.typography.bodySmall,
+                    Text(stringResource(Res.string.backup_working), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -79,7 +81,7 @@ fun DataBackupSection(busy: Boolean, @StringRes message: Int?, onExport: () -> U
                 Text(
                     text = stringResource(message),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (message == R.string.backup_export_done) MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (message == Res.string.backup_export_done) MaterialTheme.colorScheme.onSurfaceVariant
                         else MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = 12.dp)
                 )
@@ -92,14 +94,14 @@ fun DataBackupSection(busy: Boolean, @StringRes message: Int?, onExport: () -> U
 fun ImportConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.backup_import_confirm_title)) },
-        text = { Text(stringResource(R.string.backup_import_confirm_text)) },
+        title = { Text(stringResource(Res.string.backup_import_confirm_title)) },
+        text = { Text(stringResource(Res.string.backup_import_confirm_text)) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.backup_import_confirm), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(Res.string.backup_import_confirm), color = MaterialTheme.colorScheme.error)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } }
     )
 }
 

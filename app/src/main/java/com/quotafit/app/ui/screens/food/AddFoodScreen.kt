@@ -1,5 +1,9 @@
 package com.quotafit.app.ui.screens.food
 
+import com.quotafit.app.utils.NutritionFormat
+
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,12 +19,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
@@ -92,18 +95,18 @@ fun AddFoodScreen(
                 { viewModel.deleteSelectedProducts(visibleProducts) }, enabled = !viewModel.deletingSelection)
             else if (dishSelection.active) SelectionTopBar(dishSelection.count, dishSelection::clear,
                 { viewModel.deleteSelectedDishes(visibleDishes) })
-            else NutritionTopBar(stringResource(R.string.add_food_title), onNavigateBack, onNavigateToSettings)
+            else NutritionTopBar(stringResource(Res.string.add_food_title), onNavigateBack, onNavigateToSettings)
         },
         bottomBar = {
             if (isIngredientSelection) {
                 Surface(color = MaterialTheme.colorScheme.background) {
-                    NutritionButton(stringResource(R.string.action_save), onSaveIngredients,
+                    NutritionButton(stringResource(Res.string.action_save), onSaveIngredients,
                         Modifier.navigationBarsPadding().padding(16.dp), enabled = ingredientSaveEnabled,
                         icon = Icons.Default.Check)
                 }
             } else if (selected.isNotEmpty() && pager.currentPage == 0 && !productSelection.active)
                 Surface(color = MaterialTheme.colorScheme.background) {
-                    NutritionButton(stringResource(R.string.btn_next), onNavigateToLogMeal,
+                    NutritionButton(stringResource(Res.string.btn_next), onNavigateToLogMeal,
                         Modifier.navigationBarsPadding().padding(16.dp), icon = Icons.AutoMirrored.Filled.ArrowForward)
                 }
         }
@@ -113,14 +116,14 @@ fun AddFoodScreen(
                 TextButton(onClick = { onNavigateToCreateFood(-1L) }) {
                     Icon(Icons.Default.AddCircleOutline, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.design_new_product), fontWeight = FontWeight.Bold)
+                    Text(stringResource(Res.string.design_new_product), fontWeight = FontWeight.Bold)
                 }
             }
             TextField(value = query, onValueChange = viewModel::onSearchQueryChanged, singleLine = true,
-                placeholder = { Text(stringResource(if (pager.currentPage == 0) R.string.search_products else R.string.search_meals), fontSize = 13.sp, lineHeight = 17.sp) },
+                placeholder = { Text(stringResource(if (pager.currentPage == 0) Res.string.search_products else Res.string.search_meals), fontSize = 13.sp, lineHeight = 17.sp) },
                 leadingIcon = { Icon(Icons.Default.Search, null) },
                 trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
-                    Icon(Icons.Default.Close, stringResource(R.string.design_clear_search))
+                    Icon(Icons.Default.Close, stringResource(Res.string.design_clear_search))
                 } },
                 shape = RoundedCornerShape(16.dp),
                 colors = TextFieldDefaults.colors(focusedContainerColor = NutritionColors.Soft, unfocusedContainerColor = NutritionColors.Soft,
@@ -134,7 +137,7 @@ fun AddFoodScreen(
                         Row(Modifier.heightIn(min = 58.dp).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(7.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.SoupKitchen, null, tint = NutritionColors.DeepGreen, modifier = Modifier.size(20.dp))
-                            Text(stringResource(R.string.action_add_custom), fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(Res.string.action_add_custom), fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Surface(onClick = onNavigateToQuickAdd, shape = RoundedCornerShape(16.dp),
@@ -142,14 +145,14 @@ fun AddFoodScreen(
                         Row(Modifier.heightIn(min = 58.dp).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(7.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Bolt, null, tint = NutritionColors.Carbs, modifier = Modifier.size(20.dp))
-                            Text(stringResource(R.string.quick_add_title), fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(Res.string.quick_add_title), fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
                 Spacer(Modifier.height(14.dp))
                 Surface(shape = RoundedCornerShape(18.dp), color = NutritionColors.Protein.copy(alpha = 0.08f)) {
                     Row(Modifier.fillMaxWidth().padding(4.dp)) {
-                        listOf(stringResource(R.string.tab_my_foods) to products.size, stringResource(R.string.tab_my_meals) to visibleDishes.size)
+                        listOf(stringResource(Res.string.tab_my_foods) to products.size, stringResource(Res.string.tab_my_meals) to visibleDishes.size)
                             .forEachIndexed { index, (label, count) ->
                                 Surface(onClick = { scope.launch { pager.animateScrollToPage(index) } },
                                     modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp),
@@ -165,14 +168,14 @@ fun AddFoodScreen(
                 }
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.selection_hint), fontSize = 10.sp, lineHeight = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text(stringResource(Res.string.selection_hint), fontSize = 10.sp, lineHeight = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 if (pager.currentPage == 0) Box {
                     TextButton(onClick = { sortMenu = true }, contentPadding = PaddingValues(4.dp)) {
-                        Text(stringResource(if (byCalories) R.string.design_sort_calories else R.string.design_sort_name), fontSize = 10.sp, lineHeight = 14.sp)
+                        Text(stringResource(if (byCalories) Res.string.design_sort_calories else Res.string.design_sort_name), fontSize = 10.sp, lineHeight = 14.sp)
                     }
                     DropdownMenu(sortMenu, { sortMenu = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.design_sort_name)) }, onClick = { byCalories = false; sortMenu = false })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.design_sort_calories)) }, onClick = { byCalories = true; sortMenu = false })
+                        DropdownMenuItem(text = { Text(stringResource(Res.string.design_sort_name)) }, onClick = { byCalories = false; sortMenu = false })
+                        DropdownMenuItem(text = { Text(stringResource(Res.string.design_sort_calories)) }, onClick = { byCalories = true; sortMenu = false })
                     }
                 }
             }
@@ -180,7 +183,7 @@ fun AddFoodScreen(
                 userScrollEnabled = !productSelection.active && !dishSelection.active) { page ->
                 if (page == 0) {
                     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
-                        if (visibleProducts.isEmpty()) item { Text(stringResource(if (query.isBlank()) R.string.empty_my_foods else R.string.no_search_results),
+                        if (visibleProducts.isEmpty()) item { Text(stringResource(if (query.isBlank()) Res.string.empty_my_foods else Res.string.no_search_results),
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp)) }
                         items(visibleProducts, key = { it.id }) { product ->
                             ProductCatalogCard(product, selected[product.id],
@@ -196,7 +199,7 @@ fun AddFoodScreen(
                     }
                 } else {
                     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
-                        if (visibleDishes.isEmpty()) item { Text(stringResource(if (query.isBlank()) R.string.empty_my_meals else R.string.no_search_results)) }
+                        if (visibleDishes.isEmpty()) item { Text(stringResource(if (query.isBlank()) Res.string.empty_my_meals else Res.string.no_search_results)) }
                         items(visibleDishes, key = { it.id }) { dish ->
                             val marked = dishSelection.isSelected(dish.id)
                             Card(modifier = Modifier.fillMaxWidth().selectionClickable(dishSelection, dish.id) {
@@ -213,20 +216,20 @@ fun AddFoodScreen(
                                         }
                                         Column(Modifier.weight(1f)) {
                                             Text(dish.name, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 21.sp)
-                                            Text(stringResource(R.string.remaining_weight_format, dish.remainingWeight), fontSize = 12.sp, lineHeight = 16.sp,
+                                            Text(stringResource(Res.string.remaining_weight_format, NutritionFormat.fixed(dish.remainingWeight, 1)), fontSize = 12.sp, lineHeight = 16.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         if (!dishSelection.active) IconButton(onClick = {
                                             expanded = if (expanded == dish.id) null else dish.id; logDishPortionViewModel.selectedDish = dish
-                                        }) { Icon(Icons.Default.ExpandMore, stringResource(R.string.design_show_portion)) }
+                                        }) { Icon(Icons.Default.ExpandMore, stringResource(Res.string.design_show_portion)) }
                                     }
                                     if (expanded == dish.id) {
                                         QuotaFitTextField(logDishPortionViewModel.portionWeight, { logDishPortionViewModel.portionWeight = it },
-                                            stringResource(R.string.portion_weight_label), keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal)
+                                            stringResource(Res.string.portion_weight_label), keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal)
                                         DateTimeFields(logDishPortionViewModel.date, { logDishPortionViewModel.date = it },
                                             logDishPortionViewModel.time, { logDishPortionViewModel.time = it })
                                         logDishPortionViewModel.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-                                        NutritionButton(stringResource(R.string.log_portion_action), logDishPortionViewModel::logPortion,
+                                        NutritionButton(stringResource(Res.string.log_portion_action), logDishPortionViewModel::logPortion,
                                             enabled = !logDishPortionViewModel.saving && logDishPortionViewModel.portionWeight.isNotBlank())
                                     }
                                 }
@@ -255,22 +258,22 @@ private fun ProductCatalogCard(product: ProductEntity, servings: Double?, modifi
                 else Checkbox(selected, onCheckedChange = onCheck, enabled = !alreadyAdded, modifier = Modifier.size(36.dp))
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
                     Text(product.name, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 21.sp)
-                    Text(stringResource(R.string.design_per_100, kcalText(product.calories)), fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(Res.string.design_per_100, kcalText(product.calories)), fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (selected) Surface(shape = RoundedCornerShape(12.dp), color = NutritionColors.Emerald.copy(alpha = 0.08f)) {
-                        Text(if (alreadyAdded) stringResource(R.string.ingredient_already_added)
-                            else stringResource(R.string.design_selected_portion, format.format(servings), format.format((servings ?: 0.0) * 100)),
+                        Text(if (alreadyAdded) stringResource(Res.string.ingredient_already_added)
+                            else stringResource(Res.string.design_selected_portion, format.format(servings), format.format((servings ?: 0.0) * 100)),
                             color = NutritionColors.DeepGreen, fontSize = 10.sp, lineHeight = 14.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
                     }
                 }
                 if (!selecting) IconButton(onClick = onEdit, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Default.Edit, stringResource(R.string.design_edit_product),
+                    Icon(Icons.Default.Edit, stringResource(Res.string.design_edit_product),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
                 }
             }
             MacroPills(product.proteins, product.fats, product.carbohydrates)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.Bottom) {
                 Text(kcalText(product.calories * (servings ?: 1.0)), fontSize = 23.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
-                Text(" " + stringResource(R.string.calories_suffix), fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(bottom = 3.dp))
+                Text(" " + stringResource(Res.string.calories_suffix), fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(bottom = 3.dp))
             }
         }
     }

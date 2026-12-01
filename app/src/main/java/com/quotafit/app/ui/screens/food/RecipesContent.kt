@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.food
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -10,10 +12,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.quotafit.app.R
 import com.quotafit.app.domain.model.Recipe
 import com.quotafit.app.ui.components.SelectionMark
 import com.quotafit.app.ui.components.selectionBorder
@@ -33,7 +34,7 @@ fun RecipesContent(
 
     if (recipes.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(stringResource(id = R.string.empty_my_meals), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Res.string.empty_my_meals), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     } else {
         LazyColumn(
@@ -60,15 +61,15 @@ fun RecipesContent(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(recipe.name, fontWeight = FontWeight.Bold)
-                            Text(stringResource(R.string.recipe_template_hint), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(Res.string.recipe_template_hint), style = MaterialTheme.typography.bodySmall)
                         }
                         if (!selection.active) {
                             IconButton(onClick = { onUseAsTemplate(recipe) }) {
-                                Icon(Icons.Default.RestaurantMenu, contentDescription = stringResource(R.string.recipe_template_hint),
+                                Icon(Icons.Default.RestaurantMenu, contentDescription = stringResource(Res.string.recipe_template_hint),
                                     tint = MaterialTheme.colorScheme.primary)
                             }
                             IconButton(onClick = { onEditRecipe(recipe) }) {
-                                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit_recipe_title),
+                                Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.edit_recipe_title),
                                     tint = MaterialTheme.colorScheme.primary)
                             }
                         }
@@ -82,6 +83,6 @@ fun RecipesContent(
 /** Short line above a list that tells how to start selecting items for deletion. */
 @Composable
 internal fun SelectionHint(modifier: Modifier = Modifier) {
-    Text(stringResource(R.string.selection_hint), style = MaterialTheme.typography.bodySmall,
+    Text(stringResource(Res.string.selection_hint), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
 }

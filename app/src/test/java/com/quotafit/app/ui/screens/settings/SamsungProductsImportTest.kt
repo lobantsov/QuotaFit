@@ -1,9 +1,12 @@
 package com.quotafit.app.ui.screens.settings
 
+import kotlinx.coroutines.runBlocking
+
+import com.quotafit.shared.resources.*
+
 import android.app.Application
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import com.quotafit.app.R
 import com.quotafit.app.ui.theme.QuotaFitTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -28,8 +31,8 @@ class SamsungProductsImportTest {
                 SamsungProductsImportButton(busy = false, addedCount = 12, error = null, onPick = { picked++ })
             }
         }
-        compose.onNodeWithText(app.getString(R.string.samsung_import_button)).performClick()
-        compose.onNodeWithText(app.getString(R.string.samsung_import_done, 12)).assertIsDisplayed()
+        compose.onNodeWithText(runBlocking { org.jetbrains.compose.resources.getString(Res.string.samsung_import_button) }).performClick()
+        compose.onNodeWithText(runBlocking { org.jetbrains.compose.resources.getString(Res.string.samsung_import_done, 12) }).assertIsDisplayed()
         assertEquals(1, picked)
     }
 
@@ -37,11 +40,11 @@ class SamsungProductsImportTest {
     fun `busy disables button`() {
         compose.setContent {
             QuotaFitTheme(themePreference = "Light") {
-                SamsungProductsImportButton(busy = true, addedCount = null, error = R.string.samsung_import_failed, onPick = {})
+                SamsungProductsImportButton(busy = true, addedCount = null, error = Res.string.samsung_import_failed, onPick = {})
             }
         }
-        compose.onNodeWithText(app.getString(R.string.samsung_import_button)).assertIsNotEnabled()
-        compose.onNodeWithText(app.getString(R.string.samsung_import_failed)).assertIsDisplayed()
+        compose.onNodeWithText(runBlocking { org.jetbrains.compose.resources.getString(Res.string.samsung_import_button) }).assertIsNotEnabled()
+        compose.onNodeWithText(runBlocking { org.jetbrains.compose.resources.getString(Res.string.samsung_import_failed) }).assertIsDisplayed()
     }
 
     @Test
@@ -52,8 +55,8 @@ class SamsungProductsImportTest {
                 SamsungImportConfirmDialog(toAdd = 268, skipped = 3, onConfirm = { confirmed = true }, onDismiss = {})
             }
         }
-        compose.onNodeWithText(app.getString(R.string.samsung_import_confirm_text, 268, 3)).assertIsDisplayed()
-        compose.onNodeWithText(app.getString(R.string.samsung_import_confirm)).performClick()
+        compose.onNodeWithText(runBlocking { org.jetbrains.compose.resources.getString(Res.string.samsung_import_confirm_text, 268, 3) }).assertIsDisplayed()
+        compose.onNodeWithText(runBlocking { org.jetbrains.compose.resources.getString(Res.string.samsung_import_confirm) }).performClick()
         assertTrue(confirmed)
     }
 }

@@ -23,6 +23,12 @@ object NutritionFormat {
         return withSeparator(text, separator)
     }
 
+    /** Exactly [decimals] digits, like printf "%.2f" ("%+.2f" when [signed]). */
+    fun fixed(value: Double, decimals: Int, separator: Char = decimalSeparator(), signed: Boolean = false): String {
+        val text = DecimalText.round(value, decimals)
+        return withSeparator(if (signed && !text.startsWith('-')) "+$text" else text, separator)
+    }
+
     /** Parses user input written with either a comma or a dot. */
     fun parse(text: String): Double? =
         text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }

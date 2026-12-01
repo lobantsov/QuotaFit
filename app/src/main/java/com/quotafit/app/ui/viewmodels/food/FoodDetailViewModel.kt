@@ -1,5 +1,8 @@
 package com.quotafit.app.ui.viewmodels.food
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -95,16 +98,16 @@ class FoodDetailViewModel(
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DailyNutritionSummary())
 
-    var deleteError by androidx.compose.runtime.mutableStateOf<Int?>(null)
+    var deleteError by androidx.compose.runtime.mutableStateOf<StringResource?>(null)
         private set
 
     fun deleteMealGroups(logIdsToDelete: List<Long>) {
         viewModelScope.launch {
             deleteError = null
             try {
-                if (!mealLogDao.replaceMealLogs(logIdsToDelete, emptyList())) deleteError = com.quotafit.app.R.string.meal_stock_error
+                if (!mealLogDao.replaceMealLogs(logIdsToDelete, emptyList())) deleteError = Res.string.meal_stock_error
             } catch (e: kotlinx.coroutines.CancellationException) { throw e
-            } catch (_: Exception) { deleteError = com.quotafit.app.R.string.storage_error }
+            } catch (_: Exception) { deleteError = Res.string.storage_error }
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.components
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
@@ -14,11 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.quotafit.app.R
 import com.quotafit.app.ui.viewmodels.food.MealGroupUiItem
 
 @Composable
@@ -34,15 +35,15 @@ fun MealGroupItem(group: MealGroupUiItem, isSelected: Boolean, isSelectionModeAc
                     null, tint = if (group.isQuickLogGroup) NutritionColors.Carbs else NutritionColors.DeepGreen, modifier = Modifier.size(18.dp))
                 Text(group.timeString, fontSize = 21.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
                 if (group.isQuickLogGroup) Surface(shape = CircleShape, color = NutritionColors.Carbs.copy(alpha = 0.12f), modifier = Modifier.padding(start = 6.dp)) {
-                    Text(stringResource(R.string.design_quick_tag), fontSize = 9.sp, lineHeight = 13.sp, color = NutritionColors.Carbs,
+                    Text(stringResource(Res.string.design_quick_tag), fontSize = 9.sp, lineHeight = 13.sp, color = NutritionColors.Carbs,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
                 }
                 Spacer(Modifier.weight(1f))
                 Text(kcalText(group.totalCalories), fontSize = 23.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.calories_suffix), fontSize = 10.sp, lineHeight = 14.sp, modifier = Modifier.padding(start = 4.dp))
+                Text(stringResource(Res.string.calories_suffix), fontSize = 10.sp, lineHeight = 14.sp, modifier = Modifier.padding(start = 4.dp))
                 if (!group.isQuickLogGroup) IconButton(onClick = onAddClick, enabled = !isSelectionModeActive,
                     modifier = Modifier.padding(start = 4.dp).size(40.dp)) {
-                    Icon(Icons.Default.Add, stringResource(R.string.action_add_to_meal))
+                    Icon(Icons.Default.Add, stringResource(Res.string.action_add_to_meal))
                 }
             }
             MacroPills(group.totalProtein, group.totalFats, group.totalCarbs)

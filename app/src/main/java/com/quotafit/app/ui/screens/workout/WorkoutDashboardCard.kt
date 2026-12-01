@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.workout
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -10,12 +12,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.NutritionCard
 import com.quotafit.app.ui.components.NutritionIcon
 import com.quotafit.app.ui.viewmodels.workout.WorkoutDashboardViewModel
@@ -34,20 +35,20 @@ fun WorkoutDashboardCard(
             NutritionIcon(Icons.Default.FitnessCenter, MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                 if (running != null) {
-                    Text(stringResource(R.string.workout_in_progress), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(Res.string.workout_in_progress), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(running.name, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.workout_progress_total, running.doneSets, running.plannedSets),
+                    Text(stringResource(Res.string.workout_progress_total, running.doneSets, running.plannedSets),
                         fontSize = 12.sp, lineHeight = 16.sp)
                 } else {
-                    Text(stringResource(R.string.workout_title), fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.workout_dashboard_hint), fontSize = 12.sp, lineHeight = 16.sp,
+                    Text(stringResource(Res.string.workout_title), fontWeight = FontWeight.Bold)
+                    Text(stringResource(Res.string.workout_dashboard_hint), fontSize = 12.sp, lineHeight = 16.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (running != null) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                Text(stringResource(R.string.workout_dashboard_start), color = MaterialTheme.colorScheme.primary,
+                Text(stringResource(Res.string.workout_dashboard_start), color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold)
             }
         }

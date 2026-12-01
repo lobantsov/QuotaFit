@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.components
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,10 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.quotafit.app.R
 import com.quotafit.app.ui.format.DateFormatting
 import com.quotafit.app.utils.DateUtils
 import kotlinx.datetime.DateTimeUnit
@@ -54,13 +55,13 @@ fun QuotaFitWeekCalendar(
         
         val dateString = DateFormatting.dayMonthNumeric(dateForDay)
         val dayLabel = when (dateForDay.dayOfWeek.isoDayNumber) {
-            1 -> stringResource(id = R.string.day_mon)
-            2 -> stringResource(id = R.string.day_tue)
-            3 -> stringResource(id = R.string.day_wed)
-            4 -> stringResource(id = R.string.day_thu)
-            5 -> stringResource(id = R.string.day_fri)
-            6 -> stringResource(id = R.string.day_sat)
-            else -> stringResource(id = R.string.day_sun)
+            1 -> stringResource(Res.string.day_mon)
+            2 -> stringResource(Res.string.day_tue)
+            3 -> stringResource(Res.string.day_wed)
+            4 -> stringResource(Res.string.day_thu)
+            5 -> stringResource(Res.string.day_fri)
+            6 -> stringResource(Res.string.day_sat)
+            else -> stringResource(Res.string.day_sun)
         }
 
         Column(

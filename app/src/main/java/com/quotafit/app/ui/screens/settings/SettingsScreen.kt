@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.settings
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -10,12 +12,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitDropdown
 import com.quotafit.app.ui.components.QuotaFitTextField
@@ -56,29 +57,29 @@ fun SettingsScreen(
     }
 
     val genderOptions = listOf(
-        stringResource(id = R.string.gender_male) to "Male",
-        stringResource(id = R.string.gender_female) to "Female"
+        stringResource(Res.string.gender_male) to "Male",
+        stringResource(Res.string.gender_female) to "Female"
     )
     val activityOptions = listOf(
-        stringResource(id = R.string.activity_low) to "Low",
-        stringResource(id = R.string.activity_medium) to "Medium",
-        stringResource(id = R.string.activity_high) to "High"
+        stringResource(Res.string.activity_low) to "Low",
+        stringResource(Res.string.activity_medium) to "Medium",
+        stringResource(Res.string.activity_high) to "High"
     )
     val goalOptions = listOf(
-        stringResource(id = R.string.goal_lose_weight) to "LoseWeight",
-        stringResource(id = R.string.goal_maintain) to "Maintain",
-        stringResource(id = R.string.goal_gain_muscle) to "GainMuscle"
+        stringResource(Res.string.goal_lose_weight) to "LoseWeight",
+        stringResource(Res.string.goal_maintain) to "Maintain",
+        stringResource(Res.string.goal_gain_muscle) to "GainMuscle"
     )
 
     val themeOptions = listOf(
-        stringResource(id = R.string.theme_light) to "Light",
-        stringResource(id = R.string.theme_dark) to "Dark",
-        stringResource(id = R.string.theme_system) to "System"
+        stringResource(Res.string.theme_light) to "Light",
+        stringResource(Res.string.theme_dark) to "Dark",
+        stringResource(Res.string.theme_system) to "System"
     )
     val languageOptions = listOf(
-        stringResource(id = R.string.lang_uk) to "uk",
-        stringResource(id = R.string.lang_en) to "en",
-        stringResource(id = R.string.lang_system) to "System"
+        stringResource(Res.string.lang_uk) to "uk",
+        stringResource(Res.string.lang_en) to "en",
+        stringResource(Res.string.lang_system) to "System"
     )
 
     LaunchedEffect(user) {
@@ -98,7 +99,7 @@ fun SettingsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = stringResource(id = R.string.settings_title),
+                        text = stringResource(Res.string.settings_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -107,7 +108,7 @@ fun SettingsScreen(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(id = R.string.action_back)
+                            contentDescription = stringResource(Res.string.action_back)
                         )
                     }
                 },
@@ -132,7 +133,7 @@ fun SettingsScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Text(
-                    text = stringResource(id = R.string.settings_basic_info_title),
+                    text = stringResource(Res.string.settings_basic_info_title),
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 8.dp)
@@ -145,14 +146,14 @@ fun SettingsScreen(
                     QuotaFitTextField(
                         value = nameInput,
                         onValueChange = { nameInput = it },
-                        label = stringResource(id = R.string.settings_name_label),
+                        label = stringResource(Res.string.settings_name_label),
                         keyboardType = KeyboardType.Text
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
 
                     QuotaFitDropdown(
-                        label = stringResource(id = R.string.settings_gender_label),
+                        label = stringResource(Res.string.settings_gender_label),
                         options = genderOptions.map { it.first },
                         selectedOption = genderOptions.find { it.second == genderInput }?.first ?: "",
                         onOptionSelected = { selectedUiText ->
@@ -164,7 +165,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Text(
-                    text = stringResource(id = R.string.settings_physical_params_title),
+                    text = stringResource(Res.string.settings_physical_params_title),
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 8.dp)
@@ -175,7 +176,7 @@ fun SettingsScreen(
                         QuotaFitTextField(
                             value = heightInput,
                             onValueChange = { heightInput = it },
-                            label = stringResource(id = R.string.settings_height_label),
+                            label = stringResource(Res.string.settings_height_label),
                             keyboardType = KeyboardType.Decimal,
                             modifier = Modifier.weight(1f)
                         )
@@ -183,7 +184,7 @@ fun SettingsScreen(
                         QuotaFitTextField(
                             value = weightInput,
                             onValueChange = { weightInput = it },
-                            label = stringResource(id = R.string.settings_weight_label),
+                            label = stringResource(Res.string.settings_weight_label),
                             keyboardType = KeyboardType.Decimal,
                             modifier = Modifier.weight(1f)
                         )
@@ -194,15 +195,15 @@ fun SettingsScreen(
                     QuotaFitTextField(
                         value = weightGoalInput,
                         onValueChange = { weightGoalInput = it; weightGoalEdited = true },
-                        label = stringResource(R.string.settings_weight_goal),
+                        label = stringResource(Res.string.settings_weight_goal),
                         keyboardType = KeyboardType.Decimal
                     )
-                    Text(stringResource(R.string.weight_goal_hint), style = MaterialTheme.typography.bodySmall,
+                    Text(stringResource(Res.string.weight_goal_hint), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                     Spacer(modifier = Modifier.height(12.dp))
 
                     QuotaFitDropdown(
-                        label = stringResource(id = R.string.settings_activity_level_label),
+                        label = stringResource(Res.string.settings_activity_level_label),
                         options = activityOptions.map { it.first },
                         selectedOption = activityOptions.find { it.second == activityInput }?.first ?: "",
                         onOptionSelected = { selectedUiText ->
@@ -213,7 +214,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     QuotaFitDropdown(
-                        label = stringResource(id = R.string.settings_goal_label),
+                        label = stringResource(Res.string.settings_goal_label),
                         options = goalOptions.map { it.first },
                         selectedOption = goalOptions.find { it.second == goalInput }?.first ?: "",
                         onOptionSelected = { selectedUiText ->
@@ -225,7 +226,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Text(
-                    text = stringResource(id = R.string.settings_app_prefs_title),
+                    text = stringResource(Res.string.settings_app_prefs_title),
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 8.dp)
@@ -233,7 +234,7 @@ fun SettingsScreen(
 
                 QuotaFitCard {
                     QuotaFitDropdown(
-                        label = stringResource(id = R.string.settings_theme_label),
+                        label = stringResource(Res.string.settings_theme_label),
                         options = themeOptions.map { it.first },
                         selectedOption = themeOptions.find { it.second == themeInput }?.first ?: "",
                         onOptionSelected = { selectedUiText ->
@@ -244,7 +245,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     QuotaFitDropdown(
-                        label = stringResource(id = R.string.settings_language_label),
+                        label = stringResource(Res.string.settings_language_label),
                         options = languageOptions.map { it.first },
                         selectedOption = languageOptions.find { it.second == languageInput }?.first ?: "",
                         onOptionSelected = { selectedUiText ->
@@ -285,7 +286,7 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().height(56.dp)
                 ) {
                     Text(
-                        text = stringResource(id = R.string.action_save),
+                        text = stringResource(Res.string.action_save),
                         color = MaterialTheme.colorScheme.onPrimary,
                         style = MaterialTheme.typography.titleMedium
                     )

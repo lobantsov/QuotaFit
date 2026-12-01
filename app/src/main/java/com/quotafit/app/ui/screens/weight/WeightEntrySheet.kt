@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.weight
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -15,13 +17,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.quotafit.app.R
 import com.quotafit.app.domain.model.BodyMeasure
 import com.quotafit.app.ui.viewmodels.weight.WeightViewModel
 import com.quotafit.app.utils.InputValues
@@ -45,14 +46,14 @@ internal fun WeightEntrySheet(vm: WeightViewModel) {
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(if (vm.editingId == 0L) R.string.weight_new_title else R.string.weight_edit_title),
+                    Text(stringResource(if (vm.editingId == 0L) Res.string.weight_new_title else Res.string.weight_edit_title),
                         fontWeight = FontWeight.Bold, fontSize = 21.sp)
-                    Text(stringResource(R.string.weight_form_hint), fontSize = 11.sp,
+                    Text(stringResource(Res.string.weight_form_hint), fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 FilledIconButton(onClick = vm::cancel, enabled = !vm.saving,
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.background)) {
-                    Icon(Icons.Default.Close, stringResource(R.string.action_cancel), modifier = Modifier.size(19.dp))
+                    Icon(Icons.Default.Close, stringResource(Res.string.action_cancel), modifier = Modifier.size(19.dp))
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
@@ -61,13 +62,13 @@ internal fun WeightEntrySheet(vm: WeightViewModel) {
                 border = BorderStroke(1.dp, WeightPurple.copy(alpha = 0.25f))) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.weight_required_label), fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                        Text(stringResource(R.string.weight_required), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(Res.string.weight_required_label), fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                        Text(stringResource(Res.string.weight_required), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     OutlinedTextField(value = vm.weight, onValueChange = { vm.weight = decimalInput(it) }, enabled = !vm.saving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true,
                         textStyle = LocalTextStyle.current.copy(fontSize = 30.sp, fontWeight = FontWeight.Bold),
-                        suffix = { Text(stringResource(R.string.weight_kg)) }, shape = RoundedCornerShape(12.dp),
+                        suffix = { Text(stringResource(Res.string.weight_kg)) }, shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = WeightPurple.copy(alpha = 0.25f),
                             focusedBorderColor = WeightPurple, unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                             focusedContainerColor = MaterialTheme.colorScheme.surface),
@@ -76,9 +77,9 @@ internal fun WeightEntrySheet(vm: WeightViewModel) {
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.measure_optional).uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    Text(stringResource(Res.string.measure_optional).uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    Text(stringResource(R.string.measure_units), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(Res.string.measure_units), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 BodyMeasure.entries.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -90,7 +91,7 @@ internal fun WeightEntrySheet(vm: WeightViewModel) {
                                         onValueChange = { vm.measurements[type] = decimalInput(it) },
                                         enabled = !vm.saving, singleLine = true,
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                        suffix = { Text(stringResource(R.string.measure_cm), fontSize = 11.sp) },
+                                        suffix = { Text(stringResource(Res.string.measure_cm), fontSize = 11.sp) },
                                         shape = RoundedCornerShape(8.dp),
                                         colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f),
                                             unfocusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -108,7 +109,7 @@ internal fun WeightEntrySheet(vm: WeightViewModel) {
             Spacer(Modifier.height(12.dp))
             Button(onClick = vm::save, enabled = !vm.saving, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(54.dp).testTag("weight_entry_save")) {
                 if (vm.saving) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                else Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
+                else Text(stringResource(Res.string.action_save), fontWeight = FontWeight.Bold)
             }
 
         }
@@ -124,24 +125,24 @@ private fun EntryDateTime(date: String, onDate: (String) -> Unit, time: String, 
     var clock by remember { mutableStateOf(false) }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1.3f)) {
-            Text(stringResource(R.string.weight_date), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Res.string.weight_date), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(5.dp))
             Surface(onClick = { calendar = true }, enabled = enabled, shape = RoundedCornerShape(10.dp),
                 color = MaterialTheme.colorScheme.background) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(date, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    Icon(Icons.Default.DateRange, stringResource(R.string.weight_date), modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.DateRange, stringResource(Res.string.weight_date), modifier = Modifier.size(16.dp))
                 }
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.weight_time), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Res.string.weight_time), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(5.dp))
             Surface(onClick = { clock = true }, enabled = enabled, shape = RoundedCornerShape(10.dp),
                 color = MaterialTheme.colorScheme.background) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(time, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    Icon(Icons.Default.Schedule, stringResource(R.string.weight_time), modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Schedule, stringResource(Res.string.weight_time), modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -159,8 +160,8 @@ private fun EntryDateTime(date: String, onDate: (String) -> Unit, time: String, 
             confirmButton = { TextButton(enabled = state.selectedDateMillis != null, onClick = {
                 state.selectedDateMillis?.let { onDate(InputValues.dateText(DateUtils.fromUtcDateMillis(it))) }
                 calendar = false
-            }) { Text(stringResource(R.string.done)) } },
-            dismissButton = { TextButton(onClick = { calendar = false }) { Text(stringResource(R.string.action_cancel)) } }) {
+            }) { Text(stringResource(Res.string.done)) } },
+            dismissButton = { TextButton(onClick = { calendar = false }) { Text(stringResource(Res.string.action_cancel)) } }) {
             DatePicker(state = state)
         }
     }
@@ -171,7 +172,7 @@ private fun EntryDateTime(date: String, onDate: (String) -> Unit, time: String, 
             text = { TimePicker(state) },
             confirmButton = { TextButton(onClick = {
                 onTime(String.format(Locale.ROOT, "%02d:%02d", state.hour, state.minute)); clock = false
-            }) { Text(stringResource(R.string.done)) } },
-            dismissButton = { TextButton(onClick = { clock = false }) { Text(stringResource(R.string.action_cancel)) } })
+            }) { Text(stringResource(Res.string.done)) } },
+            dismissButton = { TextButton(onClick = { clock = false }) { Text(stringResource(Res.string.action_cancel)) } })
     }
 }

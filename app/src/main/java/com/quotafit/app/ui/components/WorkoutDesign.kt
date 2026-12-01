@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.components
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,7 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -24,7 +26,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.quotafit.app.R
 
 /*
  * Building blocks of the workout screens. They reuse the nutrition design tokens
@@ -167,9 +168,9 @@ fun SetTableRow(modifier: Modifier = Modifier, number: @Composable () -> Unit, w
 fun SetTableHeader() {
     val style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     SetTableRow(Modifier.padding(vertical = 8.dp),
-        number = { Text(stringResource(R.string.workout_col_set), style = style) },
-        weight = { Text(stringResource(R.string.workout_col_weight), style = style) },
-        reps = { Text(stringResource(R.string.workout_col_reps), style = style) },
+        number = { Text(stringResource(Res.string.workout_col_set), style = style) },
+        weight = { Text(stringResource(Res.string.workout_col_weight), style = style) },
+        reps = { Text(stringResource(Res.string.workout_col_reps), style = style) },
         action = {})
 }
 
@@ -180,7 +181,7 @@ fun LoggedSetRow(number: Int, weight: String, reps: Int) {
         number = { Text("$number", color = MaterialTheme.colorScheme.onSurfaceVariant) },
         weight = { Text(weight, fontSize = 16.sp) },
         reps = { Text("$reps", fontSize = 16.sp) },
-        action = { Icon(Icons.Default.Check, stringResource(R.string.workout_set_logged), tint = MaterialTheme.colorScheme.primary) })
+        action = { Icon(Icons.Default.Check, stringResource(Res.string.workout_set_logged), tint = MaterialTheme.colorScheme.primary) })
 }
 
 /** A planned set that is not done yet, shown greyed out. */
@@ -191,7 +192,7 @@ fun PlannedSetRow(number: Int) {
         number = { Text("$number", color = muted) },
         weight = { Text("—", color = muted) },
         reps = { Text("—", color = muted) },
-        action = { Text(stringResource(R.string.workout_set_planned), color = muted, fontSize = 12.sp) })
+        action = { Text(stringResource(Res.string.workout_set_planned), color = muted, fontSize = 12.sp) })
 }
 
 /** The set being entered now: two fields and a button that logs it. */
@@ -200,14 +201,14 @@ fun CurrentSetRow(number: Int, weight: String, onWeight: (String) -> Unit, reps:
     repsPlaceholder: String?, canLog: Boolean, onLog: () -> Unit) {
     SetTableRow(Modifier.padding(vertical = 8.dp),
         number = { Text("$number", color = MaterialTheme.colorScheme.onSurfaceVariant) },
-        weight = { CompactNumberField(weight, onWeight, stringResource(R.string.workout_col_weight), decimal = true) },
-        reps = { CompactNumberField(reps, onReps, stringResource(R.string.workout_col_reps),
+        weight = { CompactNumberField(weight, onWeight, stringResource(Res.string.workout_col_weight), decimal = true) },
+        reps = { CompactNumberField(reps, onReps, stringResource(Res.string.workout_col_reps),
             placeholder = repsPlaceholder, highlighted = true) },
         action = {
             FilledIconButton(onClick = onLog, enabled = canLog, modifier = Modifier.size(44.dp), shape = ControlShape,
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary)) {
-                Icon(Icons.Default.Check, stringResource(R.string.workout_log_set, number))
+                Icon(Icons.Default.Check, stringResource(Res.string.workout_log_set, number))
             }
         })
 }

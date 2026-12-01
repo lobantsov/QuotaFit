@@ -1,11 +1,13 @@
 package com.quotafit.app.ui.viewmodels.workout
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.quotafit.app.R
 import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.model.PlannedExercise
 import com.quotafit.app.domain.model.WorkoutLimits
@@ -31,7 +33,7 @@ class NewWorkoutViewModel(
         private set
     var busy by mutableStateOf(false)
         private set
-    var error by mutableStateOf<Int?>(null)
+    var error by mutableStateOf<StringResource?>(null)
         private set
     val canStart get() = !busy && name.isNotBlank() && items.isNotEmpty()
 
@@ -43,7 +45,7 @@ class NewWorkoutViewModel(
                     .map { PlanItem(it.id, it.name, ExerciseCategory.from(it.category), workingWeight = it.workingWeight) }
                 items = items + added
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error }
+            } catch (_: Exception) { error = Res.string.storage_error }
         }
     }
 
@@ -68,7 +70,7 @@ class NewWorkoutViewModel(
                     .onSuccess(onStarted)
                     .onFailure { error = it.workoutMessageRes() }
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error
+            } catch (_: Exception) { error = Res.string.storage_error
             } finally { busy = false }
         }
     }

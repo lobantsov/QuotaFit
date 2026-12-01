@@ -70,4 +70,13 @@ class NutritionFormatTest {
         assertEquals(1, NutritionFormat.percent(0.6, 100.0))
         assertEquals(0, NutritionFormat.percent(10.0, 0.0))
     }
+
+    @Test
+    fun `fixed decimals replace printf precision in shared strings`() {
+        assertEquals("82,50", NutritionFormat.fixed(82.5, 2, uk))
+        assertEquals("1.5", NutritionFormat.fixed(1.45, 1, us))
+        assertEquals("+0,40", NutritionFormat.fixed(0.4, 2, uk, signed = true))
+        assertEquals("-1,25", NutritionFormat.fixed(-1.25, 2, uk, signed = true))
+        assertEquals("+0,00", NutritionFormat.fixed(0.0, 2, uk, signed = true))
+    }
 }

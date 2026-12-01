@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.workout
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.horizontalScroll
@@ -16,13 +18,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
@@ -52,15 +53,15 @@ fun ExercisePickerDialog(
                 if (deleteSelection.active) SelectionTopBar(deleteSelection.count, deleteSelection::clear,
                     viewModel::deleteSelectedExercises, enabled = !viewModel.busy)
                 else TopAppBar(
-                    title = { Text(stringResource(R.string.exercise_picker_title), style = MaterialTheme.typography.titleMedium) },
-                    navigationIcon = { IconButton(onClick = close) { Icon(Icons.Default.Close, stringResource(R.string.action_cancel)) } },
+                    title = { Text(stringResource(Res.string.exercise_picker_title), style = MaterialTheme.typography.titleMedium) },
+                    navigationIcon = { IconButton(onClick = close) { Icon(Icons.Default.Close, stringResource(Res.string.action_cancel)) } },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
                 )
             },
             bottomBar = {
                 if (!deleteSelection.active) BottomActionBar {
                     val picked = viewModel.selected - excludedIds
-                    NutritionButton(stringResource(R.string.exercise_add_selected, picked.size), {
+                    NutritionButton(stringResource(Res.string.exercise_add_selected, picked.size), {
                         onConfirm(picked.toList())
                         viewModel.clearSelection()
                     }, enabled = picked.isNotEmpty())
@@ -72,7 +73,7 @@ fun ExercisePickerDialog(
                     OutlinedTextField(
                         value = viewModel.query,
                         onValueChange = { viewModel.query = it },
-                        placeholder = { Text(stringResource(R.string.exercise_search)) },
+                        placeholder = { Text(stringResource(Res.string.exercise_search)) },
                         leadingIcon = { Icon(Icons.Default.Search, null) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
@@ -82,13 +83,13 @@ fun ExercisePickerDialog(
                     if (!creating) viewModel.error?.let {
                         Text(stringResource(it), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                     }
-                    if (exercises.isNotEmpty()) Text(stringResource(R.string.selection_hint), fontSize = 12.sp,
+                    if (exercises.isNotEmpty()) Text(stringResource(Res.string.selection_hint), fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp)) {
                     item {
                         if (exercises.isEmpty()) {
-                            Text(stringResource(R.string.exercise_picker_empty), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Text(stringResource(Res.string.exercise_picker_empty), color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 8.dp))
                         } else ListCard {
                             exercises.forEachIndexed { index, exercise ->
@@ -106,7 +107,7 @@ fun ExercisePickerDialog(
                     item {
                         TextButton(onClick = { viewModel.clearError(); creating = true },
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                            Text(stringResource(R.string.exercise_create_link), fontSize = 15.sp)
+                            Text(stringResource(Res.string.exercise_create_link), fontSize = 15.sp)
                         }
                     }
                 }
@@ -130,7 +131,7 @@ fun ExercisePickerDialog(
 private fun CategoryFilter(selected: ExerciseCategory?, onSelect: (ExerciseCategory?) -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(selected = selected == null, onClick = { onSelect(null) },
-            label = { Text(stringResource(R.string.exercise_filter_all)) })
+            label = { Text(stringResource(Res.string.exercise_filter_all)) })
         ExerciseCategory.entries.forEach { category ->
             FilterChip(selected = selected == category, onClick = { onSelect(category) },
                 label = { Text(stringResource(category.labelRes())) })
@@ -141,11 +142,11 @@ private fun CategoryFilter(selected: ExerciseCategory?, onSelect: (ExerciseCateg
 @Composable
 private fun ExerciseCheckRow(exercise: ExerciseEntity, added: Boolean, checked: Boolean, selecting: Boolean,
     marked: Boolean, clickModifier: Modifier, onToggle: () -> Unit) {
-    val subtitle = if (added) stringResource(R.string.exercise_already_added)
+    val subtitle = if (added) stringResource(Res.string.exercise_already_added)
     else listOfNotNull(
         stringResource(ExerciseCategory.from(exercise.category).labelRes()),
         stringResource(Equipment.from(exercise.equipment).labelRes()),
-        exercise.workingWeight?.let { stringResource(R.string.workout_weight_kg, formatWeight(it)) }
+        exercise.workingWeight?.let { stringResource(Res.string.workout_weight_kg, formatWeight(it)) }
     ).joinToString(" · ")
     Row(Modifier.fillMaxWidth().background(selectionTint(marked, Color.Transparent)).then(clickModifier)
         .padding(horizontal = 8.dp, vertical = 4.dp),

@@ -1,5 +1,8 @@
 package com.quotafit.app.ui.viewmodels.food
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.dao.MealLogDao
@@ -8,7 +11,6 @@ import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.data.local.entity.MealLogEntity
 import com.quotafit.app.data.local.entity.withProductSnapshot
 import androidx.compose.runtime.*
-import com.quotafit.app.R
 import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.utils.DateUtils
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,11 +31,11 @@ class AddFoodViewModel(
 
     var savingMeal by mutableStateOf(false)
         private set
-    var mealError by mutableStateOf<Int?>(null)
+    var mealError by mutableStateOf<StringResource?>(null)
         private set
-    var productDeleteError by mutableStateOf<Int?>(null)
+    var productDeleteError by mutableStateOf<StringResource?>(null)
         private set
-    var quickMacroError by mutableStateOf<Int?>(null)
+    var quickMacroError by mutableStateOf<StringResource?>(null)
         private set
     private var savingQuickMacros = false
 
@@ -99,9 +101,9 @@ class AddFoodViewModel(
                     if (productRepository.isProductInUse(product.id)) kept++
                     else productRepository.deleteProduct(product)
                 }
-                if (kept > 0) productDeleteError = R.string.selection_products_in_use
+                if (kept > 0) productDeleteError = Res.string.selection_products_in_use
             } catch (e: kotlinx.coroutines.CancellationException) { throw e
-            } catch (_: Exception) { productDeleteError = R.string.storage_error
+            } catch (_: Exception) { productDeleteError = Res.string.storage_error
             } finally { deletingSelection = false }
         }
     }
@@ -124,12 +126,12 @@ class AddFoodViewModel(
             try {
                 // Dish and recipe ingredients restrict deletion; check first instead of failing in SQLite.
                 if (productRepository.isProductInUse(product.id)) {
-                    productDeleteError = R.string.product_in_use_error
+                    productDeleteError = Res.string.product_in_use_error
                 } else {
                     productRepository.deleteProduct(product)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e
-            } catch (_: Exception) { productDeleteError = R.string.storage_error }
+            } catch (_: Exception) { productDeleteError = Res.string.storage_error }
         }
     }
 
@@ -210,7 +212,7 @@ class AddFoodViewModel(
             }
 
             if (!mealLogDao.replaceMealLogs(editingLogIds, logsToSave)) {
-                mealError = R.string.meal_stock_error
+                mealError = Res.string.meal_stock_error
                 return@launch
             }
             _selectedProducts.value = emptyMap()
@@ -219,7 +221,7 @@ class AddFoodViewModel(
             isLoaded = false
             onSaved()
           } catch (e: kotlinx.coroutines.CancellationException) { throw e
-          } catch (_: Exception) { mealError = R.string.storage_error
+          } catch (_: Exception) { mealError = Res.string.storage_error
           } finally { savingMeal = false }
         }
     }
@@ -240,7 +242,7 @@ class AddFoodViewModel(
     ) {
         val macros = listOf(cal, p, f, c)
         if (macros.any { !it.isFinite() || it < 0 } || macros.all { it == 0.0 }) {
-            quickMacroError = R.string.quick_macro_invalid
+            quickMacroError = Res.string.quick_macro_invalid
             return
         }
         if (savingQuickMacros) return
@@ -264,13 +266,13 @@ class AddFoodViewModel(
                         customCarbohydrates = c
                     )
                     if (updatedLog.timestamp > clock.now().toEpochMilliseconds()) {
-                        quickMacroError = R.string.quick_macro_invalid
+                        quickMacroError = Res.string.quick_macro_invalid
                         return@launch
                     }
                     mealLogDao.update(updatedLog)
                     savedTimestamp = updatedLog.timestamp
                 } else {
-                    quickMacroError = R.string.storage_error
+                    quickMacroError = Res.string.storage_error
                     return@launch
                 }
             } else {
@@ -287,7 +289,7 @@ class AddFoodViewModel(
                     customCarbohydrates = c
                 )
                 if (newLog.timestamp > clock.now().toEpochMilliseconds()) {
-                    quickMacroError = R.string.quick_macro_invalid
+                    quickMacroError = Res.string.quick_macro_invalid
                     return@launch
                 }
                 mealLogDao.insert(newLog)
@@ -295,7 +297,7 @@ class AddFoodViewModel(
             }
             onSaved(savedTimestamp)
           } catch (e: kotlinx.coroutines.CancellationException) { throw e
-          } catch (_: Exception) { quickMacroError = R.string.storage_error
+          } catch (_: Exception) { quickMacroError = Res.string.storage_error
           } finally { savingQuickMacros = false }
         }
     }

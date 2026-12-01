@@ -1,6 +1,7 @@
 package com.quotafit.app.ui.viewmodels.food
 
-import com.quotafit.app.R
+import com.quotafit.shared.resources.*
+
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.domain.model.Dish
 import com.quotafit.app.domain.repository.ProductRepository
@@ -65,7 +66,7 @@ class FoodSelectionDeleteTest {
         vm.deleteSelectedProducts(listOf(rice, oats))
         coVerify(exactly = 0) { products.deleteProduct(rice) }
         coVerify { products.deleteProduct(oats) }
-        assertEquals(R.string.selection_products_in_use, vm.productDeleteError)
+        assertEquals(Res.string.selection_products_in_use, vm.productDeleteError)
     }
 
     @Test
@@ -74,7 +75,7 @@ class FoodSelectionDeleteTest {
         coEvery { products.deleteProduct(rice) } throws IllegalStateException("constraint")
         vm.productSelection.onLongPress(1)
         vm.deleteSelectedProducts(listOf(rice))
-        assertEquals(R.string.storage_error, vm.productDeleteError)
+        assertEquals(Res.string.storage_error, vm.productDeleteError)
         assertFalse(vm.productSelection.active)
     }
 

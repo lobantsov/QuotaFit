@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.water
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,11 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitWeekCalendar
 import com.quotafit.app.ui.viewmodels.water.WaterHistoryItem
@@ -62,7 +63,7 @@ fun WaterMainScreen(
             TopAppBar(
                 title = {
                     Text(
-                        stringResource(id = R.string.water_tracking_title),
+                        stringResource(Res.string.water_tracking_title),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -115,7 +116,7 @@ fun WaterMainScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "$totalWater ${stringResource(id = R.string.ml_suffix)}",
+                        "$totalWater ${stringResource(Res.string.ml_suffix)}",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -135,12 +136,12 @@ fun WaterMainScreen(
                         modifier = Modifier
                             .padding(start = 8.dp)
                             .clip(RoundedCornerShape(8.dp))
-                            .clickable(onClickLabel = stringResource(R.string.water_goal_edit)) { editingGoal = true }
+                            .clickable(onClickLabel = stringResource(Res.string.water_goal_edit)) { editingGoal = true }
                             .padding(horizontal = 4.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "${stringResource(id = R.string.target_label)} $targetWater",
+                            "${stringResource(Res.string.target_label)} $targetWater",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -157,7 +158,7 @@ fun WaterMainScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                stringResource(id = R.string.water_history_title),
+                stringResource(Res.string.water_history_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(vertical = 8.dp)
@@ -171,7 +172,7 @@ fun WaterMainScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        stringResource(id = R.string.empty_water_log),
+                        stringResource(Res.string.empty_water_log),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -221,7 +222,7 @@ fun WaterHistoryItemRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    "${item.amountMl} ${stringResource(id = R.string.ml_suffix)}",
+                    "${item.amountMl} ${stringResource(Res.string.ml_suffix)}",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold
                 )

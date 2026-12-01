@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.food
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -10,12 +12,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
 import com.quotafit.app.ui.components.QuotaFitTextField
 import com.quotafit.app.ui.components.QuotaFitTimePicker
@@ -64,7 +65,7 @@ fun QuickAddMacroScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = stringResource(id = R.string.quick_add_title),
+                        text = stringResource(Res.string.quick_add_title),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -72,7 +73,7 @@ fun QuickAddMacroScreen(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(id = R.string.action_back)
+                            contentDescription = stringResource(Res.string.action_back)
                         )
                     }
                 },
@@ -93,7 +94,7 @@ fun QuickAddMacroScreen(
                         modifier = Modifier.padding(horizontal = 16.dp).padding(top = 12.dp))
                 }
                 QuotaFitPrimaryButton(
-                    text = stringResource(id = R.string.action_save),
+                    text = stringResource(Res.string.action_save),
                     onClick = {
                         val cal = (calories.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceIn(0.0, 50000.0)
                         val p = (protein.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceIn(0.0, 5000.0)
@@ -136,7 +137,7 @@ fun QuickAddMacroScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
-                text = stringResource(id = R.string.quick_add_subtitle),
+                text = stringResource(Res.string.quick_add_subtitle),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 15.sp,
                 modifier = Modifier
@@ -147,7 +148,7 @@ fun QuickAddMacroScreen(
             QuotaFitTextField(
                 value = calories,
                 onValueChange = { if (it.length <= 6) calories = it },
-                label = stringResource(id = R.string.target_calories_hint),
+                label = stringResource(Res.string.target_calories_hint),
                 keyboardType = KeyboardType.Decimal
             )
 
@@ -157,14 +158,14 @@ fun QuickAddMacroScreen(
                 QuotaFitTextField(
                     value = protein,
                     onValueChange = { if (it.length <= 5) protein = it },
-                    label = stringResource(id = R.string.target_protein_hint),
+                    label = stringResource(Res.string.target_protein_hint),
                     keyboardType = KeyboardType.Decimal,
                     modifier = Modifier.weight(1f)
                 )
                 QuotaFitTextField(
                     value = fats,
                     onValueChange = { if (it.length <= 5) fats = it },
-                    label = stringResource(id = R.string.target_fats_hint),
+                    label = stringResource(Res.string.target_fats_hint),
                     keyboardType = KeyboardType.Decimal,
                     modifier = Modifier.weight(1f)
                 )
@@ -175,7 +176,7 @@ fun QuickAddMacroScreen(
             QuotaFitTextField(
                 value = carbs,
                 onValueChange = { if (it.length <= 5) carbs = it },
-                label = stringResource(id = R.string.target_carbs_hint),
+                label = stringResource(Res.string.target_carbs_hint),
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier
                     .fillMaxWidth(0.5f)

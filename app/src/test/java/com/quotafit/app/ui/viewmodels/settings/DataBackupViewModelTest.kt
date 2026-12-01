@@ -1,8 +1,9 @@
 package com.quotafit.app.ui.viewmodels.settings
 
+import com.quotafit.shared.resources.*
+
 import android.app.Application
 import android.net.Uri
-import com.quotafit.app.R
 import com.quotafit.app.data.backup.BackupError
 import com.quotafit.app.data.backup.BackupException
 import com.quotafit.app.domain.repository.AppRestarter
@@ -40,7 +41,7 @@ class DataBackupViewModelTest {
     fun `export reports success`() = runTest {
         vm.export(uri)
         coVerify { repository.exportTo(file) }
-        assertEquals(R.string.backup_export_done, vm.message)
+        assertEquals(Res.string.backup_export_done, vm.message)
         assertFalse(vm.busy)
     }
 
@@ -48,7 +49,7 @@ class DataBackupViewModelTest {
     fun `export reports failure`() = runTest {
         coEvery { repository.exportTo(file) } throws IOException("disk")
         vm.export(uri)
-        assertEquals(R.string.backup_export_failed, vm.message)
+        assertEquals(Res.string.backup_export_failed, vm.message)
         assertFalse(vm.busy)
     }
 
@@ -75,7 +76,7 @@ class DataBackupViewModelTest {
         coEvery { repository.importFrom(file) } throws BackupException(BackupError.NEWER_VERSION)
         vm.requestImport(uri)
         vm.confirmImport()
-        assertEquals(R.string.backup_error_newer, vm.message)
+        assertEquals(Res.string.backup_error_newer, vm.message)
         verify(exactly = 0) { restarter.restart() }
         assertFalse(vm.busy)
     }

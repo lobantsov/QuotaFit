@@ -1,5 +1,11 @@
 package com.quotafit.app.ui.screens
 
+import kotlinx.coroutines.runBlocking
+
+import org.jetbrains.compose.resources.StringResource
+
+import com.quotafit.shared.resources.*
+
 import android.app.Application
 import android.graphics.Bitmap
 import java.io.File
@@ -7,7 +13,6 @@ import org.robolectric.annotation.GraphicsMode
 import com.quotafit.app.ui.theme.QuotaFitTheme
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.ui.screens.dashboard.DashboardScreen
 import com.quotafit.app.ui.screens.food.AddFoodScreen
@@ -37,7 +42,7 @@ import kotlinx.datetime.minus
 @Config(sdk = [28], application = Application::class, qualifiers = "uk-rUA-w360dp-h800dp")
 class NutritionDesignScreensTest {
     @get:Rule val compose = createComposeRule()
-    private fun text(id: Int) = RuntimeEnvironment.getApplication().getString(id)
+    private fun text(id: StringResource, vararg args: Any) = runBlocking { org.jetbrains.compose.resources.getString(id, *args) }
     private fun export(name: String) {
         compose.runOnIdle {
             val activity = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
@@ -72,15 +77,15 @@ class NutritionDesignScreensTest {
         compose.onNodeWithText("Б: 46,0г").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Ж: 14,0г").assertIsDisplayed()
         compose.onNodeWithText("В: 68,3г").assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.design_add_meal_record)).assertIsDisplayed().performClick()
+        compose.onNodeWithText(text(Res.string.design_add_meal_record)).assertIsDisplayed().performClick()
         assertEquals(DateUtils.getStartOfDay(date), addedDate)
         compose.onNodeWithText("14:30").performScrollTo().performClick()
         assertEquals(listOf(5L), edited)
         compose.onNodeWithText("14:30").performTouchInput { swipeLeft() }
         coVerify(exactly = 0) { vm.deleteMealGroups(any()) }
-        compose.onNodeWithContentDescription(text(R.string.action_delete)).performClick()
-        compose.onNodeWithText(text(R.string.delete_record_confirmation)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.action_cancel)).performClick()
+        compose.onNodeWithContentDescription(text(Res.string.action_delete)).performClick()
+        compose.onNodeWithText(text(Res.string.delete_record_confirmation)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.action_cancel)).performClick()
         coVerify(exactly = 0) { vm.deleteMealGroups(any()) }
         compose.onNodeWithTag("nutrition_week").performScrollTo().performTouchInput { swipeRight() }
         compose.waitForIdle()
@@ -116,21 +121,21 @@ class NutritionDesignScreensTest {
         export("add_food")
         compose.onNodeWithText("Куряче філе (грудка)").assertIsDisplayed().performClick()
         assertEquals(7L, selected)
-        compose.onNodeWithText(text(R.string.design_new_product)).performClick()
+        compose.onNodeWithText(text(Res.string.design_new_product)).performClick()
         assertTrue(created)
-        compose.onNodeWithText(text(R.string.btn_next)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.btn_next)).assertIsDisplayed()
         compose.runOnIdle {
             selected = -1L
             selectedProducts.value = emptyMap()
             existingIds.value = setOf(7L)
         }
-        compose.onNodeWithText(text(R.string.ingredient_already_added)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.ingredient_already_added)).assertIsDisplayed()
         compose.onNode(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.ToggleableState)).assertIsOn().assertIsNotEnabled()
         compose.onNodeWithText("Куряче філе (грудка)").performClick()
         assertEquals(-1L, selected)
         assertFalse(savedIngredients)
         compose.runOnIdle { ingredientMode.value = true }
-        compose.onNodeWithText(text(R.string.action_save)).assertIsDisplayed().performClick()
+        compose.onNodeWithText(text(Res.string.action_save)).assertIsDisplayed().performClick()
         assertTrue(savedIngredients)
     }
 
@@ -146,11 +151,11 @@ class NutritionDesignScreensTest {
         every { vm.error } returns null
         compose.setContent { QuotaFitTheme(themePreference = "Light") { EditTargetScreen({}, vm) } }
         export("edit_target")
-        compose.onNodeWithText(text(R.string.design_default_meal_time)).assertDoesNotExist()
-        val plus = RuntimeEnvironment.getApplication().getString(R.string.design_increase, text(R.string.design_calories))
+        compose.onNodeWithText(text(Res.string.design_default_meal_time)).assertDoesNotExist()
+        val plus = text(Res.string.design_increase, text(Res.string.design_calories))
         compose.onNodeWithContentDescription(plus).performScrollTo().performClick()
         verify { vm.step("calories", 50) }
-        compose.onNodeWithText(text(R.string.design_save_goals)).performClick()
+        compose.onNodeWithText(text(Res.string.design_save_goals)).performClick()
         verify { vm.save(any()) }
     }
 
@@ -179,12 +184,12 @@ class NutritionDesignScreensTest {
             DashboardScreen({}, { openedDate = it }, {}, {}, vm, weights)
         } }
         export("dashboard")
-        compose.onNodeWithContentDescription(text(R.string.design_previous_day)).assertDoesNotExist()
-        compose.onNodeWithText(text(R.string.design_day_calories)).assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription(text(Res.string.design_previous_day)).assertDoesNotExist()
+        compose.onNodeWithText(text(Res.string.design_day_calories)).assertIsDisplayed().performClick()
         val timestamp = DateUtils.getStartOfDay(date)
         assertEquals(timestamp, openedDate)
-        compose.onNodeWithText(text(R.string.design_quick_actions)).assertDoesNotExist()
-        compose.onNodeWithText(text(R.string.design_recent_meals)).assertDoesNotExist()
+        compose.onNodeWithText(text(Res.string.design_quick_actions)).assertDoesNotExist()
+        compose.onNodeWithText(text(Res.string.design_recent_meals)).assertDoesNotExist()
         compose.onNodeWithText("1450").assertIsDisplayed()
         compose.onNodeWithText("95,4").assertIsDisplayed()
         compose.onNodeWithText("/ 158,0").assertIsDisplayed()
@@ -212,7 +217,7 @@ class NutritionDesignScreensTest {
         compose.setContent { QuotaFitTheme(themePreference = "Light") {
             DashboardScreen({}, {}, {}, {}, vm, weights)
         } }
-        val label = RuntimeEnvironment.getApplication().getString(R.string.water_quick_add_description, 500)
+        val label = text(Res.string.water_quick_add_description, 500)
         val button = compose.onNodeWithContentDescription(label)
         button.performTouchInput {
             down(center)

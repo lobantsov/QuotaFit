@@ -1,12 +1,14 @@
 package com.quotafit.app.ui.viewmodels.workout
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import com.quotafit.app.domain.repository.WorkoutRepository
@@ -59,16 +61,16 @@ class WorkoutPlanViewModel(
 
     var busy by mutableStateOf(false)
         private set
-    var error by mutableStateOf<Int?>(null)
+    var error by mutableStateOf<StringResource?>(null)
         private set
 
     init {
         viewModelScope.launch {
             try {
                 _session.value = repository.getSessionById(sessionId)
-                if (_session.value == null) error = R.string.workout_error_not_found
+                if (_session.value == null) error = Res.string.workout_error_not_found
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error }
+            } catch (_: Exception) { error = Res.string.storage_error }
         }
     }
 
@@ -81,7 +83,7 @@ class WorkoutPlanViewModel(
                     addExercise(sessionId, id).onFailure { error = it.workoutMessageRes() }
                 }
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error }
+            } catch (_: Exception) { error = Res.string.storage_error }
         }
     }
 
@@ -97,7 +99,7 @@ class WorkoutPlanViewModel(
             try {
                 ids.forEach { repository.removeExerciseFromSession(it) }
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error }
+            } catch (_: Exception) { error = Res.string.storage_error }
         }
     }
 
@@ -109,7 +111,7 @@ class WorkoutPlanViewModel(
             try {
                 finishWorkout(sessionId).onSuccess { onFinished() }.onFailure { error = it.workoutMessageRes() }
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error
+            } catch (_: Exception) { error = Res.string.storage_error
             } finally { busy = false }
         }
     }

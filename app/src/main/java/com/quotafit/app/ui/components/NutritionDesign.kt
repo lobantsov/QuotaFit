@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.components
 
+import com.quotafit.shared.resources.*
+
 import com.quotafit.app.utils.decimalSeparator
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -20,12 +22,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.quotafit.app.R
 import com.quotafit.app.utils.NutritionFormat
 import java.util.Locale
 
@@ -89,13 +90,13 @@ fun NutritionTopBar(title: String, onBack: (() -> Unit)? = null, onProfile: (() 
             Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
         } },
         navigationIcon = { if (onBack != null) IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.action_back))
         } },
         actions = {
             actions()
             if (onProfile != null) FilledIconButton(onClick = onProfile,
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = NutritionColors.DeepGreen, contentColor = Color.White)) {
-                Icon(Icons.Default.PersonOutline, stringResource(R.string.settings_title), Modifier.size(22.dp))
+                Icon(Icons.Default.PersonOutline, stringResource(Res.string.settings_title), Modifier.size(22.dp))
             }
             Spacer(Modifier.width(8.dp))
         },
@@ -124,10 +125,10 @@ fun MacroPill(label: String, value: String, color: Color, modifier: Modifier = M
 @Composable
 fun MacroPills(protein: Double, fat: Double, carbs: Double) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        val grams = stringResource(R.string.nutrition_grams)
-        MacroPill(stringResource(R.string.macro_protein_short), "${macroText(protein)}$grams", NutritionColors.Protein)
-        MacroPill(stringResource(R.string.macro_fat_short), "${macroText(fat)}$grams", NutritionColors.Fat)
-        MacroPill(stringResource(R.string.macro_carb_short), "${macroText(carbs)}$grams", NutritionColors.Carbs)
+        val grams = stringResource(Res.string.nutrition_grams)
+        MacroPill(stringResource(Res.string.macro_protein_short), "${macroText(protein)}$grams", NutritionColors.Protein)
+        MacroPill(stringResource(Res.string.macro_fat_short), "${macroText(fat)}$grams", NutritionColors.Fat)
+        MacroPill(stringResource(Res.string.macro_carb_short), "${macroText(carbs)}$grams", NutritionColors.Carbs)
     }
 }
 

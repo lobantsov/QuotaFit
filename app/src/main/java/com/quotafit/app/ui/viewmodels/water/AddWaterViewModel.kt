@@ -1,5 +1,8 @@
 package com.quotafit.app.ui.viewmodels.water
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -32,7 +35,7 @@ class AddWaterViewModel(
     private var originalTimestamp: Long? = null
     var saving by mutableStateOf(false)
         private set
-    var error by mutableStateOf<Int?>(null)
+    var error by mutableStateOf<StringResource?>(null)
         private set
 
     fun onAmountChanged(amount: String) {
@@ -72,7 +75,7 @@ class AddWaterViewModel(
         if (picked.isEmpty()) return
         val left = volumes.filterNot { it in picked }
         if (left.isEmpty()) {
-            error = com.quotafit.app.R.string.selection_keep_one_volume
+            error = Res.string.selection_keep_one_volume
             return
         }
         error = null
@@ -84,7 +87,7 @@ class AddWaterViewModel(
                 prefsRepository.saveWaterVolumes(left)
                 prefsRepository.saveCurrentWaterIndex(newIndex)
             } catch (e: kotlinx.coroutines.CancellationException) { throw e
-            } catch (_: Exception) { error = com.quotafit.app.R.string.storage_error }
+            } catch (_: Exception) { error = Res.string.storage_error }
         }
     }
 
@@ -147,7 +150,7 @@ class AddWaterViewModel(
             }
             onSaved()
           } catch (e: kotlinx.coroutines.CancellationException) { throw e
-          } catch (_: Exception) { error = com.quotafit.app.R.string.storage_error
+          } catch (_: Exception) { error = Res.string.storage_error
           } finally { saving = false }
         }
     }

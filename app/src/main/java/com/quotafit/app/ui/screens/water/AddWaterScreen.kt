@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.water
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,12 +16,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.SelectionMark
 import com.quotafit.app.ui.components.SelectionTopBar
@@ -59,9 +60,9 @@ fun AddWaterScreen(
                 title = {
                     Text(
                         if (editingLogId == null || editingLogId == -1L)
-                            stringResource(id = R.string.add_water_title)
+                            stringResource(Res.string.add_water_title)
                         else
-                            stringResource(id = R.string.edit_water_title),
+                            stringResource(Res.string.edit_water_title),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -99,7 +100,7 @@ fun AddWaterScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        stringResource(id = R.string.water_amount_label),
+                        stringResource(Res.string.water_amount_label),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -119,7 +120,7 @@ fun AddWaterScreen(
                     onValueChange = { if (it.all { char -> char.isDigit() } && it.length <= 4) viewModel.onAmountChanged(it) },
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("0") },
-                    suffix = { Text(stringResource(id = R.string.ml_suffix)) },
+                    suffix = { Text(stringResource(Res.string.ml_suffix)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -132,7 +133,7 @@ fun AddWaterScreen(
 
                 val selectedAmount = customVolumes.getOrNull(currentQuickIndex) ?: -1
 
-                Text(stringResource(R.string.selection_hint), style = MaterialTheme.typography.bodySmall,
+                Text(stringResource(Res.string.selection_hint), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -156,7 +157,7 @@ fun AddWaterScreen(
 
             viewModel.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
             QuotaFitPrimaryButton(
-                text = stringResource(id = R.string.save_action),
+                text = stringResource(Res.string.save_action),
                 onClick = {
                     viewModel.saveWaterLog(selectedDateMillis, onSaved = onNavigateBack)
                 },
@@ -192,7 +193,7 @@ fun QuickAddChip(
         ) {
             if (selecting) SelectionMark(marked, Modifier.align(Alignment.CenterStart).padding(start = 10.dp), size = 20.dp)
             Text(
-                text = "$amount ${stringResource(id = R.string.ml_suffix)}",
+                text = "$amount ${stringResource(Res.string.ml_suffix)}",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                 color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,

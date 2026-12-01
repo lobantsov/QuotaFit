@@ -1,11 +1,13 @@
 package com.quotafit.app.ui.viewmodels.workout
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
@@ -37,7 +39,7 @@ class ExercisePickerViewModel(
         private set
     var busy by mutableStateOf(false)
         private set
-    var error by mutableStateOf<Int?>(null)
+    var error by mutableStateOf<StringResource?>(null)
         private set
 
     val exercises: StateFlow<List<ExerciseEntity>> = combine(
@@ -80,9 +82,9 @@ class ExercisePickerViewModel(
                     val exercise = repository.getExerciseById(id) ?: return@forEach
                     if (repository.deleteExercise(exercise)) selected = selected - id else kept++
                 }
-                if (kept > 0) error = R.string.selection_exercises_in_use
+                if (kept > 0) error = Res.string.selection_exercises_in_use
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error
+            } catch (_: Exception) { error = Res.string.storage_error
             } finally { busy = false }
         }
     }
@@ -98,7 +100,7 @@ class ExercisePickerViewModel(
                     .onSuccess { id -> selected = selected + id; onCreated() }
                     .onFailure { error = it.workoutMessageRes() }
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error
+            } catch (_: Exception) { error = Res.string.storage_error
             } finally { busy = false }
         }
     }

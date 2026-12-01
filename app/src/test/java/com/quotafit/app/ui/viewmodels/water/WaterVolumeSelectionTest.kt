@@ -1,6 +1,7 @@
 package com.quotafit.app.ui.viewmodels.water
 
-import com.quotafit.app.R
+import com.quotafit.shared.resources.*
+
 import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.utils.MainDispatcherRule
 import io.mockk.coVerify
@@ -57,6 +58,6 @@ class WaterVolumeSelectionTest {
         vm.volumeSelection.onTap(750)
         vm.removeSelectedVolumes(listOf(250, 500, 750), currentIndex = 0)
         coVerify(exactly = 0) { prefs.saveWaterVolumes(any()) }
-        assertEquals(R.string.selection_keep_one_volume, vm.error)
+        assertEquals(Res.string.selection_keep_one_volume, vm.error)
     }
 }

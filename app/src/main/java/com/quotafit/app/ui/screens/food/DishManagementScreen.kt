@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.food
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -8,11 +10,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.navigation.NavController
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitSlidingTabs
 import com.quotafit.app.ui.components.SelectionTopBar
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
@@ -59,7 +60,7 @@ fun DishManagementScreen(
             else if (remnantSelection.active) SelectionTopBar(remnantSelection.count, remnantSelection::clear,
                 { logDishPortionViewModel.deleteSelectedDishes(logDishPortionViewModel.availableDishes.value) })
             else TopAppBar(
-                title = { Text(stringResource(id = R.string.create_custom), fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Res.string.create_custom), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -77,9 +78,9 @@ fun DishManagementScreen(
                 pagerState = pagerState,
                 coroutineScope = coroutineScope,
                 titles = listOf(
-                    stringResource(id = R.string.tab_create_dish),
-                    stringResource(id = R.string.tab_recipes),
-                    stringResource(id = R.string.tab_remnants)
+                    stringResource(Res.string.tab_create_dish),
+                    stringResource(Res.string.tab_recipes),
+                    stringResource(Res.string.tab_remnants)
                 )
             )
 

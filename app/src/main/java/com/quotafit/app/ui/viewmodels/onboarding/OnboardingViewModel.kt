@@ -1,9 +1,11 @@
 package com.quotafit.app.ui.viewmodels.onboarding
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.UserEntity
 import com.quotafit.app.domain.repository.UserRepository
 import com.quotafit.app.utils.InputValues
@@ -19,7 +21,7 @@ class OnboardingViewModel(private val userRepository: UserRepository) : ViewMode
     var weightKg = MutableStateFlow("70")
     var activityLevel = MutableStateFlow("Medium")
     var goal = MutableStateFlow("Maintain")
-    var error by mutableStateOf<Int?>(null)
+    var error by mutableStateOf<StringResource?>(null)
         private set
     var saving by mutableStateOf(false)
         private set
@@ -30,7 +32,7 @@ class OnboardingViewModel(private val userRepository: UserRepository) : ViewMode
         val height = InputValues.positiveNumber(heightCm.value)
         val weight = InputValues.positiveNumber(weightKg.value)
         if (name.value.isBlank() || dob == null || height == null || height > 300 || weight == null || weight > 1000) {
-            error = R.string.profile_invalid
+            error = Res.string.profile_invalid
             return
         }
         val user = UserEntity(1, name.value.trim(), gender.value,
@@ -43,7 +45,7 @@ class OnboardingViewModel(private val userRepository: UserRepository) : ViewMode
                 userRepository.saveUser(user)
                 onFinished()
             } catch (e: CancellationException) { throw e
-            } catch (_: Exception) { error = R.string.storage_error
+            } catch (_: Exception) { error = Res.string.storage_error
             } finally { saving = false }
         }
     }

@@ -1,5 +1,8 @@
 package com.quotafit.app.ui.components
 
+import com.quotafit.shared.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -18,14 +21,13 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.quotafit.app.R
 import com.quotafit.app.ui.selection.MultiSelection
 
 /**
@@ -44,13 +46,13 @@ fun SelectionTopBar(
     var confirming by rememberSaveable { mutableStateOf(false) }
     BackHandler(onBack = onClose)
     TopAppBar(
-        title = { Text(stringResource(R.string.selection_count, count), style = MaterialTheme.typography.titleMedium) },
+        title = { Text(stringResource(Res.string.selection_count, count), style = MaterialTheme.typography.titleMedium) },
         navigationIcon = {
-            IconButton(onClick = onClose) { Icon(Icons.Default.Close, stringResource(R.string.selection_close)) }
+            IconButton(onClick = onClose) { Icon(Icons.Default.Close, stringResource(Res.string.selection_close)) }
         },
         actions = {
             IconButton(onClick = { confirming = true }, enabled = enabled && count > 0) {
-                Icon(Icons.Default.Delete, stringResource(R.string.selection_delete),
+                Icon(Icons.Default.Delete, stringResource(Res.string.selection_delete),
                     tint = if (enabled && count > 0) MaterialTheme.colorScheme.error else LocalContentColor.current)
             }
         },
@@ -59,15 +61,15 @@ fun SelectionTopBar(
     if (confirming) {
         AlertDialog(
             onDismissRequest = { confirming = false },
-            title = { Text(stringResource(R.string.action_delete)) },
-            text = { Text(confirmText ?: pluralStringResource(R.plurals.selection_delete_confirmation, count, count)) },
+            title = { Text(stringResource(Res.string.action_delete)) },
+            text = { Text(confirmText ?: pluralStringResource(Res.plurals.selection_delete_confirmation, count, count)) },
             confirmButton = {
                 TextButton(onClick = { confirming = false; onConfirmDelete() }) {
-                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { confirming = false }) { Text(stringResource(Res.string.action_cancel)) }
             }
         )
     }
@@ -86,8 +88,8 @@ fun <K> Modifier.selectionClickable(
 ): Modifier = composed {
     val haptics = LocalHapticFeedback.current
     val selected = selection.isSelected(key)
-    val selectedLabel = stringResource(R.string.selection_selected)
-    val idleLabel = stringResource(R.string.selection_not_selected)
+    val selectedLabel = stringResource(Res.string.selection_selected)
+    val idleLabel = stringResource(Res.string.selection_not_selected)
     val active = selection.active
     this
         .semantics {

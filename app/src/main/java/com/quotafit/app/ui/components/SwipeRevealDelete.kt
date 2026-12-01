@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.components
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.Orientation
@@ -15,13 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.quotafit.app.R
 import kotlin.math.roundToInt
 
 /** A bounded reveal gesture: dragging never deletes the record by itself. */
@@ -38,7 +39,7 @@ fun SwipeRevealDelete(
     val flingThreshold = with(LocalDensity.current) { 600.dp.toPx() }
     var offset by remember { mutableFloatStateOf(0f) }
     var dragging by remember { mutableStateOf(false) }
-    val label = stringResource(R.string.action_delete)
+    val label = stringResource(Res.string.action_delete)
 
     LaunchedEffect(revealed, dragging, enabled, distance) {
         if (!dragging) animate(offset, if (revealed && enabled) -distance else 0f,
@@ -91,13 +92,13 @@ fun ConfirmSwipeDelete(
     SwipeRevealDelete(revealed, onRevealedChange, { confirming = true }, modifier, content = content)
     if (confirming) AlertDialog(
         onDismissRequest = { confirming = false },
-        title = { Text(stringResource(R.string.action_delete)) },
-        text = { Text(stringResource(R.string.delete_record_confirmation)) },
+        title = { Text(stringResource(Res.string.action_delete)) },
+        text = { Text(stringResource(Res.string.delete_record_confirmation)) },
         confirmButton = { TextButton(onClick = {
             confirming = false
             onRevealedChange(false)
             onDelete()
-        }) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.action_cancel)) } }
+        }) { Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(Res.string.action_cancel)) } }
     )
 }

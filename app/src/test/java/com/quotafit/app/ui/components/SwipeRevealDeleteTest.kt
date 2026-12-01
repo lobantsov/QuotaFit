@@ -1,5 +1,9 @@
 package com.quotafit.app.ui.components
 
+import kotlinx.coroutines.runBlocking
+
+import com.quotafit.shared.resources.*
+
 import android.app.Application
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -9,7 +13,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
-import com.quotafit.app.R
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -37,7 +40,7 @@ class SwipeRevealDeleteTest {
                 }
             }
         }
-        val label = RuntimeEnvironment.getApplication().getString(R.string.action_delete)
+        val label = runBlocking { org.jetbrains.compose.resources.getString(Res.string.action_delete) }
         compose.onNodeWithContentDescription(label).assertDoesNotExist()
         compose.onNodeWithTag("row").performTouchInput { swipeLeft() }
         compose.onNodeWithContentDescription(label).assertIsDisplayed()

@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.workout
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -8,11 +10,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.viewmodels.workout.ExerciseSetsViewModel
 import com.quotafit.app.ui.viewmodels.workout.formatWeight
@@ -25,7 +26,7 @@ fun ExerciseSetsScreen(
     val state by viewModel.state.collectAsState()
     Scaffold(
         topBar = { NutritionTopBar(state?.exerciseName.orEmpty(), onBack = onBack) },
-        bottomBar = { BottomActionBar { NutritionButton(stringResource(R.string.done), onBack) } }
+        bottomBar = { BottomActionBar { NutritionButton(stringResource(Res.string.done), onBack) } }
     ) { padding ->
         val current = state ?: return@Scaffold
         Column(
@@ -33,11 +34,11 @@ fun ExerciseSetsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                StatBlock(stringResource(R.string.workout_done_label),
-                    stringResource(R.string.workout_done_value, current.sets.size, current.plannedSets))
+                StatBlock(stringResource(Res.string.workout_done_label),
+                    stringResource(Res.string.workout_done_value, current.sets.size, current.plannedSets))
                 current.lastTime?.let {
-                    StatBlock(stringResource(R.string.workout_last_time),
-                        stringResource(R.string.workout_set_value, formatWeight(it.weight), it.reps))
+                    StatBlock(stringResource(Res.string.workout_last_time),
+                        stringResource(Res.string.workout_set_value, formatWeight(it.weight), it.reps))
                 }
             }
             NutritionCard {
@@ -64,7 +65,7 @@ fun ExerciseSetsScreen(
                     TextButton(onClick = viewModel::addPlannedSet, contentPadding = PaddingValues(horizontal = 4.dp)) {
                         Icon(Icons.Default.Add, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.workout_add_set))
+                        Text(stringResource(Res.string.workout_add_set))
                     }
                 }
             }

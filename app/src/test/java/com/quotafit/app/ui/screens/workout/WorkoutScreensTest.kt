@@ -1,10 +1,15 @@
 package com.quotafit.app.ui.screens.workout
 
+import kotlinx.coroutines.runBlocking
+
+import org.jetbrains.compose.resources.StringResource
+
+import com.quotafit.shared.resources.*
+
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import com.quotafit.app.R
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
@@ -30,7 +35,7 @@ import java.io.File
 @Config(sdk = [28], application = Application::class, qualifiers = "uk-rUA-w390dp-h844dp")
 class WorkoutScreensTest {
     @get:Rule val compose = createComposeRule()
-    private fun text(id: Int, vararg args: Any) = RuntimeEnvironment.getApplication().getString(id, *args)
+    private fun text(id: StringResource, vararg args: Any) = runBlocking { org.jetbrains.compose.resources.getString(id, *args) }
 
     private fun export(name: String) {
         compose.runOnIdle {
@@ -58,11 +63,11 @@ class WorkoutScreensTest {
         export("1_new_workout")
 
         compose.onNodeWithText("Присід зі штангою").assertIsDisplayed()
-        compose.onNodeWithContentDescription(text(R.string.workout_more_sets, "Присід зі штангою")).performClick()
+        compose.onNodeWithContentDescription(text(Res.string.workout_more_sets, "Присід зі штангою")).performClick()
         verify { vm.changeSets(1, 1) }
-        compose.onNodeWithContentDescription(text(R.string.workout_remove_exercise, "Румунська тяга")).performClick()
+        compose.onNodeWithContentDescription(text(Res.string.workout_remove_exercise, "Румунська тяга")).performClick()
         verify { vm.remove(2) }
-        compose.onNodeWithText(text(R.string.workout_start)).performClick()
+        compose.onNodeWithText(text(Res.string.workout_start)).performClick()
         verify { vm.start(any()) }
     }
 
@@ -84,10 +89,10 @@ class WorkoutScreensTest {
         } }
         export("2_exercise_picker")
 
-        compose.onNodeWithText(text(R.string.exercise_already_added)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.exercise_already_added)).assertIsDisplayed()
         compose.onNodeWithText("Жим лежачи").performClick()
         verify { vm.toggle(5) }
-        compose.onNodeWithText(text(R.string.exercise_add_selected, 1)).performClick()
+        compose.onNodeWithText(text(Res.string.exercise_add_selected, 1)).performClick()
         assertEquals(listOf(4L), confirmed)
     }
 
@@ -106,14 +111,14 @@ class WorkoutScreensTest {
         compose.setContent { QuotaFitTheme(themePreference = "Light") { WorkoutPlanScreen({}, { opened = it }, {}, vm) } }
         export("3_workout_plan")
 
-        compose.onNodeWithText(text(R.string.workout_progress_total, 6, 11)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.workout_progress_short, 2, 4)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.workout_not_started)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.workout_progress_total, 6, 11)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.workout_progress_short, 2, 4)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.workout_not_started)).assertIsDisplayed()
         compose.onNodeWithText("Присід зі штангою").performClick()
         assertEquals(11L, opened)
-        compose.onNodeWithText(text(R.string.workout_finish)).performClick()
-        compose.onNodeWithText(text(R.string.workout_finish_confirm_title)).assertIsDisplayed()
-        compose.onAllNodesWithText(text(R.string.workout_finish)).onLast().performClick()
+        compose.onNodeWithText(text(Res.string.workout_finish)).performClick()
+        compose.onNodeWithText(text(Res.string.workout_finish_confirm_title)).assertIsDisplayed()
+        compose.onAllNodesWithText(text(Res.string.workout_finish)).onLast().performClick()
         verify { vm.finish(any()) }
     }
 
@@ -130,13 +135,13 @@ class WorkoutScreensTest {
         compose.setContent { QuotaFitTheme(themePreference = "Light") { ExerciseSetsScreen({}, vm) } }
         export("4_exercise_sets")
 
-        compose.onNodeWithText(text(R.string.workout_done_value, 2, 4)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.workout_set_value, "75", 6)).assertIsDisplayed()
-        compose.onAllNodesWithContentDescription(text(R.string.workout_set_logged)).assertCountEquals(2)
-        compose.onNodeWithText(text(R.string.workout_set_planned)).assertIsDisplayed()
-        compose.onNodeWithContentDescription(text(R.string.workout_log_set, 3)).performClick()
+        compose.onNodeWithText(text(Res.string.workout_done_value, 2, 4)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.workout_set_value, "75", 6)).assertIsDisplayed()
+        compose.onAllNodesWithContentDescription(text(Res.string.workout_set_logged)).assertCountEquals(2)
+        compose.onNodeWithText(text(Res.string.workout_set_planned)).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(Res.string.workout_log_set, 3)).performClick()
         verify { vm.logSet() }
-        compose.onNodeWithText(text(R.string.workout_add_set)).performClick()
+        compose.onNodeWithText(text(Res.string.workout_add_set)).performClick()
         verify { vm.addPlannedSet() }
     }
 }

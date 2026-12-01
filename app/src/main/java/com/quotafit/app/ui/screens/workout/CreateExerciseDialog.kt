@@ -1,15 +1,18 @@
 package com.quotafit.app.ui.screens.workout
 
+import org.jetbrains.compose.resources.StringResource
+
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.quotafit.app.R
 import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.ui.components.CompactNumberField
@@ -20,7 +23,7 @@ import com.quotafit.app.ui.viewmodels.workout.parseWeight
 @Composable
 fun CreateExerciseDialog(
     busy: Boolean,
-    error: Int?,
+    error: StringResource?,
     initialCategory: ExerciseCategory,
     onDismiss: () -> Unit,
     onCreate: (String, ExerciseCategory, Equipment, Double?) -> Unit
@@ -31,21 +34,21 @@ fun CreateExerciseDialog(
     var workingWeight by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.exercise_create_title)) },
+        title = { Text(stringResource(Res.string.exercise_create_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.exercise_name_label)) },
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(Res.string.exercise_name_label)) },
                     singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
                 CompactNumberField(workingWeight, { workingWeight = it },
-                    stringResource(R.string.exercise_working_weight_label), Modifier.fillMaxWidth(),
-                    placeholder = stringResource(R.string.exercise_working_weight_label), decimal = true)
-                Text(stringResource(R.string.exercise_category_label), fontSize = 13.sp)
+                    stringResource(Res.string.exercise_working_weight_label), Modifier.fillMaxWidth(),
+                    placeholder = stringResource(Res.string.exercise_working_weight_label), decimal = true)
+                Text(stringResource(Res.string.exercise_category_label), fontSize = 13.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ExerciseCategory.entries.forEach {
                         FilterChip(selected = category == it, onClick = { category = it }, label = { Text(stringResource(it.labelRes())) })
                     }
                 }
-                Text(stringResource(R.string.exercise_equipment_label), fontSize = 13.sp)
+                Text(stringResource(Res.string.exercise_equipment_label), fontSize = 13.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Equipment.entries.forEach {
                         FilterChip(selected = equipment == it, onClick = { equipment = it }, label = { Text(stringResource(it.labelRes())) })
@@ -57,9 +60,9 @@ fun CreateExerciseDialog(
         confirmButton = {
             TextButton(onClick = { onCreate(name, category, equipment, parseWeight(workingWeight)) },
                 enabled = !busy && name.isNotBlank()) {
-                Text(stringResource(R.string.exercise_create_action))
+                Text(stringResource(Res.string.exercise_create_action))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } }
     )
 }

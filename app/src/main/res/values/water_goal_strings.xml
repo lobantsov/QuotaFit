@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="water_goal_title">Ціль по воді</string>
-    <string name="water_goal_field">Мл на день</string>
-    <string name="water_goal_edit">Змінити ціль по воді</string>
-    <string name="water_goal_invalid">Вкажіть ціль цілим числом від 250 до 10000 мл.</string>
-</resources>

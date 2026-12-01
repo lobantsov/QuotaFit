@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.onboarding
 
+import com.quotafit.shared.resources.*
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.rememberScrollState
@@ -14,11 +16,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitTextField
 import com.quotafit.app.ui.viewmodels.onboarding.OnboardingViewModel
 
@@ -60,28 +61,28 @@ fun OnboardingScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(id = R.string.action_back),
+                        contentDescription = stringResource(Res.string.action_back),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }
 
             Text(
-                text = stringResource(id = R.string.onboarding_step, currentStep, 5),
+                text = stringResource(Res.string.onboarding_step, currentStep, 5),
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.titleMedium
             )
         }
 
         val titleRes = when (currentStep) {
-            1 -> R.string.onboarding_title_1
-            2 -> R.string.settings_gender_label
-            3 -> R.string.onboarding_title_2
-            4 -> R.string.settings_activity_level_label
-            else -> R.string.onboarding_title_3
+            1 -> Res.string.onboarding_title_1
+            2 -> Res.string.settings_gender_label
+            3 -> Res.string.onboarding_title_2
+            4 -> Res.string.settings_activity_level_label
+            else -> Res.string.onboarding_title_3
         }
         Text(
-            text = stringResource(id = titleRes),
+            text = stringResource(titleRes),
             color = MaterialTheme.colorScheme.onBackground,
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(bottom = 32.dp)
@@ -94,7 +95,7 @@ fun OnboardingScreen(
                     OutlinedTextField(
                         value = name,
                         onValueChange = { viewModel.name.value = it },
-                        label = { Text(stringResource(id = R.string.onboarding_name_hint)) },
+                        label = { Text(stringResource(Res.string.onboarding_name_hint)) },
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -108,12 +109,12 @@ fun OnboardingScreen(
                 2 -> {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         GoalButton(
-                            text = stringResource(id = R.string.gender_male),
+                            text = stringResource(Res.string.gender_male),
                             isSelected = gender == "Male",
                             onClick = { viewModel.gender.value = "Male" }
                         )
                         GoalButton(
-                            text = stringResource(id = R.string.gender_female),
+                            text = stringResource(Res.string.gender_female),
                             isSelected = gender == "Female",
                             onClick = { viewModel.gender.value = "Female" }
                         )
@@ -127,14 +128,14 @@ fun OnboardingScreen(
                         QuotaFitTextField(
                             value = height,
                             onValueChange = { viewModel.heightCm.value = it },
-                            label = stringResource(id = R.string.onboarding_height_label),
+                            label = stringResource(Res.string.onboarding_height_label),
                             keyboardType = KeyboardType.Decimal,
                             modifier = Modifier.weight(1f)
                         )
                         QuotaFitTextField(
                             value = weight,
                             onValueChange = { viewModel.weightKg.value = it },
-                            label = stringResource(id = R.string.onboarding_weight_label),
+                            label = stringResource(Res.string.onboarding_weight_label),
                             keyboardType = KeyboardType.Decimal,
                             modifier = Modifier.weight(1f)
                         )
@@ -143,17 +144,17 @@ fun OnboardingScreen(
                 4 -> {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         GoalButton(
-                            text = stringResource(id = R.string.activity_low),
+                            text = stringResource(Res.string.activity_low),
                             isSelected = activityLevel == "Low",
                             onClick = { viewModel.activityLevel.value = "Low" }
                         )
                         GoalButton(
-                            text = stringResource(id = R.string.activity_medium),
+                            text = stringResource(Res.string.activity_medium),
                             isSelected = activityLevel == "Medium",
                             onClick = { viewModel.activityLevel.value = "Medium" }
                         )
                         GoalButton(
-                            text = stringResource(id = R.string.activity_high),
+                            text = stringResource(Res.string.activity_high),
                             isSelected = activityLevel == "High",
                             onClick = { viewModel.activityLevel.value = "High" }
                         )
@@ -162,17 +163,17 @@ fun OnboardingScreen(
                 5 -> {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         GoalButton(
-                            text = stringResource(id = R.string.goal_lose),
+                            text = stringResource(Res.string.goal_lose),
                             isSelected = selectedGoal == "LoseWeight",
                             onClick = { viewModel.goal.value = "LoseWeight" }
                         )
                         GoalButton(
-                            text = stringResource(id = R.string.goal_maintain),
+                            text = stringResource(Res.string.goal_maintain),
                             isSelected = selectedGoal == "Maintain",
                             onClick = { viewModel.goal.value = "Maintain" }
                         )
                         GoalButton(
-                            text = stringResource(id = R.string.goal_gain),
+                            text = stringResource(Res.string.goal_gain),
                             isSelected = selectedGoal == "GainMuscle",
                             onClick = { viewModel.goal.value = "GainMuscle" }
                         )
@@ -202,7 +203,7 @@ fun OnboardingScreen(
                 .padding(bottom = 16.dp)
         ) {
             Text(
-                text = stringResource(id = if (currentStep < 5) R.string.btn_next else R.string.btn_start),
+                text = stringResource(if (currentStep < 5) Res.string.btn_next else Res.string.btn_start),
                 color = MaterialTheme.colorScheme.onPrimary,
                 style = MaterialTheme.typography.titleMedium
             )

@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.food
 
+import com.quotafit.shared.resources.*
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -9,12 +11,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
 import com.quotafit.app.ui.components.QuotaFitTextField
@@ -43,7 +44,7 @@ fun CreateFoodScreen(
                         text = if (viewModel.isEditMode) {
                             "Редагувати продукт"
                         } else {
-                            stringResource(id = R.string.create_food_title)
+                            stringResource(Res.string.create_food_title)
                         },
                         fontWeight = FontWeight.Bold
                     )
@@ -52,7 +53,7 @@ fun CreateFoodScreen(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(id = R.string.action_back)
+                            contentDescription = stringResource(Res.string.action_back)
                         )
                     }
                 },
@@ -82,7 +83,7 @@ fun CreateFoodScreen(
                     QuotaFitTextField(
                         value = viewModel.foodName,
                         onValueChange = { viewModel.foodName = it },
-                        label = stringResource(id = R.string.food_name_hint),
+                        label = stringResource(Res.string.food_name_hint),
                         keyboardType = KeyboardType.Text
                     )
 
@@ -91,7 +92,7 @@ fun CreateFoodScreen(
                     QuotaFitTextField(
                         value = viewModel.calories,
                         onValueChange = { viewModel.calories = it },
-                        label = stringResource(id = R.string.food_calories_hint),
+                        label = stringResource(Res.string.food_calories_hint),
                         keyboardType = KeyboardType.Decimal
                     )
 
@@ -100,7 +101,7 @@ fun CreateFoodScreen(
                     QuotaFitTextField(
                         value = viewModel.protein,
                         onValueChange = { viewModel.protein = it },
-                        label = stringResource(id = R.string.food_protein_hint),
+                        label = stringResource(Res.string.food_protein_hint),
                         keyboardType = KeyboardType.Decimal
                     )
 
@@ -109,7 +110,7 @@ fun CreateFoodScreen(
                     QuotaFitTextField(
                         value = viewModel.fats,
                         onValueChange = { viewModel.fats = it },
-                        label = stringResource(id = R.string.food_fats_hint),
+                        label = stringResource(Res.string.food_fats_hint),
                         keyboardType = KeyboardType.Decimal
                     )
 
@@ -118,14 +119,14 @@ fun CreateFoodScreen(
                     QuotaFitTextField(
                         value = viewModel.carbs,
                         onValueChange = { viewModel.carbs = it },
-                        label = stringResource(id = R.string.food_carbs_hint),
+                        label = stringResource(Res.string.food_carbs_hint),
                         keyboardType = KeyboardType.Decimal
                     )
                 }
             }
 
             QuotaFitPrimaryButton(
-                text = stringResource(id = R.string.action_save),
+                text = stringResource(Res.string.action_save),
                 enabled = viewModel.foodName.isNotBlank(),
                 onClick = { viewModel.saveProduct() },
                 modifier = Modifier.padding(vertical = 24.dp)
