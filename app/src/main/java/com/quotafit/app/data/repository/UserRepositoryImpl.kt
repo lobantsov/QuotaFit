@@ -4,10 +4,13 @@ import com.quotafit.app.data.local.dao.UserDao
 import com.quotafit.app.data.local.entity.UserEntity
 import com.quotafit.app.domain.repository.UserRepository
 import kotlinx.coroutines.flow.Flow
-import java.util.Calendar
+import com.quotafit.app.domain.model.ageInYears
+import com.quotafit.app.utils.DateUtils
+import kotlin.time.Clock
 
 class UserRepositoryImpl(
-    private val userDao: UserDao
+    private val userDao: UserDao,
+    private val clock: Clock = Clock.System
 ) : UserRepository {
     override fun getUser(): Flow<UserEntity?> {
         return userDao.getUser()
@@ -18,15 +21,7 @@ class UserRepositoryImpl(
     }
 
     override fun calculateDailyCalories(user: UserEntity): Int {
-        val dob = Calendar.getInstance().apply { timeInMillis = user.birthDateTimestamp }
-        val today = Calendar.getInstance()
-        var age = today.get(Calendar.YEAR) - dob.get(Calendar.YEAR)
-        
-        val todayMonth = today.get(Calendar.MONTH)
-        val dobMonth = dob.get(Calendar.MONTH)
-        if (todayMonth < dobMonth || (todayMonth == dobMonth && today.get(Calendar.DAY_OF_MONTH) < dob.get(Calendar.DAY_OF_MONTH))) {
-            age--
-        }
+        val age = ageInYears(DateUtils.toLocalDate(user.birthDateTimestamp), DateUtils.today(clock))
 
         val bmr = if (user.gender == "Male") {
             (10 * user.currentWeightKg) + (6.25 * user.heightCm) - (5 * age) + 5

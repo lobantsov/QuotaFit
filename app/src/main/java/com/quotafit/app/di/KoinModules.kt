@@ -65,7 +65,7 @@ val databaseModule = module {
 }
 
 val repositoryModule = module {
-    single<UserRepository> { UserRepositoryImpl(get()) }
+    single<UserRepository> { UserRepositoryImpl(get(), get()) }
     single<WaterRepository> { WaterRepositoryImpl(get()) }
     single<ProductRepository> { ProductRepositoryImpl(get()) }
     single<DishRepository> { DishRepositoryImpl(get(), get(), get()) }

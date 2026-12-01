@@ -9,7 +9,6 @@ import com.quotafit.app.domain.repository.WaterRepository
 import com.quotafit.app.utils.DateUtils
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import java.util.Calendar
 
 class AddWaterViewModel(
     private val waterRepository: WaterRepository,
@@ -134,15 +133,8 @@ class AddWaterViewModel(
             val hour = timeParts.getOrNull(0)?.toIntOrNull() ?: 0
             val minute = timeParts.getOrNull(1)?.toIntOrNull() ?: 0
 
-            val calendar = Calendar.getInstance().apply {
-                timeInMillis = originalTimestamp ?: selectedDateMillis
-                set(Calendar.HOUR_OF_DAY, hour)
-                set(Calendar.MINUTE, minute)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
-            }
-
-            val timestamp = calendar.timeInMillis
+            val day = DateUtils.toLocalDate(originalTimestamp ?: selectedDateMillis)
+            val timestamp = DateUtils.atTime(day, hour, minute)
 
             if (editingLogId != null) {
                 waterRepository.updateWaterLog(

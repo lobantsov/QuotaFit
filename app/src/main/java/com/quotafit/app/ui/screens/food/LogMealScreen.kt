@@ -24,8 +24,6 @@ import com.quotafit.app.ui.components.macroText
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
 import com.quotafit.app.ui.components.QuotaFitTimePicker
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
-import java.util.Calendar
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,15 +42,7 @@ fun LogMealScreen(
 
     var mealTime by remember {
         mutableStateOf(
-            initialTime ?: run {
-                val now = Calendar.getInstance()
-                String.format(
-                    Locale.US,
-                    "%02d:%02d",
-                    now.get(Calendar.HOUR_OF_DAY),
-                    now.get(Calendar.MINUTE)
-                )
-            }
+            initialTime ?: com.quotafit.app.utils.DateUtils.formatTime(kotlin.time.Clock.System.now().toEpochMilliseconds())
         )
     }
 

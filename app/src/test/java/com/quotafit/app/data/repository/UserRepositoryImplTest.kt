@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import java.util.Calendar
 
 class UserRepositoryImplTest {
 
@@ -59,11 +58,10 @@ class UserRepositoryImplTest {
 
     @Test
     fun `calculateDailyCalories should calculate correctly for male medium maintain`() {
-        val today = Calendar.getInstance()
-        val dob = Calendar.getInstance().apply {
-            set(Calendar.YEAR, today.get(Calendar.YEAR) - 30) // 30 years old
-        }
-        val user = UserEntity(1, "John", "Male", dob.timeInMillis, 180.0f, 80.0f, "Medium", "Maintain")
+        val birth = com.quotafit.app.utils.DateUtils.getStartOfDay(kotlinx.datetime.LocalDate(1996, 6, 15))
+        val clock = com.quotafit.app.utils.FixedClock(com.quotafit.app.utils.InputValues.timestamp("15.06.2026", "12:00")!!)
+        userRepository = UserRepositoryImpl(userDao, clock)
+        val user = UserEntity(1, "John", "Male", birth, 180.0f, 80.0f, "Medium", "Maintain")
         
         // bmr = (10 * 80) + (6.25 * 180) - (5 * 30) + 5 = 800 + 1125 - 150 + 5 = 1780
         // tdee = 1780 * 1.55 = 2759
@@ -71,5 +69,14 @@ class UserRepositoryImplTest {
         val calories = userRepository.calculateDailyCalories(user)
         
         assertEquals(2759, calories)
+    }
+
+    @Test
+    fun `age for calories comes from the clock`() {
+        val birth = com.quotafit.app.utils.DateUtils.getStartOfDay(kotlinx.datetime.LocalDate(1996, 6, 15))
+        val user = UserEntity(1, "John", "Male", birth, 180.0f, 80.0f, "Medium", "Maintain")
+        val dayBefore = com.quotafit.app.utils.FixedClock(com.quotafit.app.utils.InputValues.timestamp("14.06.2026", "23:59")!!)
+        // 29 years: bmr = 1785, tdee = 1785 * 1.55 = 2766.75
+        assertEquals(2766, UserRepositoryImpl(userDao, dayBefore).calculateDailyCalories(user))
     }
 }
