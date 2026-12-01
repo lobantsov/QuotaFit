@@ -13,7 +13,7 @@
     <string name="workout_more_sets">More sets: %1$s</string>
     <string name="workout_finish">Finish workout</string>
     <string name="workout_finish_confirm_title">Finish workout?</string>
-    <string name="workout_finish_confirm_text">Done %1$d of %2$d sets. You can\'t add sets after finishing.</string>
+    <string name="workout_finish_confirm_text">Done %1$d of %2$d sets. You can't add sets after finishing.</string>
     <string name="workout_progress_total">Done %1$d of %2$d sets</string>
     <string name="workout_progress_short">%1$d of %2$d</string>
     <string name="workout_last_set">Latest: %1$s kg × %2$d</string>

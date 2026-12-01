@@ -14,7 +14,7 @@
     </plurals>
     <string name="selection_products_in_use">Продукти, які використовуються у стравах чи рецептах, не видалено. Спочатку приберіть їх звідти.</string>
     <string name="selection_exercises_in_use">Вправи, які вже є в тренуваннях, не видалено.</string>
-    <string name="selection_keep_one_volume">Залиште хоча б один об\'єм для швидкого додавання.</string>
+    <string name="selection_keep_one_volume">Залиште хоча б один об'єм для швидкого додавання.</string>
     <string name="selection_remove_from_workout">Прибрати вибрані вправи з тренування разом із записаними підходами?</string>
     <string name="action_edit">Редагувати</string>
 </resources>

@@ -11,7 +11,7 @@
     <string name="btn_start">Start</string>
 
     <string name="onboarding_step">Step %1$d of %2$d</string>
-    <string name="onboarding_title_1">Let\'s get to know you</string>
+    <string name="onboarding_title_1">Let's get to know you</string>
     <string name="onboarding_title_2">Your parameters</string>
     <string name="onboarding_title_3">What is your main goal?</string>
     <string name="onboarding_name_hint">What should we call you?</string>
@@ -141,7 +141,7 @@
     <string name="water_quick_add_description">Add %1$d ml. Swipe up or down to change the volume</string>
     <string name="water_volume_larger">Larger volume</string>
     <string name="water_volume_smaller">Smaller volume</string>
-    <string name="empty_water_log">You haven\'t drank water today</string>
+    <string name="empty_water_log">You haven't drank water today</string>
     <string name="ml_suffix">ml</string>
     <string name="save_action">Save</string>
 

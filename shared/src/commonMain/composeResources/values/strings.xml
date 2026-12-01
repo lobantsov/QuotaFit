@@ -22,7 +22,7 @@
     <string name="settings_personal_data">Особисті дані</string>
     <string name="settings_basic_info_title">Основна інформація</string>
     <string name="settings_physical_params_title">Фізичні параметри та цілі</string>
-    <string name="settings_name_label">Ім\'я</string>
+    <string name="settings_name_label">Ім'я</string>
     <string name="settings_gender_label">Стать</string>
     <string name="settings_height_label">Зріст (см)</string>
     <string name="settings_weight_label">Вага (кг)</string>
@@ -145,7 +145,7 @@
     <string name="ml_suffix">мл</string>
     <string name="save_action">Зберегти</string>
 
-    <string name="delete_volume_title">Видалити об\'єм?</string>
+    <string name="delete_volume_title">Видалити об'єм?</string>
     <string name="delete_volume_message">Ви впевнені, що хочете видалити %1$d мл зі списку швидкого додавання?</string>
     <string name="create_custom">Створити страву</string>
     <string name="tab_create_dish">Створення</string>
