@@ -2,7 +2,6 @@ package com.quotafit.app.ui.screens.food
 
 import com.quotafit.shared.resources.*
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -28,7 +27,6 @@ import com.quotafit.app.utils.DateUtils
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,7 +64,7 @@ fun FoodDetailScreen(
                         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Default.CalendarToday, null, Modifier.size(18.dp), tint = NutritionColors.DeepGreen)
-                            Text(DateFormatting.dayMonthWeekday(selectedDate, Locale.getDefault()), fontWeight = FontWeight.SemiBold)
+                            Text(DateFormatting.dayMonthWeekday(selectedDate), fontWeight = FontWeight.SemiBold)
                             Icon(Icons.Default.ExpandMore, null, Modifier.size(18.dp))
                         }
                     }
@@ -186,7 +184,7 @@ private fun NutritionWeek(selected: LocalDate, hasEntries: Boolean, onDate: (Loc
                 shadowElevation = if (active) 2.dp else 0.dp, modifier = Modifier.weight(1f)) {
                 Column(Modifier.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(DateFormatting.shortWeekday(date, Locale.getDefault()), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 1)
+                    Text(DateFormatting.shortWeekday(date), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 1)
                     Text("${date.day}", fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
                     Text(if (active && hasEntries) "•" else " ", fontSize = 14.sp, lineHeight = 18.sp)
                 }

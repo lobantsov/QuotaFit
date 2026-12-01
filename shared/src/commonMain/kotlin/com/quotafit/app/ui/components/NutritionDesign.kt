@@ -2,7 +2,6 @@ package com.quotafit.app.ui.components
 
 import com.quotafit.shared.resources.*
 
-import com.quotafit.app.utils.decimalSeparator
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
@@ -14,7 +13,6 @@ import androidx.compose.material.icons.filled.PersonOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -28,7 +26,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quotafit.app.utils.NutritionFormat
-import java.util.Locale
 
 object NutritionColors {
     val Emerald = Color(0xFF10B981)
@@ -42,15 +39,15 @@ object NutritionColors {
 
 fun nutritionPercent(value: Double, target: Double): Int = NutritionFormat.percent(value, target)
 
-/** Locale of the current UI configuration, used for decimal separators. */
+/** Decimal separator of the current UI language. */
 @Composable
 @ReadOnlyComposable
-fun currentLocale(): Locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+expect fun currentDecimalSeparator(): Char
 
 /** Protein, fat or carbs for display: one decimal ("12,3"). */
 @Composable
 @ReadOnlyComposable
-fun macroText(grams: Double): String = NutritionFormat.macro(grams, currentLocale().decimalSeparator)
+fun macroText(grams: Double): String = NutritionFormat.macro(grams, currentDecimalSeparator())
 
 /** Energy for display: whole kilocalories. */
 fun kcalText(value: Double): String = NutritionFormat.kcal(value)

@@ -26,7 +26,9 @@ import com.quotafit.app.ui.viewmodels.settings.SettingsViewModel
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
-    viewModel: SettingsViewModel = koinViewModel()
+    viewModel: SettingsViewModel = koinViewModel(),
+    /** Platform part of the data card (backup and import on Android). */
+    dataSection: @Composable () -> Unit = {}
 ) {
     val user by viewModel.user.collectAsState()
 
@@ -256,7 +258,7 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                DataBackupSettings()
+                dataSection()
 
                 Spacer(modifier = Modifier.height(16.dp))
             }

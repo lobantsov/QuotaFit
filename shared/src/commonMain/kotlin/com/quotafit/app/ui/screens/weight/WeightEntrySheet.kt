@@ -27,12 +27,11 @@ import com.quotafit.app.domain.model.BodyMeasure
 import com.quotafit.app.ui.viewmodels.weight.WeightViewModel
 import com.quotafit.app.utils.InputValues
 import com.quotafit.app.utils.DateUtils
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WeightEntrySheet(vm: WeightViewModel) {
-    val contentHeight = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp - 112.dp
+    val contentHeight = (com.quotafit.app.ui.platform.screenHeight() - 112.dp
         - WindowInsets.statusBars.asPaddingValues().calculateTopPadding()).coerceAtLeast(240.dp)
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true,
         confirmValueChange = { !vm.saving || it != SheetValue.Hidden })
@@ -171,7 +170,7 @@ private fun EntryDateTime(date: String, onDate: (String) -> Unit, time: String, 
         AlertDialog(onDismissRequest = { clock = false },
             text = { TimePicker(state) },
             confirmButton = { TextButton(onClick = {
-                onTime(String.format(Locale.ROOT, "%02d:%02d", state.hour, state.minute)); clock = false
+                onTime("${state.hour.toString().padStart(2, '0')}:${state.minute.toString().padStart(2, '0')}"); clock = false
             }) { Text(stringResource(Res.string.done)) } },
             dismissButton = { TextButton(onClick = { clock = false }) { Text(stringResource(Res.string.action_cancel)) } })
     }

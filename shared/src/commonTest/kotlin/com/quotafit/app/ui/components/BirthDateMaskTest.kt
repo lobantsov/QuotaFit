@@ -2,8 +2,8 @@ package com.quotafit.app.ui.components
 
 import androidx.compose.ui.text.AnnotatedString
 import com.quotafit.app.utils.InputValues
-import org.junit.Assert.*
-import org.junit.Test
+import kotlin.test.*
+import kotlin.test.Test
 
 class BirthDateMaskTest {
     @Test

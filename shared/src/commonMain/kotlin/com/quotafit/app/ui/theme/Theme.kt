@@ -1,20 +1,14 @@
 package com.quotafit.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
 
-internal val DarkColorScheme = darkColorScheme(
+
+val DarkColorScheme = darkColorScheme(
     primary = Color(0xFF4EDEA3),
     surfaceContainerLow = Color(0xFF232C34),
     outlineVariant = Color(0xFF3C4A42),
@@ -27,7 +21,7 @@ internal val DarkColorScheme = darkColorScheme(
     error = ErrorRed
 )
 
-internal val LightColorScheme = lightColorScheme(
+val LightColorScheme = lightColorScheme(
     primary = Color(0xFF10B981),
     primaryContainer = Color(0xFFECFDF5),
     onPrimaryContainer = Color(0xFF006C49),
@@ -44,7 +38,6 @@ internal val LightColorScheme = lightColorScheme(
     error = Color(0xFFEF4444)
 )
 
-@Suppress("DEPRECATION")
 @Composable
 fun QuotaFitTheme(
     themePreference: String = "System",
@@ -59,14 +52,7 @@ fun QuotaFitTheme(
 
     val colorScheme = if (useDarkTheme) DarkColorScheme else LightColorScheme
 
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = view.context.findActivity()?.window ?: return@SideEffect
-            window.statusBarColor = colorScheme.background.toArgb()
-            androidx.core.view.WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !useDarkTheme
-        }
-    }
+    SystemBarsEffect(background = colorScheme.background, darkTheme = useDarkTheme)
 
     MaterialTheme(
         colorScheme = colorScheme,
@@ -74,8 +60,7 @@ fun QuotaFitTheme(
         content = content
     )
 }
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
-}
+
+/** Colors the system status bar to match the app background (Android); no-op where there is none. */
+@Composable
+expect fun SystemBarsEffect(background: Color, darkTheme: Boolean)

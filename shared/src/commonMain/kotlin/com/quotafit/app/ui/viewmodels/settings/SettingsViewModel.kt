@@ -1,10 +1,9 @@
 package com.quotafit.app.ui.viewmodels.settings
 
+import com.quotafit.app.ui.platform.applyAppLanguage
 import com.quotafit.shared.resources.*
 import org.jetbrains.compose.resources.StringResource
 
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
 import androidx.compose.runtime.*
 import com.quotafit.app.utils.InputValues
 import kotlinx.coroutines.CancellationException
@@ -79,8 +78,7 @@ class SettingsViewModel(
                 appPreferences.saveTheme(theme)
                 appPreferences.saveLanguage(language)
                 onSaved()
-                AppCompatDelegate.setApplicationLocales(if (language == "System") LocaleListCompat.getEmptyLocaleList()
-                    else LocaleListCompat.forLanguageTags(language))
+                applyAppLanguage(language)
             } catch (e: CancellationException) { throw e
             } catch (_: Exception) { error = Res.string.storage_error
             } finally { saving = false }

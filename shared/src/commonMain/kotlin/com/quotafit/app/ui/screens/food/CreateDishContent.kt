@@ -29,7 +29,6 @@ fun CreateDishContent(
 ) {
     var revealedIngredient by remember { mutableStateOf<Long?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(key1 = true) {
         viewModel.error.collectLatest { errorRes ->

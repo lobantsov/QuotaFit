@@ -1,0 +1,11 @@
+package com.quotafit.app.ui.platform
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
+
+/** Switches the app language: a tag like "uk" or "en", or "System" to follow the device. */
+expect fun applyAppLanguage(language: String)
+
+/** Height of the screen area available to the app. */
+@Composable
+expect fun screenHeight(): Dp

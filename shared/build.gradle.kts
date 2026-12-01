@@ -38,11 +38,17 @@ kotlin {
             api(libs.cmp.material.icons.extended)
             api(libs.cmp.components.resources)
             api(libs.cmp.ui.tooling.preview)
+            api(libs.cmp.ui.backhandler)
+            api(libs.jetbrains.navigation.compose)
             api(libs.jetbrains.lifecycle.viewmodel.compose)
             api(libs.jetbrains.lifecycle.runtime.compose)
             api(libs.jetbrains.lifecycle.viewmodel.savedstate)
             api(project.dependencies.platform(libs.koin.bom))
             api(libs.koin.compose.viewmodel)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.appcompat)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

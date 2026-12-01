@@ -231,7 +231,7 @@ private fun WeightHistoryCard(entry: WeightEntry, enabled: Boolean, onClick: () 
                         if (i > 0) append(" · ")
                         append(labels[type] + ": ")
                         pushStyle(SpanStyle(fontWeight = FontWeight.SemiBold))
-                        append(java.text.DecimalFormat("0.##").format(entry.measurements[type.name]) + " " + cm)
+                        append(NutritionFormat.editable(entry.measurements.getValue(type.name), 2) + " " + cm)
                         pop()
                     }
                 }

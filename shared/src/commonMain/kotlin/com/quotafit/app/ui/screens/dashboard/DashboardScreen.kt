@@ -45,7 +45,6 @@ import com.quotafit.app.ui.screens.weight.WeightDashboardCard
 import com.quotafit.app.ui.viewmodels.dashboard.DashboardViewModel
 import com.quotafit.app.ui.format.DateFormatting
 import com.quotafit.app.utils.DateUtils
-import java.util.Locale
 
 @Composable
 fun DashboardScreen(
@@ -79,8 +78,8 @@ fun DashboardScreen(
                     letterSpacing = 1.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (date == DateUtils.today()) stringResource(Res.string.design_today_date,
-                        DateFormatting.dayMonth(date, Locale.getDefault()))
-                        else DateFormatting.dayMonthYear(date, Locale.getDefault()),
+                        DateFormatting.dayMonth(date))
+                        else DateFormatting.dayMonthYear(date),
                         style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
 
                 }

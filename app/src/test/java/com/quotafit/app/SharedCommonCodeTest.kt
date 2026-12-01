@@ -11,7 +11,7 @@ import java.io.File
 class SharedCommonCodeTest {
     @Test
     fun commonMainUsesNoJvmOrAndroidApis() {
-        val forbidden = Regex("""^import (java|javax|android)\.|\bString\.format\(|\bjava\.util\.""", RegexOption.MULTILINE)
+        val forbidden = Regex("""^import (java|javax|android|androidx\.(appcompat|core|activity))\.|LocalConfiguration|\bString\.format\(|\bjava\.util\.""", RegexOption.MULTILINE)
         val offenders = File("../shared/src/commonMain/kotlin").walk().filter { it.extension == "kt" }
             .filter { forbidden.containsMatchIn(it.readText()) }.map { it.name }.toList()
         assertEquals(emptyList<String>(), offenders)

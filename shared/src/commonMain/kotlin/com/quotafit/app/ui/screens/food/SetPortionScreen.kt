@@ -1,5 +1,9 @@
 package com.quotafit.app.ui.screens.food
 
+import com.quotafit.app.utils.NutritionFormat
+
+import androidx.compose.ui.graphics.Color
+
 import com.quotafit.shared.resources.*
 
 import androidx.compose.foundation.background
@@ -17,14 +21,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.colorResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
-import com.quotafit.app.R
 import com.quotafit.app.ui.components.kcalText
 import com.quotafit.app.ui.components.macroText
 import com.quotafit.app.ui.components.MacroLegendItem
@@ -32,7 +34,6 @@ import com.quotafit.app.ui.components.QuotaFitCard
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
 import com.quotafit.app.ui.components.QuotaFitTextField
 import com.quotafit.app.ui.viewmodels.food.SetPortionViewModel
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,9 +44,9 @@ fun SetPortionScreen(
 ) {
     val product = viewModel.product ?: return
 
-    val carbsColor = colorResource(id = R.color.qf_macro_carbs)
-    val fatsColor = colorResource(id = R.color.qf_macro_fats)
-    val proteinColor = colorResource(id = R.color.qf_macro_protein)
+    val carbsColor = Color(0xFF29B6F6)
+    val fatsColor = Color(0xFFFFB300)
+    val proteinColor = Color(0xFF00E676)
 
     val currentCalories = kcalText(product.calories * viewModel.servings)
     val currentCarbs = macroText(product.carbohydrates * viewModel.servings)
@@ -234,7 +235,7 @@ fun RulerPortionPicker(
                 val roundedIndex = Math.round(virtualIndex).toInt().coerceIn(0, maxStep)
                 
                 val calculatedValue = roundedIndex / 10.0
-                val rounded = String.format(Locale.US, "%.1f", calculatedValue).toDouble()
+                val rounded = NutritionFormat.fixed(calculatedValue, 1, '.').toDouble()
                 if (rounded != currentValue) {
                     onValueChange(rounded)
                 }
@@ -298,7 +299,7 @@ fun RulerPortionPicker(
                 .height(32.dp)
                 .align(Alignment.TopCenter)
                 .background(
-                    colorResource(id = R.color.qf_green_primary),
+                    Color(0xFF00E676),
                     shape = RoundedCornerShape(1.dp)
                 )
         )

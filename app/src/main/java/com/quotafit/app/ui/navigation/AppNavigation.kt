@@ -115,6 +115,7 @@ fun AppNavigation(
 
             composable(Screen.Settings.route) {
                 SettingsScreen(
+                    dataSection = { com.quotafit.app.ui.screens.settings.DataBackupSettings() },
                     onNavigateBack = {
                         navController.popBackStack()
                     }

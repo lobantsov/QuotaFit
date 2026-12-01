@@ -21,9 +21,6 @@ import com.quotafit.app.ui.components.QuotaFitPrimaryButton
 import com.quotafit.app.ui.components.QuotaFitTextField
 import com.quotafit.app.ui.components.QuotaFitTimePicker
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,7 +37,7 @@ fun QuickAddMacroScreen(
     var fats by remember { mutableStateOf("") }
     var carbs by remember { mutableStateOf("") }
 
-    val currentTime = remember { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()) }
+    val currentTime = remember { com.quotafit.app.utils.DateUtils.formatTime(kotlin.time.Clock.System.now().toEpochMilliseconds()) }
     var selectedTime by remember { mutableStateOf(currentTime) }
 
     LaunchedEffect(preferredTime) {
@@ -55,7 +52,7 @@ fun QuickAddMacroScreen(
                 fats = (it.customFats ?: 0.0).toString().removeSuffix(".0")
                 carbs = (it.customCarbohydrates ?: 0.0).toString().removeSuffix(".0")
                 selectedTime =
-                    SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it.timestamp))
+                    com.quotafit.app.utils.DateUtils.formatTime(it.timestamp)
             }
         }
     }

@@ -29,7 +29,6 @@ import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 import com.quotafit.app.ui.viewmodels.food.LogDishPortionViewModel
 import kotlinx.coroutines.launch
-import java.text.DecimalFormat
 
 @Composable
 fun AddFoodScreen(
@@ -247,7 +246,6 @@ private fun ProductCatalogCard(product: ProductEntity, servings: Double?, modifi
     selecting: Boolean, markedForDelete: Boolean, onCheck: (Boolean) -> Unit, onEdit: () -> Unit,
     alreadyAdded: Boolean = false) {
     val selected = servings != null || alreadyAdded
-    val format = remember { DecimalFormat("0.#") }
     Card(modifier = Modifier.fillMaxWidth().then(modifier),
         shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = selectionTint(markedForDelete, MaterialTheme.colorScheme.surface)),
         border = selectionBorder(markedForDelete, BorderStroke(1.dp, NutritionColors.Border)),
@@ -261,7 +259,7 @@ private fun ProductCatalogCard(product: ProductEntity, servings: Double?, modifi
                     Text(stringResource(Res.string.design_per_100, kcalText(product.calories)), fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (selected) Surface(shape = RoundedCornerShape(12.dp), color = NutritionColors.Emerald.copy(alpha = 0.08f)) {
                         Text(if (alreadyAdded) stringResource(Res.string.ingredient_already_added)
-                            else stringResource(Res.string.design_selected_portion, format.format(servings), format.format((servings ?: 0.0) * 100)),
+                            else stringResource(Res.string.design_selected_portion, NutritionFormat.editable(servings!!, 1), NutritionFormat.editable((servings ?: 0.0) * 100, 1)),
                             color = NutritionColors.DeepGreen, fontSize = 10.sp, lineHeight = 14.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
                     }
                 }
