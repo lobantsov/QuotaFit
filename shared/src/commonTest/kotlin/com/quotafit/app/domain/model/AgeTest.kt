@@ -1,8 +1,8 @@
 package com.quotafit.app.domain.model
 
 import kotlinx.datetime.LocalDate
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.Test
 
 class AgeTest {
     @Test

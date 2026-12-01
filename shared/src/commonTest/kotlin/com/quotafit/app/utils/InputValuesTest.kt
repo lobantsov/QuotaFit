@@ -3,8 +3,8 @@ package com.quotafit.app.utils
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
-import org.junit.Assert.*
-import org.junit.Test
+import kotlin.test.*
+import kotlin.test.Test
 import kotlin.time.Instant
 
 class InputValuesTest {
@@ -13,7 +13,7 @@ class InputValuesTest {
         val today = LocalDate(2026, 10, 26)
         assertEquals(LocalDate(2000, 2, 29), InputValues.birthDate("29.02.2000", today))
         for (value in listOf("", "31.02.2000", "29.02.2001", "26.10.2026", "01.01.2030", "01.01.1800", "1.1.2000", "01.01.20"))
-            assertNull(value, InputValues.birthDate(value, today))
+            assertNull(InputValues.birthDate(value, today), value)
     }
 
     @Test

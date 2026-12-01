@@ -2,8 +2,8 @@ package com.quotafit.app.utils
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.Test
 import kotlin.time.Instant
 
 class DateUtilsTest {

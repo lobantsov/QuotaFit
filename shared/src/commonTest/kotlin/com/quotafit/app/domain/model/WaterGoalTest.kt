@@ -1,8 +1,8 @@
 package com.quotafit.app.domain.model
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.Test
 
 class WaterGoalTest {
     @Test
@@ -10,7 +10,7 @@ class WaterGoalTest {
         assertEquals(2500, WaterGoal.parse(" 2500 "))
         assertEquals(WaterGoal.MIN_ML, WaterGoal.parse("${WaterGoal.MIN_ML}"))
         assertEquals(WaterGoal.MAX_ML, WaterGoal.parse("${WaterGoal.MAX_ML}"))
-        for (text in listOf("", "abc", "2,5", "0", "${WaterGoal.MIN_ML - 1}", "${WaterGoal.MAX_ML + 1}")) assertNull(text, WaterGoal.parse(text))
+        for (text in listOf("", "abc", "2,5", "0", "${WaterGoal.MIN_ML - 1}", "${WaterGoal.MAX_ML + 1}")) assertNull(WaterGoal.parse(text), text)
     }
 
     @Test

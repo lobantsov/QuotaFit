@@ -1,8 +1,8 @@
 package com.quotafit.app.domain.model
 
 import com.quotafit.app.data.local.entity.WeightLogEntity
-import org.junit.Assert.*
-import org.junit.Test
+import kotlin.test.*
+import kotlin.test.Test
 
 class WeightEntryTest {
     @Test
