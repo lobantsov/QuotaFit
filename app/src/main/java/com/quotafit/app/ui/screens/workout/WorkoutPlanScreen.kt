@@ -1,6 +1,8 @@
 package com.quotafit.app.ui.screens.workout
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -36,9 +38,14 @@ fun WorkoutPlanScreen(
     var picking by rememberSaveable { mutableStateOf(false) }
     var confirmFinish by rememberSaveable { mutableStateOf(false) }
 
+    val selection = viewModel.selection
+    LaunchedEffect(rows) { selection.retain(rows.map { it.exerciseLogId }) }
+
     Scaffold(
         topBar = {
-            NutritionTopBar(session?.name.orEmpty(), onBack = onBack, actions = {
+            if (selection.active) SelectionTopBar(selection.count, selection::clear, viewModel::removeSelectedExercises,
+                confirmText = stringResource(R.string.selection_remove_from_workout))
+            else NutritionTopBar(session?.name.orEmpty(), onBack = onBack, actions = {
                 session?.startTime?.let { ElapsedTime(it) }
             })
         },
@@ -56,10 +63,13 @@ fun WorkoutPlanScreen(
         ) {
             Text(stringResource(R.string.workout_progress_total, totals.first, totals.second),
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (rows.isNotEmpty()) Text(stringResource(R.string.selection_hint), fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (rows.isNotEmpty()) ListCard {
                 rows.forEachIndexed { index, row ->
                     if (index > 0) ListDivider()
-                    PlanExerciseRow(row) { onOpenExercise(row.exerciseLogId) }
+                    PlanExerciseRow(row, selection.active, selection.isSelected(row.exerciseLogId),
+                        Modifier.selectionClickable(selection, row.exerciseLogId) { onOpenExercise(row.exerciseLogId) })
                 }
             }
             QuotaOutlinedButton(stringResource(R.string.workout_add_exercise), { picking = true }, icon = Icons.Default.Add)
@@ -89,11 +99,12 @@ fun WorkoutPlanScreen(
 }
 
 @Composable
-private fun PlanExerciseRow(row: PlanRow, onClick: () -> Unit) {
+private fun PlanExerciseRow(row: PlanRow, selecting: Boolean, marked: Boolean, clickModifier: Modifier) {
     val subtitle = row.lastSet?.let { stringResource(R.string.workout_last_set, formatWeight(it.weight), it.reps) }
         ?: row.workingWeight?.let { stringResource(R.string.workout_working_weight, formatWeight(it)) }
         ?: stringResource(R.string.workout_not_started)
-    NavigationRow(row.name, subtitle, onClick) {
+    NavigationRow(row.name, subtitle, Modifier.background(selectionTint(marked, Color.Transparent)).then(clickModifier),
+        showArrow = !selecting, leading = { if (selecting) SelectionMark(marked) }) {
         val progress = stringResource(R.string.workout_progress_short, row.doneSets, row.plannedSets)
         if (row.isComplete) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

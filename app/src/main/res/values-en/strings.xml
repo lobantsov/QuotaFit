@@ -138,6 +138,9 @@
     <string name="edit_water_title">Edit Entry</string>
     <string name="water_amount_label">Water Amount</string>
     <string name="water_history_title">Daily History</string>
+    <string name="water_quick_add_description">Add %1$d ml. Swipe up or down to change the volume</string>
+    <string name="water_volume_larger">Larger volume</string>
+    <string name="water_volume_smaller">Smaller volume</string>
     <string name="empty_water_log">You haven\'t drank water today</string>
     <string name="ml_suffix">ml</string>
     <string name="save_action">Save</string>

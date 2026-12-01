@@ -6,6 +6,8 @@ import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.domain.repository.UserRepository
 import com.quotafit.app.domain.repository.WaterRepository
 import com.quotafit.app.utils.MainDispatcherRule
+import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
@@ -43,11 +45,51 @@ class DashboardViewModelTest {
         )
     }
 
+    private fun givenVolumes(volumes: List<Int>, index: Int) {
+        every { prefsRepository.waterVolumesFlow } returns flowOf(volumes)
+        every { prefsRepository.currentWaterIndexFlow } returns flowOf(index)
+    }
+
     @Test
     fun `initial state should be 0`() = runTest {
         viewModel.targetCalories.test {
             assertEquals(0, awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun `swipe up saves next water volume`() = runTest {
+        givenVolumes(listOf(250, 500, 750), index = 0)
+        viewModel.cycleWaterAmount(step = 1)
+        coVerify { prefsRepository.saveCurrentWaterIndex(1) }
+    }
+
+    @Test
+    fun `swipe down from first wraps to last`() = runTest {
+        givenVolumes(listOf(250, 500, 750), index = 0)
+        viewModel.cycleWaterAmount(step = -1)
+        coVerify { prefsRepository.saveCurrentWaterIndex(2) }
+    }
+
+    @Test
+    fun `swipe up from last wraps to first`() = runTest {
+        givenVolumes(listOf(250, 500, 750), index = 2)
+        viewModel.cycleWaterAmount(step = 1)
+        coVerify { prefsRepository.saveCurrentWaterIndex(0) }
+    }
+
+    @Test
+    fun `default cycle step moves forward`() = runTest {
+        givenVolumes(listOf(250, 500), index = 0)
+        viewModel.cycleWaterAmount()
+        coVerify { prefsRepository.saveCurrentWaterIndex(1) }
+    }
+
+    @Test
+    fun `no volumes saves nothing`() = runTest {
+        givenVolumes(emptyList(), index = 0)
+        viewModel.cycleWaterAmount(step = 1)
+        coVerify(exactly = 0) { prefsRepository.saveCurrentWaterIndex(any()) }
     }
 }

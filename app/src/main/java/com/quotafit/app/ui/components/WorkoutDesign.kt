@@ -67,12 +67,19 @@ fun RowTitle(title: String, subtitle: String?, modifier: Modifier = Modifier) {
 
 /** A tappable list row that leads to another screen. */
 @Composable
-fun NavigationRow(title: String, subtitle: String?, onClick: () -> Unit, trailing: @Composable RowScope.() -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(onClick = onClick).padding(start = 16.dp, end = 10.dp),
+fun NavigationRow(title: String, subtitle: String?, onClick: () -> Unit, trailing: @Composable RowScope.() -> Unit = {}) =
+    NavigationRow(title, subtitle, Modifier.clickable(onClick = onClick), trailing = trailing)
+
+/** Same row with custom click handling, e.g. selection mode; [leading] goes before the title. */
+@Composable
+fun NavigationRow(title: String, subtitle: String?, clickModifier: Modifier, showArrow: Boolean = true,
+    leading: @Composable RowScope.() -> Unit = {}, trailing: @Composable RowScope.() -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).then(clickModifier).padding(start = 16.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        leading()
         RowTitle(title, subtitle, Modifier.weight(1f).padding(vertical = 12.dp))
         trailing()
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (showArrow) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

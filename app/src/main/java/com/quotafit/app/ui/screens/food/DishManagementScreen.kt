@@ -14,6 +14,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitSlidingTabs
+import com.quotafit.app.ui.components.SelectionTopBar
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 import com.quotafit.app.ui.viewmodels.food.CreateDishViewModel
 import com.quotafit.app.ui.viewmodels.food.LogDishPortionViewModel
@@ -34,6 +35,14 @@ fun DishManagementScreen(
     val coroutineScope = rememberCoroutineScope()
     
     val logDishPortionViewModel: LogDishPortionViewModel = hiltViewModel()
+    val recipesViewModel: AddFoodViewModel = hiltViewModel()
+    val recipeSelection = recipesViewModel.recipeSelection
+    val remnantSelection = logDishPortionViewModel.dishSelection
+    val selecting = recipeSelection.active || remnantSelection.active
+    LaunchedEffect(pagerState.currentPage) {
+        recipeSelection.clear()
+        remnantSelection.clear()
+    }
 
     LaunchedEffect(key1 = true) {
         createDishViewModel.saveSuccess.collectLatest { success ->
@@ -45,7 +54,11 @@ fun DishManagementScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            if (recipeSelection.active) SelectionTopBar(recipeSelection.count, recipeSelection::clear,
+                recipesViewModel::deleteSelectedRecipes)
+            else if (remnantSelection.active) SelectionTopBar(remnantSelection.count, remnantSelection::clear,
+                { logDishPortionViewModel.deleteSelectedDishes(logDishPortionViewModel.availableDishes.value) })
+            else TopAppBar(
                 title = { Text(stringResource(id = R.string.create_custom), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
@@ -72,6 +85,7 @@ fun DishManagementScreen(
 
             HorizontalPager(
                 state = pagerState,
+                userScrollEnabled = !selecting,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
@@ -88,7 +102,7 @@ fun DishManagementScreen(
                             createDishViewModel.loadFromRecipe(recipe.id)
                             coroutineScope.launch { pagerState.animateScrollToPage(0) }
                         },
-                        viewModel = hiltViewModel<AddFoodViewModel>()
+                        viewModel = recipesViewModel
                     )
                     2 -> RemnantsManagementContent(
                         onEditDish = { dish: com.quotafit.app.domain.model.Dish ->

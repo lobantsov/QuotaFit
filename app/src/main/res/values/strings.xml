@@ -138,6 +138,9 @@
     <string name="edit_water_title">Редагувати запис</string>
     <string name="water_amount_label">Кількість води</string>
     <string name="water_history_title">Історія за день</string>
+    <string name="water_quick_add_description">Додати %1$d мл. Проведіть угору або вниз, щоб змінити обʼєм</string>
+    <string name="water_volume_larger">Більший обʼєм</string>
+    <string name="water_volume_smaller">Менший обʼєм</string>
     <string name="empty_water_log">Ви ще не пили воду сьогодні</string>
     <string name="ml_suffix">мл</string>
     <string name="save_action">Зберегти</string>

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.dao.ProductDao
 import com.quotafit.app.data.local.datastore.AppPreferencesRepository
+import com.quotafit.app.domain.model.WaterVolumeCycle
 import com.quotafit.app.domain.repository.UserRepository
 import com.quotafit.app.domain.repository.WaterRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -105,13 +106,13 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
-    fun cycleWaterAmount() {
+    /** Moves the quick-add volume by [step] (positive = larger, negative = smaller), wrapping around. */
+    fun cycleWaterAmount(step: Int = 1) {
         viewModelScope.launch {
-            val currentVolumes = prefsRepository.waterVolumesFlow.first()
-            if (currentVolumes.isNotEmpty()) {
-                val currentIndex = prefsRepository.currentWaterIndexFlow.first()
-                val nextIndex = (currentIndex + 1) % currentVolumes.size
-                prefsRepository.saveCurrentWaterIndex(nextIndex)
+            val count = prefsRepository.waterVolumesFlow.first().size
+            val currentIndex = prefsRepository.currentWaterIndexFlow.first()
+            WaterVolumeCycle.indexAfter(currentIndex, count, step)?.let {
+                prefsRepository.saveCurrentWaterIndex(it)
             }
         }
     }

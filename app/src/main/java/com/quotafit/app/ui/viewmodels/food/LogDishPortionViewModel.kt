@@ -72,6 +72,14 @@ class LogDishPortionViewModel @Inject constructor(
         }
     }
 
+    val dishSelection = com.quotafit.app.ui.selection.MultiSelection<Long>()
+
+    fun deleteSelectedDishes(dishes: List<Dish>) {
+        val picked = dishSelection.pick(dishes) { it.id }
+        dishSelection.clear()
+        picked.forEach(::deleteDish)
+    }
+
     fun deleteDish(dish: Dish) {
         viewModelScope.launch {
             deleteDishUseCase(dish)

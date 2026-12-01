@@ -1,7 +1,6 @@
 package com.quotafit.app.ui.screens.water
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +21,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.quotafit.app.R
 import com.quotafit.app.ui.components.QuotaFitCard
+import com.quotafit.app.ui.components.SelectionMark
+import com.quotafit.app.ui.components.SelectionTopBar
+import com.quotafit.app.ui.components.selectionClickable
 import com.quotafit.app.ui.components.QuotaFitPrimaryButton
 import com.quotafit.app.ui.components.QuotaFitTimePicker
 import com.quotafit.app.ui.viewmodels.water.AddWaterViewModel
@@ -40,8 +42,8 @@ fun AddWaterScreen(
     val customVolumes by viewModel.customVolumes.collectAsState()
     val currentQuickIndex by viewModel.currentQuickWaterIndex.collectAsState()
     
-    var revealedVolume by remember { mutableStateOf<Int?>(null) }
-    var volumeToDelete by remember { mutableStateOf<Int?>(null) }
+    val volumeSelection = viewModel.volumeSelection
+    LaunchedEffect(customVolumes) { volumeSelection.retain(customVolumes) }
 
     LaunchedEffect(editingLogId) {
         if (editingLogId != null && editingLogId != -1L) {
@@ -49,30 +51,11 @@ fun AddWaterScreen(
         }
     }
 
-    if (volumeToDelete != null) {
-        AlertDialog(
-            onDismissRequest = { volumeToDelete = null },
-            title = { Text(stringResource(id = R.string.delete_volume_title)) },
-            text = { Text(stringResource(id = R.string.delete_volume_message, volumeToDelete!!)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.removeCustomVolume(volumeToDelete!!)
-                    volumeToDelete = null
-                }) {
-                    Text(stringResource(id = R.string.action_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { volumeToDelete = null }) {
-                    Text(stringResource(id = R.string.action_cancel))
-                }
-            }
-        )
-    }
-
     Scaffold(
         topBar = {
-            TopAppBar(
+            if (volumeSelection.active) SelectionTopBar(volumeSelection.count, volumeSelection::clear,
+                { viewModel.removeSelectedVolumes(customVolumes, currentQuickIndex) })
+            else TopAppBar(
                 title = {
                     Text(
                         if (editingLogId == null || editingLogId == -1L)
@@ -149,21 +132,20 @@ fun AddWaterScreen(
 
                 val selectedAmount = customVolumes.getOrNull(currentQuickIndex) ?: -1
 
+                Text(stringResource(R.string.selection_hint), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     customVolumes.forEach { amount ->
                         key(amount) {
-                            com.quotafit.app.ui.components.SwipeRevealDelete(
-                                revealed = revealedVolume == amount,
-                                onRevealedChange = { revealedVolume = if (it) amount else null },
-                                onDelete = { revealedVolume = null; volumeToDelete = amount },
-                                modifier = Modifier.width(148.dp)
-                            ) {
-                                QuickAddChip(amount, amount == selectedAmount, onClick = {
+                            QuickAddChip(amount, amount == selectedAmount,
+                                clickModifier = Modifier.selectionClickable(volumeSelection, amount) {
                                     viewModel.onAmountChanged(amount.toString())
                                     viewModel.setCurrentQuickVolume(amount)
-                                }, onLongClick = {}, modifier = Modifier.fillMaxWidth())
-                            }
+                                },
+                                selecting = volumeSelection.active,
+                                marked = volumeSelection.isSelected(amount),
+                                modifier = Modifier.width(148.dp))
                         }
                     }
                 }
@@ -191,8 +173,9 @@ fun AddWaterScreen(
 fun QuickAddChip(
     amount: Int,
     isSelected: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
+    clickModifier: Modifier,
+    selecting: Boolean,
+    marked: Boolean,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -200,16 +183,14 @@ fun QuickAddChip(
             .height(48.dp)
             .clip(RoundedCornerShape(12.dp)),
         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        border = if (marked || (isSelected && !selecting)) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
         shape = RoundedCornerShape(12.dp)
     ) {
         Box(
-            modifier = Modifier.combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick
-            ),
+            modifier = Modifier.fillMaxSize().then(clickModifier),
             contentAlignment = Alignment.Center
         ) {
+            if (selecting) SelectionMark(marked, Modifier.align(Alignment.CenterStart).padding(start = 10.dp), size = 20.dp)
             Text(
                 text = "$amount ${stringResource(id = R.string.ml_suffix)}",
                 style = MaterialTheme.typography.bodyMedium,

@@ -23,7 +23,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ExercisePickerViewModel @Inject constructor(
-    repository: WorkoutRepository,
+    private val repository: WorkoutRepository,
     private val createExerciseUseCase: CreateExerciseUseCase
 ) : ViewModel() {
     private val filter = MutableStateFlow<Pair<String, ExerciseCategory?>>("" to null)
@@ -64,6 +64,31 @@ class ExercisePickerViewModel @Inject constructor(
     }
 
     fun clearError() { error = null }
+
+    /** Catalog items picked for deletion; separate from the picks being added to a workout. */
+    val deleteSelection = com.quotafit.app.ui.selection.MultiSelection<Long>()
+
+    /** Deletes the selected exercises; ones already used in workouts stay and are reported. */
+    fun deleteSelectedExercises() {
+        if (busy) return
+        val ids = deleteSelection.selected.toList()
+        deleteSelection.clear()
+        if (ids.isEmpty()) return
+        busy = true
+        error = null
+        viewModelScope.launch {
+            try {
+                var kept = 0
+                ids.forEach { id ->
+                    val exercise = repository.getExerciseById(id) ?: return@forEach
+                    if (repository.deleteExercise(exercise)) selected = selected - id else kept++
+                }
+                if (kept > 0) error = R.string.selection_exercises_in_use
+            } catch (e: CancellationException) { throw e
+            } catch (_: Exception) { error = R.string.storage_error
+            } finally { busy = false }
+        }
+    }
 
     fun createExercise(name: String, category: ExerciseCategory, equipment: Equipment, workingWeight: Double? = null,
         onCreated: () -> Unit) {

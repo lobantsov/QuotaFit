@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,6 +14,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quotafit.app.R
 import com.quotafit.app.domain.model.Dish
+import com.quotafit.app.ui.components.SelectionMark
+import com.quotafit.app.ui.components.selectionBorder
+import com.quotafit.app.ui.components.selectionClickable
+import com.quotafit.app.ui.components.selectionTint
 import com.quotafit.app.ui.viewmodels.food.LogDishPortionViewModel
 
 @Composable
@@ -22,30 +25,9 @@ fun RemnantsManagementContent(
     onEditDish: (Dish) -> Unit,
     viewModel: LogDishPortionViewModel
 ) {
-    var revealedId by remember { mutableStateOf<Long?>(null) }
     val dishes by viewModel.availableDishes.collectAsState()
-    var dishToDelete by remember { mutableStateOf<Dish?>(null) }
-
-    if (dishToDelete != null) {
-        AlertDialog(
-            onDismissRequest = { dishToDelete = null },
-            title = { Text(stringResource(id = R.string.action_delete)) },
-            text = { Text(stringResource(id = R.string.delete_dish_confirmation)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    dishToDelete?.let { viewModel.deleteDish(it) }
-                    dishToDelete = null
-                }) {
-                    Text(stringResource(id = R.string.action_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { dishToDelete = null }) {
-                    Text(stringResource(id = R.string.action_cancel))
-                }
-            }
-        )
-    }
+    val selection = viewModel.dishSelection
+    LaunchedEffect(dishes) { selection.retain(dishes.map { it.id }) }
 
     if (dishes.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -57,32 +39,32 @@ fun RemnantsManagementContent(
             contentPadding = PaddingValues(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            item { SelectionHint() }
             items(dishes, key = { it.id }) { dish ->
-                com.quotafit.app.ui.components.SwipeRevealDelete(
-                    revealed = revealedId == dish.id,
-                    onRevealedChange = { revealedId = if (it) dish.id else null },
-                    onDelete = { revealedId = null; dishToDelete = dish }
-                ) {
+                val selected = selection.isSelected(dish.id)
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+                    modifier = Modifier.fillMaxWidth().selectionClickable(selection, dish.id) {},
+                    border = selectionBorder(selected),
+                    colors = CardDefaults.cardColors(containerColor = selectionTint(selected,
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)))
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        if (selection.active) {
+                            SelectionMark(selected)
+                            Spacer(Modifier.width(12.dp))
+                        }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(dish.name, fontWeight = FontWeight.Bold)
                             Text(stringResource(id = R.string.remaining_weight_format, dish.remainingWeight), style = MaterialTheme.typography.bodySmall)
                         }
-                        
-                        IconButton(onClick = { onEditDish(dish) }) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.primary)
+                        if (!selection.active) IconButton(onClick = { onEditDish(dish) }) {
+                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.action_edit),
+                                tint = MaterialTheme.colorScheme.primary)
                         }
-
-
                     }
-                }
                 }
             }
         }

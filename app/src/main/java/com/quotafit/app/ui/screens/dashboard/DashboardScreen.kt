@@ -1,6 +1,16 @@
 package com.quotafit.app.ui.screens.dashboard
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -15,6 +25,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -104,16 +122,91 @@ fun DashboardScreen(
                         Text(stringResource(R.string.water_tracking_title), fontWeight = FontWeight.Bold)
                         Text("$water / $waterTarget " + stringResource(R.string.ml_suffix), fontSize = 12.sp, lineHeight = 16.sp)
                     }
-                    Surface(shape = RoundedCornerShape(12.dp), color = NutritionColors.Protein.copy(alpha = 0.10f),
-                        modifier = Modifier.combinedClickable(onClick = viewModel::quickAddWater, onLongClick = viewModel::cycleWaterAmount)) {
-                        Text("+$quickWater", color = NutritionColors.Protein, fontWeight = FontWeight.Bold, modifier = Modifier.padding(14.dp))
-                    }
+                    WaterQuickAddButton(
+                        amount = quickWater,
+                        onAdd = viewModel::quickAddWater,
+                        onCycle = { step -> viewModel.cycleWaterAmount(step) }
+                    )
                 }
             }
             Spacer(Modifier.height(8.dp))
         }
     }
 }
+
+/**
+ * Quick-add water button. Tap adds the shown volume, a vertical swipe moves through the
+ * configured volumes one step per swipe (up = larger, down = smaller, wrapping around),
+ * long press steps forward.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun WaterQuickAddButton(amount: Int, onAdd: () -> Unit, onCycle: (Int) -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    val stepDistance = with(LocalDensity.current) { WaterSwipeStep.toPx() }
+    val currentOnCycle by rememberUpdatedState(onCycle)
+    val description = stringResource(R.string.water_quick_add_description, amount)
+    val larger = stringResource(R.string.water_volume_larger)
+    val smaller = stringResource(R.string.water_volume_smaller)
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = NutritionColors.Protein.copy(alpha = 0.10f),
+        modifier = Modifier
+            .pointerInput(stepDistance) {
+                // One swipe switches the volume once; the finger has to be lifted for the next switch.
+                var travelled = 0f
+                var switched = false
+                detectVerticalDragGestures(
+                    onDragStart = { travelled = 0f; switched = false }
+                ) { change, dragAmount ->
+                    change.consume()
+                    if (switched) return@detectVerticalDragGestures
+                    travelled += dragAmount
+                    if (kotlin.math.abs(travelled) >= stepDistance) {
+                        // Finger moving up gives a negative delta and picks a larger volume.
+                        switched = true
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        currentOnCycle(if (travelled < 0) 1 else -1)
+                    }
+                }
+            }
+            .combinedClickable(onClick = onAdd, onLongClick = { onCycle(1) })
+            .semantics {
+                contentDescription = description
+                customActions = listOf(
+                    CustomAccessibilityAction(larger) { onCycle(1); true },
+                    CustomAccessibilityAction(smaller) { onCycle(-1); true }
+                )
+            }
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 14.dp, end = 8.dp, top = 14.dp, bottom = 14.dp)
+        ) {
+            AnimatedContent(
+                targetState = amount,
+                transitionSpec = {
+                    val direction = if (targetState > initialState) 1 else -1
+                    (slideInVertically(tween(WaterSwipeAnimMs)) { it * direction / 2 } + fadeIn(tween(WaterSwipeAnimMs)))
+                        .togetherWith(slideOutVertically(tween(WaterSwipeAnimMs)) { -it * direction / 2 } + fadeOut(tween(WaterSwipeAnimMs)))
+                        .using(SizeTransform(clip = true))
+                },
+                label = "waterQuickAmount"
+            ) { value ->
+                Text("+$value", color = NutritionColors.Protein, fontWeight = FontWeight.Bold)
+            }
+            Icon(
+                Icons.Default.UnfoldMore,
+                contentDescription = null,
+                tint = NutritionColors.Protein.copy(alpha = 0.45f),
+                modifier = Modifier.padding(start = 2.dp).size(16.dp)
+            )
+        }
+    }
+}
+
+private val WaterSwipeStep = 28.dp
+private const val WaterSwipeAnimMs = 180
 
 @Composable
 private fun NutritionLegend(label: String, value: String, target: String, color: Color) {

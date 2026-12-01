@@ -98,8 +98,8 @@ class NutritionDesignScreensTest {
         val ingredientMode = androidx.compose.runtime.mutableStateOf(false)
         var savedIngredients = false
         every { vm.searchQuery } returns MutableStateFlow("")
-        every { vm.deleteModeProductId } returns MutableStateFlow(null)
-        every { vm.deleteModeDishId } returns MutableStateFlow(null)
+        every { vm.productSelection } returns com.quotafit.app.ui.selection.MultiSelection()
+        every { vm.dishSelection } returns com.quotafit.app.ui.selection.MultiSelection()
         every { vm.productDeleteError } returns null
         every { vm.preferredMealTime } returns MutableStateFlow(null)
         val portions = mockk<LogDishPortionViewModel>(relaxed = true)
@@ -186,5 +186,48 @@ class NutritionDesignScreensTest {
         compose.onNodeWithText("95,4").assertIsDisplayed()
         compose.onNodeWithText("/ 158,0").assertIsDisplayed()
         compose.onNodeWithText("160,1").assertIsDisplayed()
+    }
+
+    @Test
+    fun `water button swipes volume`() {
+        val vm = mockk<DashboardViewModel>(relaxed = true)
+        every { vm.selectedDate } returns MutableStateFlow(LocalDate.now())
+        every { vm.consumedCalories } returns MutableStateFlow(0.0)
+        every { vm.targetCalories } returns MutableStateFlow(2000)
+        every { vm.consumedProtein } returns MutableStateFlow(0.0)
+        every { vm.consumedFats } returns MutableStateFlow(0.0)
+        every { vm.consumedCarbs } returns MutableStateFlow(0.0)
+        every { vm.targetProtein } returns MutableStateFlow(100.0)
+        every { vm.targetFats } returns MutableStateFlow(60.0)
+        every { vm.targetCarbs } returns MutableStateFlow(200.0)
+        every { vm.consumedWater } returns MutableStateFlow(0)
+        every { vm.targetWater } returns MutableStateFlow(2000)
+        every { vm.currentQuickWaterAmount } returns MutableStateFlow(500)
+        val weights = mockk<WeightViewModel>()
+        every { weights.history } returns MutableStateFlow(emptyList())
+        every { weights.profileWeight } returns MutableStateFlow(80.0)
+        compose.setContent { QuotaFitTheme(themePreference = "Light") {
+            DashboardScreen({}, {}, {}, {}, vm, weights)
+        } }
+        val label = RuntimeEnvironment.getApplication().getString(R.string.water_quick_add_description, 500)
+        val button = compose.onNodeWithContentDescription(label)
+        button.performTouchInput {
+            down(center)
+            repeat(10) { moveBy(androidx.compose.ui.geometry.Offset(0f, -40f)) }
+            up()
+        }
+        verify(exactly = 1) { vm.cycleWaterAmount(1) }
+        verify(exactly = 0) { vm.cycleWaterAmount(-1) }
+        button.performTouchInput {
+            down(center)
+            repeat(10) { moveBy(androidx.compose.ui.geometry.Offset(0f, 40f)) }
+            up()
+        }
+        verify(exactly = 1) { vm.cycleWaterAmount(-1) }
+        button.performTouchInput { swipeUp() }
+        verify(exactly = 2) { vm.cycleWaterAmount(1) }
+        verify(exactly = 0) { vm.quickAddWater() }
+        button.performClick()
+        verify(exactly = 1) { vm.quickAddWater() }
     }
 }

@@ -88,6 +88,22 @@ class WorkoutPlanViewModel @Inject constructor(
         }
     }
 
+    /** Exercise rows (by exercise log id) selected for removal from this workout. */
+    val selection = com.quotafit.app.ui.selection.MultiSelection<Long>()
+
+    /** Removes the selected exercises from the workout together with their logged sets. */
+    fun removeSelectedExercises() {
+        val ids = selection.selected.toList()
+        selection.clear()
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            try {
+                ids.forEach { repository.removeExerciseFromSession(it) }
+            } catch (e: CancellationException) { throw e
+            } catch (_: Exception) { error = R.string.storage_error }
+        }
+    }
+
     fun finish(onFinished: () -> Unit) {
         if (busy) return
         busy = true

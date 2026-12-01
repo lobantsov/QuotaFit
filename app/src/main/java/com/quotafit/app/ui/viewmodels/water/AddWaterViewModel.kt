@@ -67,6 +67,30 @@ class AddWaterViewModel @Inject constructor(
         }
     }
 
+    val volumeSelection = com.quotafit.app.ui.selection.MultiSelection<Int>()
+
+    /** Removes the selected quick volumes; at least one volume always stays. */
+    fun removeSelectedVolumes(volumes: List<Int>, currentIndex: Int) {
+        val picked = volumeSelection.pick(volumes) { it }.toSet()
+        if (picked.isEmpty()) return
+        val left = volumes.filterNot { it in picked }
+        if (left.isEmpty()) {
+            error = com.quotafit.app.R.string.selection_keep_one_volume
+            return
+        }
+        error = null
+        volumeSelection.clear()
+        val current = volumes.getOrNull(currentIndex)
+        val newIndex = left.indexOf(current).coerceAtLeast(0)
+        viewModelScope.launch {
+            try {
+                prefsRepository.saveWaterVolumes(left)
+                prefsRepository.saveCurrentWaterIndex(newIndex)
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e
+            } catch (_: Exception) { error = com.quotafit.app.R.string.storage_error }
+        }
+    }
+
     fun removeCustomVolume(amount: Int) {
         viewModelScope.launch {
             val current = customVolumes.value.toMutableList()

@@ -15,6 +15,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quotafit.app.R
 import com.quotafit.app.domain.model.Recipe
+import com.quotafit.app.ui.components.SelectionMark
+import com.quotafit.app.ui.components.selectionBorder
+import com.quotafit.app.ui.components.selectionClickable
+import com.quotafit.app.ui.components.selectionTint
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 
 @Composable
@@ -23,30 +27,9 @@ fun RecipesContent(
     onEditRecipe: (Recipe) -> Unit,
     viewModel: AddFoodViewModel
 ) {
-    var revealedId by remember { mutableStateOf<Long?>(null) }
     val recipes by viewModel.recipes.collectAsState()
-    var recipeToDelete by remember { mutableStateOf<Recipe?>(null) }
-
-    if (recipeToDelete != null) {
-        AlertDialog(
-            onDismissRequest = { recipeToDelete = null },
-            title = { Text(stringResource(id = R.string.action_delete)) },
-            text = { Text(stringResource(id = R.string.delete_recipe_confirmation)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    recipeToDelete?.let { viewModel.deleteRecipe(it.id) }
-                    recipeToDelete = null
-                }) {
-                    Text(stringResource(id = R.string.action_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { recipeToDelete = null }) {
-                    Text(stringResource(id = R.string.action_cancel))
-                }
-            }
-        )
-    }
+    val selection = viewModel.recipeSelection
+    LaunchedEffect(recipes) { selection.retain(recipes.map { it.id }) }
 
     if (recipes.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -58,36 +41,47 @@ fun RecipesContent(
             contentPadding = PaddingValues(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            item { SelectionHint() }
             items(recipes, key = { it.id }) { recipe ->
-                com.quotafit.app.ui.components.SwipeRevealDelete(
-                    revealed = revealedId == recipe.id,
-                    onRevealedChange = { revealedId = if (it) recipe.id else null },
-                    onDelete = { revealedId = null; recipeToDelete = recipe }
-                ) {
+                val selected = selection.isSelected(recipe.id)
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+                    modifier = Modifier.fillMaxWidth().selectionClickable(selection, recipe.id) {},
+                    border = selectionBorder(selected),
+                    colors = CardDefaults.cardColors(containerColor = selectionTint(selected,
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)))
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        if (selection.active) {
+                            SelectionMark(selected)
+                            Spacer(Modifier.width(12.dp))
+                        }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(recipe.name, fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.recipe_template_hint), style = MaterialTheme.typography.bodySmall)
                         }
-                        
-                        IconButton(onClick = { onUseAsTemplate(recipe) }) {
-                            Icon(Icons.Default.RestaurantMenu, contentDescription = "Use template", tint = MaterialTheme.colorScheme.primary)
-                        }
-                        IconButton(onClick = { onEditRecipe(recipe) }) {
-                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit_recipe_title),
-                                tint = MaterialTheme.colorScheme.primary)
+                        if (!selection.active) {
+                            IconButton(onClick = { onUseAsTemplate(recipe) }) {
+                                Icon(Icons.Default.RestaurantMenu, contentDescription = stringResource(R.string.recipe_template_hint),
+                                    tint = MaterialTheme.colorScheme.primary)
+                            }
+                            IconButton(onClick = { onEditRecipe(recipe) }) {
+                                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit_recipe_title),
+                                    tint = MaterialTheme.colorScheme.primary)
+                            }
                         }
                     }
-                }
                 }
             }
         }
     }
+}
+
+/** Short line above a list that tells how to start selecting items for deletion. */
+@Composable
+internal fun SelectionHint(modifier: Modifier = Modifier) {
+    Text(stringResource(R.string.selection_hint), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
 }

@@ -1,6 +1,7 @@
 package com.quotafit.app.ui.screens.workout
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,18 +43,22 @@ fun ExercisePickerDialog(
 ) {
     val exercises by viewModel.exercises.collectAsState()
     var creating by rememberSaveable { mutableStateOf(false) }
-    val close = { viewModel.clearSelection(); onDismiss() }
+    val deleteSelection = viewModel.deleteSelection
+    val close = { viewModel.clearSelection(); deleteSelection.clear(); onDismiss() }
+    LaunchedEffect(exercises) { deleteSelection.retain(exercises.map { it.id }) }
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Scaffold(
             topBar = {
-                TopAppBar(
+                if (deleteSelection.active) SelectionTopBar(deleteSelection.count, deleteSelection::clear,
+                    viewModel::deleteSelectedExercises, enabled = !viewModel.busy)
+                else TopAppBar(
                     title = { Text(stringResource(R.string.exercise_picker_title), style = MaterialTheme.typography.titleMedium) },
                     navigationIcon = { IconButton(onClick = close) { Icon(Icons.Default.Close, stringResource(R.string.action_cancel)) } },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
                 )
             },
             bottomBar = {
-                BottomActionBar {
+                if (!deleteSelection.active) BottomActionBar {
                     val picked = viewModel.selected - excludedIds
                     NutritionButton(stringResource(R.string.exercise_add_selected, picked.size), {
                         onConfirm(picked.toList())
@@ -74,6 +79,11 @@ fun ExercisePickerDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
                     CategoryFilter(viewModel.category) { viewModel.category = it }
+                    if (!creating) viewModel.error?.let {
+                        Text(stringResource(it), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                    }
+                    if (exercises.isNotEmpty()) Text(stringResource(R.string.selection_hint), fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp)) {
                     item {
@@ -84,7 +94,12 @@ fun ExercisePickerDialog(
                             exercises.forEachIndexed { index, exercise ->
                                 if (index > 0) ListDivider()
                                 ExerciseCheckRow(exercise, added = exercise.id in excludedIds,
-                                    checked = exercise.id in viewModel.selected) { viewModel.toggle(exercise.id) }
+                                    checked = exercise.id in viewModel.selected,
+                                    selecting = deleteSelection.active,
+                                    marked = deleteSelection.isSelected(exercise.id),
+                                    clickModifier = Modifier.selectionClickable(deleteSelection, exercise.id,
+                                        enabled = exercise.id !in excludedIds) { viewModel.toggle(exercise.id) }
+                                ) { viewModel.toggle(exercise.id) }
                             }
                         }
                     }
@@ -124,16 +139,19 @@ private fun CategoryFilter(selected: ExerciseCategory?, onSelect: (ExerciseCateg
 }
 
 @Composable
-private fun ExerciseCheckRow(exercise: ExerciseEntity, added: Boolean, checked: Boolean, onToggle: () -> Unit) {
+private fun ExerciseCheckRow(exercise: ExerciseEntity, added: Boolean, checked: Boolean, selecting: Boolean,
+    marked: Boolean, clickModifier: Modifier, onToggle: () -> Unit) {
     val subtitle = if (added) stringResource(R.string.exercise_already_added)
     else listOfNotNull(
         stringResource(ExerciseCategory.from(exercise.category).labelRes()),
         stringResource(Equipment.from(exercise.equipment).labelRes()),
         exercise.workingWeight?.let { stringResource(R.string.workout_weight_kg, formatWeight(it)) }
     ).joinToString(" · ")
-    Row(Modifier.fillMaxWidth().clickable(enabled = !added, onClick = onToggle).padding(horizontal = 8.dp, vertical = 4.dp),
+    Row(Modifier.fillMaxWidth().background(selectionTint(marked, Color.Transparent)).then(clickModifier)
+        .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Checkbox(checked = checked || added, onCheckedChange = { onToggle() }, enabled = !added)
+        if (selecting) Box(Modifier.minimumInteractiveComponentSize(), contentAlignment = Alignment.Center) { SelectionMark(marked) }
+        else Checkbox(checked = checked || added, onCheckedChange = { onToggle() }, enabled = !added)
         RowTitle(exercise.name, subtitle, Modifier.weight(1f).padding(vertical = 8.dp))
     }
 }
