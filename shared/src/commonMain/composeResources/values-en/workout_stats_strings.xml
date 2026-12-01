@@ -1,0 +1,35 @@
+<resources>
+    <string name="workout_history_title">History and stats</string>
+    <string name="workout_history_tab">History</string>
+    <string name="workout_stats_tab">Stats</string>
+    <string name="workout_history_dashboard_empty">Finished workouts will show up here</string>
+    <string name="workout_history_dashboard_summary">Workouts: %1$d · last %2$s</string>
+    <string name="workout_history_empty">No finished workouts yet. Finish a workout and it will show up here.</string>
+    <string name="workout_history_row">%1$s · %2$d min · sets: %3$d</string>
+    <string name="workout_history_volume">Volume</string>
+    <string name="workout_history_duration">Duration</string>
+    <string name="workout_history_sets">Sets</string>
+    <string name="workout_history_date">Date</string>
+    <string name="workout_minutes">%1$d min</string>
+    <string name="workout_volume_kg">%1$s kg</string>
+    <string name="workout_history_no_sets">No sets were logged in this workout.</string>
+    <string name="workout_period_month">30 days</string>
+    <string name="workout_period_quarter">90 days</string>
+    <string name="workout_period_all">All time</string>
+    <string name="workout_stats_muscles">Muscle groups</string>
+    <string name="workout_stats_exercises">Exercises</string>
+    <string name="workout_stats_empty">No sets in this period.</string>
+    <string name="workout_muscle_row">Sets: %1$d · workouts: %2$d · volume %3$s kg</string>
+    <string name="workout_exercise_row">Best %1$s kg · last %2$s kg · workouts: %3$d</string>
+    <string name="workout_exercise_reps_row">Last reps: %1$d · workouts: %2$d</string>
+    <string name="workout_progress_best">Best</string>
+    <string name="workout_progress_last">Last</string>
+    <string name="workout_progress_change">Change</string>
+    <string name="workout_progress_sessions">Workouts</string>
+    <string name="workout_metric_weight">Weight</string>
+    <string name="workout_metric_volume">Volume</string>
+    <string name="workout_metric_reps">Reps</string>
+    <string name="workout_progress_chart_hint">At least two workouts are needed to see progress.</string>
+    <string name="workout_progress_chart_description">Chart: %1$s</string>
+    <string name="workout_progress_history">Workouts with this exercise</string>
+</resources>

@@ -31,9 +31,13 @@ import com.quotafit.app.ui.screens.target.EditTargetScreen
 import com.quotafit.app.ui.screens.water.AddWaterScreen
 import com.quotafit.app.ui.screens.water.WaterMainScreen
 import com.quotafit.app.ui.screens.weight.WeightScreen
+import com.quotafit.app.ui.screens.workout.ExerciseProgressScreen
 import com.quotafit.app.ui.screens.workout.ExerciseSetsScreen
 import com.quotafit.app.ui.screens.workout.NewWorkoutScreen
 import com.quotafit.app.ui.screens.workout.WorkoutDashboardCard
+import com.quotafit.app.ui.screens.workout.WorkoutHistoryDashboardCard
+import com.quotafit.app.ui.screens.workout.WorkoutHistoryScreen
+import com.quotafit.app.ui.screens.workout.WorkoutSessionHistoryScreen
 import com.quotafit.app.ui.screens.workout.WorkoutPlanScreen
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
 import com.quotafit.app.ui.viewmodels.food.CreateDishViewModel
@@ -95,6 +99,7 @@ fun AppNavigation(
                         onOpenWorkout = { id -> navController.navigate(WorkoutPlan(id)) },
                         onNewWorkout = { navController.navigate(WorkoutNew) }
                     )
+                    WorkoutHistoryDashboardCard(onClick = { navController.navigate(WorkoutHistory) })
                 }
             )
         }
@@ -118,6 +123,22 @@ fun AppNavigation(
 
         composable<WorkoutExercise> {
             ExerciseSetsScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable<WorkoutHistory> {
+            WorkoutHistoryScreen(
+                onBack = { navController.popBackStack() },
+                onOpenSession = { id -> navController.navigate(WorkoutHistorySession(id)) },
+                onOpenExercise = { id -> navController.navigate(WorkoutExerciseProgress(id)) }
+            )
+        }
+
+        composable<WorkoutHistorySession> {
+            WorkoutSessionHistoryScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable<WorkoutExerciseProgress> {
+            ExerciseProgressScreen(onBack = { navController.popBackStack() })
         }
 
         composable<WeightHistory> {

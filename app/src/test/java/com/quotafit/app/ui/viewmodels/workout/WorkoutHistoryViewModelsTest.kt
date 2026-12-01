@@ -1,0 +1,97 @@
+package com.quotafit.app.ui.viewmodels.workout
+
+import androidx.lifecycle.SavedStateHandle
+import com.quotafit.app.data.local.entity.WorkoutSessionEntity
+import com.quotafit.app.data.local.entity.WorkoutSetRecord
+import com.quotafit.app.domain.model.ExerciseCategory
+import com.quotafit.app.domain.repository.WorkoutRepository
+import com.quotafit.app.domain.stats.StatsPeriod
+import com.quotafit.app.utils.MainDispatcherRule
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class WorkoutHistoryViewModelsTest {
+    @get:Rule val main = MainDispatcherRule()
+    private val day = 24L * 60 * 60 * 1000
+    private val now = 100 * day
+    private val clock = object : Clock { override fun now() = Instant.fromEpochMilliseconds(now) }
+    private lateinit var repository: WorkoutRepository
+
+    private val old = WorkoutSessionEntity(1, "Legs", startTime = 20 * day, endTime = 20 * day + 3_600_000)
+    private val recent = WorkoutSessionEntity(2, "Push", startTime = 95 * day, endTime = 95 * day + 1_800_000)
+    private fun record(session: WorkoutSessionEntity, logId: Long, exerciseId: Long, name: String, category: String,
+        number: Int, weight: Double, reps: Int) =
+        WorkoutSetRecord(session.id, session.name, session.startTime!!, logId, exerciseId, name, category, number, weight, reps)
+
+    private val records = MutableStateFlow(listOf(
+        record(recent, 20, 2, "Bench", "CHEST", 1, 60.0, 10),
+        record(recent, 21, 1, "Squat", "LEGS", 1, 90.0, 5),
+        record(old, 10, 1, "Squat", "LEGS", 1, 80.0, 8),
+        record(old, 10, 1, "Squat", "LEGS", 2, 85.0, 6)
+    ))
+
+    @Before
+    fun setUp() {
+        repository = mockk(relaxed = true)
+        every { repository.getFinishedSessions() } returns flowOf(listOf(recent, old))
+        every { repository.getFinishedSetRecords() } returns records
+    }
+
+    @Test
+    fun `history lists finished workouts and statistics follow the chosen period`() = runTest {
+        val vm = WorkoutHistoryViewModel(repository, clock)
+
+        assertEquals(listOf(2L, 1L), vm.history.value.map { it.sessionId })
+        assertEquals(StatsPeriod.ALL, vm.period.value)
+        assertEquals(listOf("Bench", "Squat"), vm.exercises.value.map { it.name })
+        assertEquals(3, vm.muscleGroups.value.first { it.category == ExerciseCategory.LEGS }.setCount)
+
+        vm.selectPeriod(StatsPeriod.MONTH)
+
+        assertEquals(1, vm.muscleGroups.value.first { it.category == ExerciseCategory.LEGS }.setCount)
+        assertEquals(1, vm.exercises.value.first { it.name == "Squat" }.sessionCount)
+        assertEquals(2, vm.history.value.size)
+    }
+
+    @Test
+    fun `session details show the workout and its exercises with sets`() = runTest {
+        every { repository.getFinishedSessions() } returns flowOf(listOf(recent, old))
+        val vm = WorkoutSessionHistoryViewModel(repository, SavedStateHandle(mapOf("sessionId" to 1L)))
+
+        val state = vm.state.value!!
+        assertEquals("Legs", state.workout.name)
+        assertEquals(60, state.workout.durationMinutes)
+        assertEquals(listOf("Squat"), state.exercises.map { it.exerciseName })
+        assertEquals(2, state.exercises.single().sets.size)
+    }
+
+    @Test
+    fun `exercise progress shows every workout of that exercise and switches the chart metric`() = runTest {
+        val vm = ExerciseProgressViewModel(repository, SavedStateHandle(mapOf("exerciseId" to 1L)))
+
+        val stats = vm.stats.value!!
+        assertEquals("Squat", stats.name)
+        assertEquals(listOf(85.0, 90.0), vm.chartValues.value)
+        vm.selectMetric(ProgressMetric.VOLUME)
+        assertEquals(listOf(80.0 * 8 + 85.0 * 6, 450.0), vm.chartValues.value)
+        vm.selectMetric(ProgressMetric.REPS)
+        assertEquals(listOf(14.0, 5.0), vm.chartValues.value)
+    }
+
+    @Test
+    fun `unknown exercise has no progress`() = runTest {
+        val vm = ExerciseProgressViewModel(repository, SavedStateHandle(mapOf("exerciseId" to 99L)))
+        assertNull(vm.stats.value)
+        assertTrue(vm.chartValues.value.isEmpty())
+    }
+}

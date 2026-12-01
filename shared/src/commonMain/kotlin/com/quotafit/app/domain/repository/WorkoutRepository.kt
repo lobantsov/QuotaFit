@@ -5,6 +5,7 @@ import com.quotafit.app.data.local.entity.ExerciseLogEntity
 import com.quotafit.app.data.local.entity.ExerciseLogWithSets
 import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
+import com.quotafit.app.data.local.entity.WorkoutSetRecord
 import com.quotafit.app.domain.model.PlannedExercise
 import com.quotafit.app.domain.model.SavedWorkout
 import com.quotafit.app.domain.model.WorkoutLimits
@@ -48,4 +49,7 @@ interface WorkoutRepository {
     suspend fun addSet(exerciseLogId: Long, weight: Double, reps: Int): Long
     suspend fun updateSet(set: SetLogEntity)
     suspend fun deleteSet(set: SetLogEntity)
+
+    /** Every set of finished workouts, newest workout first, for history and statistics. */
+    fun getFinishedSetRecords(): Flow<List<WorkoutSetRecord>>
 }

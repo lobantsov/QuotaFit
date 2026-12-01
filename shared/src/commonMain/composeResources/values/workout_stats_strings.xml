@@ -1,0 +1,35 @@
+<resources>
+    <string name="workout_history_title">Історія і статистика</string>
+    <string name="workout_history_tab">Історія</string>
+    <string name="workout_stats_tab">Статистика</string>
+    <string name="workout_history_dashboard_empty">Завершені тренування з'являться тут</string>
+    <string name="workout_history_dashboard_summary">Тренувань: %1$d · останнє %2$s</string>
+    <string name="workout_history_empty">Ще немає завершених тренувань. Завершіть тренування, і воно з'явиться тут.</string>
+    <string name="workout_history_row">%1$s · %2$d хв · підходів: %3$d</string>
+    <string name="workout_history_volume">Обсяг</string>
+    <string name="workout_history_duration">Тривалість</string>
+    <string name="workout_history_sets">Підходи</string>
+    <string name="workout_history_date">Дата</string>
+    <string name="workout_minutes">%1$d хв</string>
+    <string name="workout_volume_kg">%1$s кг</string>
+    <string name="workout_history_no_sets">У цьому тренуванні немає записаних підходів.</string>
+    <string name="workout_period_month">30 днів</string>
+    <string name="workout_period_quarter">90 днів</string>
+    <string name="workout_period_all">Увесь час</string>
+    <string name="workout_stats_muscles">Групи м'язів</string>
+    <string name="workout_stats_exercises">Вправи</string>
+    <string name="workout_stats_empty">За цей період немає підходів.</string>
+    <string name="workout_muscle_row">Підходів: %1$d · тренувань: %2$d · обсяг %3$s кг</string>
+    <string name="workout_exercise_row">Найкраще %1$s кг · останнє %2$s кг · тренувань: %3$d</string>
+    <string name="workout_exercise_reps_row">Повторів востаннє: %1$d · тренувань: %2$d</string>
+    <string name="workout_progress_best">Найкраще</string>
+    <string name="workout_progress_last">Останнє</string>
+    <string name="workout_progress_change">Зміна</string>
+    <string name="workout_progress_sessions">Тренувань</string>
+    <string name="workout_metric_weight">Вага</string>
+    <string name="workout_metric_volume">Обсяг</string>
+    <string name="workout_metric_reps">Повтори</string>
+    <string name="workout_progress_chart_hint">Потрібно щонайменше два тренування, щоб побачити динаміку.</string>
+    <string name="workout_progress_chart_description">Графік: %1$s</string>
+    <string name="workout_progress_history">Тренування з цією вправою</string>
+</resources>

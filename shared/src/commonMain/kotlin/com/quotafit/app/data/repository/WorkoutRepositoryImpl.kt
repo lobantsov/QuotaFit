@@ -9,6 +9,7 @@ import com.quotafit.app.data.local.entity.ExerciseLogEntity
 import com.quotafit.app.data.local.entity.ExerciseLogWithSets
 import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
+import com.quotafit.app.data.local.entity.WorkoutSetRecord
 import com.quotafit.app.domain.model.PlannedExercise
 import com.quotafit.app.domain.model.SavedWorkout
 import com.quotafit.app.domain.repository.WorkoutRepository
@@ -82,4 +83,6 @@ class WorkoutRepositoryImpl(
     override suspend fun updateSet(set: SetLogEntity) = setLogDao.update(set)
 
     override suspend fun deleteSet(set: SetLogEntity) = setLogDao.delete(set)
+
+    override fun getFinishedSetRecords(): Flow<List<WorkoutSetRecord>> = setLogDao.getFinishedSetRecords()
 }

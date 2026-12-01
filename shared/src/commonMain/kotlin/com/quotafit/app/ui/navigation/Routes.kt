@@ -3,7 +3,7 @@ package com.quotafit.app.ui.navigation
 import kotlinx.serialization.Serializable
 
 // Type-safe navigation routes. Argument names are read by view models through SavedStateHandle,
-// so keep them stable (productId, recipeId, weight, sessionId, exerciseLogId).
+// so keep them stable (productId, recipeId, weight, sessionId, exerciseLogId, exerciseId).
 
 @Serializable data object Onboarding
 @Serializable data object Dashboard
@@ -12,6 +12,9 @@ import kotlinx.serialization.Serializable
 @Serializable data object WorkoutNew
 @Serializable data class WorkoutPlan(val sessionId: Long)
 @Serializable data class WorkoutExercise(val exerciseLogId: Long)
+@Serializable data object WorkoutHistory
+@Serializable data class WorkoutHistorySession(val sessionId: Long)
+@Serializable data class WorkoutExerciseProgress(val exerciseId: Long)
 @Serializable data class FoodDetail(val date: Long = -1L)
 @Serializable data class QuickAddMacro(val logId: Long? = null, val date: Long = -1L)
 @Serializable data class AddFood(val date: Long = -1L, val time: String? = null, val logIds: String? = null)

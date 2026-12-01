@@ -21,6 +21,9 @@ import com.quotafit.app.ui.viewmodels.workout.ExercisePickerViewModel
 import com.quotafit.app.ui.viewmodels.workout.ExerciseSetsViewModel
 import com.quotafit.app.ui.viewmodels.workout.NewWorkoutViewModel
 import com.quotafit.app.ui.viewmodels.workout.WorkoutDashboardViewModel
+import com.quotafit.app.ui.viewmodels.workout.WorkoutHistoryViewModel
+import com.quotafit.app.ui.viewmodels.workout.WorkoutSessionHistoryViewModel
+import com.quotafit.app.ui.viewmodels.workout.ExerciseProgressViewModel
 import com.quotafit.app.ui.viewmodels.workout.WorkoutPlanViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -48,5 +51,8 @@ val viewModelModule = module {
     viewModel { ExerciseSetsViewModel(get(), get(), get(), get()) }
     viewModel { NewWorkoutViewModel(get(), get(), get(), get()) }
     viewModel { WorkoutDashboardViewModel(get()) }
+    viewModel { WorkoutHistoryViewModel(get(), get()) }
+    viewModel { WorkoutSessionHistoryViewModel(get(), get()) }
+    viewModel { ExerciseProgressViewModel(get(), get()) }
     viewModel { WorkoutPlanViewModel(get(), get(), get(), get()) }
 }
