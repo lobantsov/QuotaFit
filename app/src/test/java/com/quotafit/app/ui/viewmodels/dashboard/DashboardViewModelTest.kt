@@ -92,4 +92,15 @@ class DashboardViewModelTest {
         viewModel.cycleWaterAmount(step = 1)
         coVerify(exactly = 0) { prefsRepository.saveCurrentWaterIndex(any()) }
     }
+
+    @Test
+    fun `water target follows the saved goal`() = runTest {
+        every { prefsRepository.waterGoalFlow } returns flowOf(3000)
+        val vm = DashboardViewModel(userRepository, productDao, waterRepository, prefsRepository, mockk(relaxed = true))
+        vm.targetWater.test {
+            val first = awaitItem()
+            assertEquals(3000, if (first == 3000) first else awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

@@ -153,4 +153,33 @@ class AppPreferencesRepositoryTest {
         assertEquals("System", repository.languageFlow.first())
         assertEquals(75.0, repository.weightGoalFlow.first()!!, 0.0)
     }
+
+    @Test
+    fun `water goal defaults to two litres and survives reopening`() = runBlocking {
+        assertEquals(2000, repository.waterGoalFlow.first())
+        repository.saveWaterGoal(2750)
+        storeJob.cancelAndJoin()
+        openStore()
+        assertEquals(2750, repository.waterGoalFlow.first())
+    }
+
+    @Test
+    fun `water goal outside allowed range is rejected`() = runBlocking {
+        for (value in listOf(0, -500, com.quotafit.app.domain.model.WaterGoal.MAX_ML + 1)) {
+            try {
+                repository.saveWaterGoal(value)
+                fail("$value must be rejected")
+            } catch (_: IllegalArgumentException) { }
+        }
+        assertEquals(2000, repository.waterGoalFlow.first())
+    }
+
+    @Test
+    fun `water goal is part of the backup snapshot`() = runBlocking {
+        repository.saveWaterGoal(3000)
+        val saved = repository.snapshot()
+        repository.saveWaterGoal(1500)
+        repository.replaceAll(saved)
+        assertEquals(3000, repository.waterGoalFlow.first())
+    }
 }

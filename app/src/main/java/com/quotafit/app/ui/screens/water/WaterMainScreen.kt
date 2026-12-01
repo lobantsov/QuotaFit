@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
@@ -44,6 +45,17 @@ fun WaterMainScreen(
     val totalWater by viewModel.totalWaterConsumed.collectAsState()
     val targetWater by viewModel.targetWaterMl.collectAsState()
     val waterHistory by viewModel.waterHistory.collectAsState()
+    var editingGoal by remember { mutableStateOf(false) }
+
+    if (editingGoal) {
+        WaterGoalDialog(
+            currentMl = targetWater,
+            busy = viewModel.savingGoal,
+            error = viewModel.goalError,
+            onDismiss = { editingGoal = false; viewModel.clearGoalError() },
+            onSave = { viewModel.saveWaterGoal(it) { editingGoal = false } }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -119,12 +131,26 @@ fun WaterMainScreen(
                         trackColor = MaterialTheme.colorScheme.surfaceVariant,
                         strokeCap = StrokeCap.Round
                     )
-                    Text(
-                        "${stringResource(id = R.string.target_label)} $targetWater",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 12.dp)
-                    )
+                    Row(
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClickLabel = stringResource(R.string.water_goal_edit)) { editingGoal = true }
+                            .padding(horizontal = 4.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "${stringResource(id = R.string.target_label)} $targetWater",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Icon(
+                            Icons.Default.Edit,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 4.dp).size(16.dp)
+                        )
+                    }
                 }
             }
 

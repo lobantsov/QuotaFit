@@ -22,6 +22,16 @@ class AppPreferencesRepository internal constructor(
         dataStore.edit { if (value == null) it.remove(weightGoalKey) else it[weightGoalKey] = value.toString() }
     }
 
+    private val waterGoalKey = stringPreferencesKey("water_goal_ml")
+    val waterGoalFlow: Flow<Int> = dataStore.data.map { prefs ->
+        prefs[waterGoalKey]?.toIntOrNull()?.takeIf(com.quotafit.app.domain.model.WaterGoal::isValid)
+            ?: com.quotafit.app.domain.model.WaterGoal.DEFAULT_ML
+    }
+    suspend fun saveWaterGoal(ml: Int) {
+        require(com.quotafit.app.domain.model.WaterGoal.isValid(ml))
+        dataStore.edit { it[waterGoalKey] = ml.toString() }
+    }
+
     private val mealTimeKey = stringPreferencesKey("preferred_meal_time")
     val preferredMealTimeFlow: Flow<String?> = dataStore.data.map { it[mealTimeKey] }
     suspend fun saveNutritionSettings(targets: com.quotafit.app.domain.model.NutritionTargets?, time: String?) {

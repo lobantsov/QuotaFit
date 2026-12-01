@@ -42,7 +42,7 @@ val viewModelModule = module {
     viewModel { SettingsViewModel(get(), get()) }
     viewModel { EditTargetViewModel(get(), get()) }
     viewModel { AddWaterViewModel(get(), get()) }
-    viewModel { WaterViewModel(get(), get()) }
+    viewModel { WaterViewModel(get(), get(), get()) }
     viewModel { WeightViewModel(get(), get(), get()) }
     viewModel { ExercisePickerViewModel(get(), get()) }
     viewModel { ExerciseSetsViewModel(get(), get(), get(), get()) }

@@ -76,7 +76,8 @@ class DashboardViewModel(
         logs.sumOf { it.amountMl }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
-    val targetWater = MutableStateFlow(com.quotafit.app.domain.model.WaterGoal.DEFAULT_ML).asStateFlow()
+    val targetWater = prefsRepository.waterGoalFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), com.quotafit.app.domain.model.WaterGoal.DEFAULT_ML)
 
     val currentQuickWaterAmount = combine(
         prefsRepository.waterVolumesFlow,
