@@ -8,7 +8,6 @@ import com.quotafit.app.data.local.AppDatabase
 import com.quotafit.app.data.local.DatabaseMigrations
 import com.quotafit.app.data.local.QuotaFitDatabase
 import com.quotafit.app.data.local.datastore.AppPreferencesRepository
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -23,8 +22,6 @@ import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Writes the whole local database plus app settings into a single zip archive and restores it.
@@ -32,16 +29,14 @@ import javax.inject.Singleton
  * After [restore] succeeds the live database is closed, so the caller must restart the app;
  * on the next start Room opens the restored file normally.
  */
-@Singleton
 class DatabaseBackupManager internal constructor(
     private val context: Context,
     private val database: AppDatabase,
     private val preferences: AppPreferencesRepository,
     private val databaseName: String
 ) {
-    @Inject
     constructor(
-        @ApplicationContext context: Context,
+        context: Context,
         database: AppDatabase,
         preferences: AppPreferencesRepository
     ) : this(context, database, preferences, QuotaFitDatabase.NAME)
@@ -57,6 +52,11 @@ class DatabaseBackupManager internal constructor(
             snapshot.inputStream().use { it.copyTo(zip) }
             zip.closeEntry()
             zip.putEntry(PREFERENCES_ENTRY, settings.toByteArray())
+            SQLiteDatabase.openDatabase(snapshot.path, null, SQLiteDatabase.OPEN_READONLY, silentErrors).use { db ->
+                CsvTablesExporter.export({ db.rawQuery(it, null) }, kotlinx.datetime.TimeZone.currentSystemDefault()) { name, bytes ->
+                    zip.putEntry(CsvTablesExporter.FOLDER + name, bytes)
+                }
+            }
             zip.finish()
             zip.flush()
         } finally {

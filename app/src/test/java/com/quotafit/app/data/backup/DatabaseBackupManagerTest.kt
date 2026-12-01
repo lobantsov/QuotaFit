@@ -103,6 +103,28 @@ class DatabaseBackupManagerTest {
     }
 
     @Test
+    fun `export adds readable csv`() = runBlocking {
+        database.productDao().insert(ProductEntity(1, "Rice", 130.0, 2.7, 0.3, 28.0))
+        val entries = unzip(exportBytes())
+        val products = String(entries.getValue(CsvTablesExporter.FOLDER + "products.csv"))
+        assertTrue(products.contains("Rice,130,2.7,0.3,28"))
+        assertTrue(entries.containsKey(CsvTablesExporter.FOLDER + "set_logs.csv"))
+    }
+
+    @Test
+    fun `restore ignores csv`() = runBlocking {
+        database.productDao().insert(ProductEntity(1, "Rice", 130.0, 2.7, 0.3, 28.0))
+        val entries = unzip(exportBytes()).toMutableMap()
+        entries[CsvTablesExporter.FOLDER + "products.csv"] = "name\nFake".toByteArray()
+        entries[CsvTablesExporter.FOLDER + "extra.csv"] = "garbage".toByteArray()
+        database.productDao().delete(ProductEntity(1, "Rice", 130.0, 2.7, 0.3, 28.0))
+        manager.restore(ByteArrayInputStream(zip(*entries.toList().toTypedArray())))
+        reopen()
+        assertEquals("Rice", database.productDao().getProductById(1)!!.name)
+        assertEquals(1, database.productDao().getProductCount())
+    }
+
+    @Test
     fun `rejects foreign file`() = runBlocking {
         database.productDao().insert(ProductEntity(1, "Rice", 130.0, 2.7, 0.3, 28.0))
         assertError(BackupError.NOT_A_BACKUP, "not a zip".toByteArray())
