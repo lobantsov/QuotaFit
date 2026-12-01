@@ -11,7 +11,7 @@ class WaterWidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
         DayChangeAlarm.schedule(context)
-        widgetEntryPoint(context).waterUpdater().start()
+        WidgetDependencies.waterUpdater().start()
     }
 
     override fun onDisabled(context: Context) {

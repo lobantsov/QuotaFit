@@ -11,7 +11,7 @@ class NutritionWidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
         DayChangeAlarm.schedule(context)
-        widgetEntryPoint(context).updater().start()
+        WidgetDependencies.nutritionUpdater().start()
     }
 
     override fun onDisabled(context: Context) {

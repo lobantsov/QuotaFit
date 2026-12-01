@@ -44,7 +44,7 @@ import kotlinx.coroutines.flow.first
 /** Home-screen widget: today's kcal, protein, fat and carbs against the goals. */
 class NutritionWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val source = widgetEntryPoint(context).source()
+        val source = WidgetDependencies.nutritionSource()
         val locale = widgetLocale(context)
         // Live for the whole session: update() only recomposes, it never calls provideGlance again.
         val models = WidgetUpdateTrigger.refreshes(WidgetUpdateTrigger.days()) { date ->
