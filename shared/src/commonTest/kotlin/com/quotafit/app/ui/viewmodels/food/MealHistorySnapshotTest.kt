@@ -1,8 +1,8 @@
 package com.quotafit.app.ui.viewmodels.food
 
 import com.quotafit.app.data.local.entity.*
-import org.junit.Assert.*
-import org.junit.Test
+import kotlin.test.*
+import kotlin.test.Test
 
 class MealHistorySnapshotTest {
     @Test

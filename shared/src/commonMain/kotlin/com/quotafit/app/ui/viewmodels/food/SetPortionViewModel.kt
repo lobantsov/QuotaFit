@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.data.local.entity.ProductEntity
 import kotlinx.coroutines.launch
-import java.util.Locale
+import com.quotafit.app.utils.NutritionFormat
 
 class SetPortionViewModel(
     private val productRepository: ProductRepository,
@@ -24,7 +24,7 @@ class SetPortionViewModel(
     private val initialServings = savedStateHandle.get<String>("weight")?.toDoubleOrNull()
         ?.takeIf { it.isFinite() && it > 0 }?.div(100.0) ?: 1.0
     var servings by mutableStateOf(initialServings)
-    var servingsInputText by mutableStateOf(String.format(Locale.US, "%.2f", initialServings))
+    var servingsInputText by mutableStateOf(NutritionFormat.fixed(initialServings, 2, '.'))
 
     init {
         viewModelScope.launch {
@@ -33,9 +33,9 @@ class SetPortionViewModel(
     }
 
     fun onSliderChanged(newValue: Float) {
-        val rounded = String.format(Locale.US, "%.2f", newValue.toDouble()).toDouble()
+        val rounded = NutritionFormat.fixed(newValue.toDouble(), 2, '.').toDouble()
         servings = rounded.coerceIn(0.0, 1000.0)
-        servingsInputText = String.format(Locale.US, "%.2f", servings)
+        servingsInputText = NutritionFormat.fixed(servings, 2, '.')
     }
 
     fun onTextChanged(newValue: String) {

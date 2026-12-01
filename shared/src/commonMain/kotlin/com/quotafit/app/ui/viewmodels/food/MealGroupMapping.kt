@@ -28,7 +28,7 @@ internal fun nutritionOf(log: MealLogEntity, products: List<ProductEntity>): Nut
 }
 
 /** Sums exact values of all logs; nothing is rounded before the total is shown. */
-internal fun sumNutrition(logs: List<MealLogEntity>, products: List<ProductEntity>): NutritionAmounts =
+fun sumNutrition(logs: List<MealLogEntity>, products: List<ProductEntity>): NutritionAmounts =
     logs.fold(NutritionAmounts()) { total, log -> total + nutritionOf(log, products) }.nonNegative()
 
 private fun NutritionAmounts.nonNegative() = NutritionAmounts(calories.coerceAtLeast(0.0),

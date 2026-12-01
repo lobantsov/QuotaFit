@@ -4,8 +4,8 @@ import com.quotafit.app.data.local.entity.MealLogEntity
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.data.local.entity.withProductSnapshot
 import com.quotafit.app.domain.model.NutritionTargets
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.Test
 
 class NutritionPrecisionTest {
     private val product = ProductEntity(1, "Spinach", 23.0, 2.9, 0.4, 3.6)

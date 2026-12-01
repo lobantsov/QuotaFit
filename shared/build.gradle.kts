@@ -40,6 +40,7 @@ kotlin {
             api(libs.cmp.ui.tooling.preview)
             api(libs.jetbrains.lifecycle.viewmodel.compose)
             api(libs.jetbrains.lifecycle.runtime.compose)
+            api(libs.jetbrains.lifecycle.viewmodel.savedstate)
             api(project.dependencies.platform(libs.koin.bom))
             api(libs.koin.compose.viewmodel)
         }
