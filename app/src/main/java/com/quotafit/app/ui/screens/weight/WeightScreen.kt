@@ -245,14 +245,8 @@ fun WeightDashboardCard(onClick: () -> Unit, viewModel: WeightViewModel = hiltVi
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.weight_current).uppercase(), fontSize = 10.sp,
-                        letterSpacing = 0.7.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (latest != null) Surface(shape = RoundedCornerShape(5.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)) {
-                        Text(weightDate(latest.timestamp), fontSize = 9.sp, color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp))
-                    }
-                }
+                Text(stringResource(R.string.weight_current).uppercase(), fontSize = 10.sp,
+                    letterSpacing = 0.7.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(6.dp))
                 Text(current?.let { stringResource(R.string.weight_value, it) } ?: "—", fontSize = 25.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
