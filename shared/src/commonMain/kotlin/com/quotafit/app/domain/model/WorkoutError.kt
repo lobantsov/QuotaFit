@@ -19,8 +19,8 @@ enum class WorkoutError {
 
 class WorkoutException(val error: WorkoutError) : Exception(error.name)
 
-fun <T> workoutFailure(error: WorkoutError): Result<T> = Result.failure(WorkoutException(error))
+internal fun <T> workoutFailure(error: WorkoutError): Result<T> = Result.failure(WorkoutException(error))
 
 /** A real workout that has started and is not finished yet. */
-val WorkoutSessionEntity.isInProgress: Boolean
+internal val WorkoutSessionEntity.isInProgress: Boolean
     get() = !isTemplate && startTime != null && endTime == null

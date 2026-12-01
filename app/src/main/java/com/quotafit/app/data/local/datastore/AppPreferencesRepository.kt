@@ -14,7 +14,7 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "ap
 
 class AppPreferencesRepository internal constructor(
     private val dataStore: DataStore<Preferences>
-) {
+) : com.quotafit.app.domain.repository.WaterVolumeSettings, com.quotafit.app.domain.repository.NutritionTargetsSettings {
     private val weightGoalKey = stringPreferencesKey("weight_goal")
     val weightGoalFlow: Flow<Double?> = dataStore.data.map { it[weightGoalKey]?.toDoubleOrNull() }
     suspend fun saveWeightGoal(value: Double?) {
@@ -45,7 +45,7 @@ class AppPreferencesRepository internal constructor(
     }
 
     private val targetsKey = stringPreferencesKey("nutrition_targets")
-    val nutritionTargetsFlow: Flow<com.quotafit.app.domain.model.NutritionTargets?> = dataStore.data.map { prefs ->
+    override val nutritionTargetsFlow: Flow<com.quotafit.app.domain.model.NutritionTargets?> = dataStore.data.map { prefs ->
         // Calories are whole; macros are stored with full Double precision (older backups hold integers).
         val parts = prefs[targetsKey]?.split(",")
         val calories = parts?.getOrNull(0)?.trim()?.toIntOrNull()
@@ -73,12 +73,12 @@ class AppPreferencesRepository internal constructor(
     val themeFlow: Flow<String> = dataStore.data.map { it[THEME_KEY] ?: "System" }
     val languageFlow: Flow<String> = dataStore.data.map { it[LANG_KEY] ?: "System" }
 
-    val waterVolumesFlow: Flow<List<Int>> = dataStore.data.map { prefs ->
+    override val waterVolumesFlow: Flow<List<Int>> = dataStore.data.map { prefs ->
         val csv = prefs[WATER_VOLUMES_KEY] ?: "250,500,750"
         csv.split(",").mapNotNull { it.toIntOrNull() }
     }
 
-    val currentWaterIndexFlow: Flow<Int> = dataStore.data.map { it[CURRENT_WATER_INDEX_KEY]?.toIntOrNull() ?: 0 }
+    override val currentWaterIndexFlow: Flow<Int> = dataStore.data.map { it[CURRENT_WATER_INDEX_KEY]?.toIntOrNull() ?: 0 }
 
     suspend fun saveWaterVolumes(volumes: List<Int>) {
         dataStore.edit { it[WATER_VOLUMES_KEY] = volumes.joinToString(",") }

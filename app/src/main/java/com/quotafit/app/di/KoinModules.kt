@@ -42,7 +42,10 @@ import com.quotafit.app.widget.NutritionWidgetUpdater
 import com.quotafit.app.widget.WaterWidgetSource
 import com.quotafit.app.widget.WaterWidgetUpdater
 import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.binds
 import org.koin.dsl.module
+import com.quotafit.app.domain.repository.NutritionTargetsSettings
+import com.quotafit.app.domain.repository.WaterVolumeSettings
 import kotlin.time.Clock
 
 val clockModule = module {
@@ -61,7 +64,7 @@ val databaseModule = module {
     single { get<AppDatabase>().workoutSessionDao() }
     single { get<AppDatabase>().exerciseLogDao() }
     single { get<AppDatabase>().setLogDao() }
-    single { AppPreferencesRepository(androidContext()) }
+    single { AppPreferencesRepository(androidContext()) } binds arrayOf(WaterVolumeSettings::class, NutritionTargetsSettings::class)
 }
 
 val repositoryModule = module {
