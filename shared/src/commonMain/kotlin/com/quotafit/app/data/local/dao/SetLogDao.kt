@@ -26,24 +26,35 @@ interface SetLogDao : BaseDao<SetLogEntity> {
     /** Every set of finished workouts with its workout and exercise, for history and statistics. */
     @Query("""SELECT w.id AS sessionId, w.name AS sessionName, w.startTime AS startTime,
         e.id AS exerciseLogId, x.id AS exerciseId, x.name AS exerciseName, x.category AS category,
-        s.setNumber AS setNumber, s.weight AS weight, s.reps AS reps
+        s.setNumber AS setNumber, s.weight AS weight, s.reps AS reps, s.weightRight AS weightRight, s.repsRight AS repsRight
         FROM set_logs s
         JOIN exercise_logs e ON e.id = s.exerciseLogId
         JOIN workout_sessions w ON w.id = e.sessionId
         JOIN exercises x ON x.id = e.exerciseId
         WHERE w.isTemplate = 0 AND w.startTime IS NOT NULL AND w.endTime IS NOT NULL AND s.isCompleted = 1
-        ORDER BY w.startTime DESC, e.id ASC, s.setNumber ASC""")
+        ORDER BY w.startTime DESC, e.position ASC, e.id ASC, s.setNumber ASC""")
     fun getFinishedSetRecords(): Flow<List<WorkoutSetRecord>>
 
     @Query("""UPDATE exercises SET workingWeight = :weight
         WHERE id = (SELECT exerciseId FROM exercise_logs WHERE id = :exerciseLogId)""")
     suspend fun updateWorkingWeightFor(exerciseLogId: Long, weight: Double)
 
+    @Query("UPDATE set_logs SET setNumber = setNumber - 1 WHERE exerciseLogId = :exerciseLogId AND setNumber > :setNumber")
+    suspend fun shiftSetsAfter(exerciseLogId: Long, setNumber: Int)
+
+    /** Deletes a set and moves the later sets of the same exercise up, so numbers stay 1, 2, 3… */
+    @Transaction
+    suspend fun deleteAndRenumber(set: SetLogEntity) {
+        delete(set)
+        shiftSetsAfter(set.exerciseLogId, set.setNumber)
+    }
+
     /** Saves the next set and makes its weight the exercise's working weight, in one transaction. */
     @Transaction
-    suspend fun insertNextSet(exerciseLogId: Long, weight: Double, reps: Int): Long {
+    suspend fun insertNextSet(exerciseLogId: Long, weight: Double, reps: Int, weightRight: Double? = null,
+        repsRight: Int? = null): Long {
         val id = insert(SetLogEntity(exerciseLogId = exerciseLogId, setNumber = getNextSetNumber(exerciseLogId),
-            weight = weight, reps = reps))
+            weight = weight, reps = reps, weightRight = weightRight, repsRight = repsRight))
         updateWorkingWeightFor(exerciseLogId, weight)
         return id
     }

@@ -81,4 +81,9 @@
     <string name="workout_new_plan">New plan</string>
     <string name="workout_save_template">Save template</string>
     <string name="workout_save_planned">Plan for later</string>
+    <string name="workout_set_edit">Edit set %1$d</string>
+    <string name="workout_set_edit_title">Set %1$d</string>
+    <string name="workout_set_edit_hint">Tap a set to change its weight or reps, or to delete it.</string>
+    <string name="workout_set_delete_confirmation">Delete this set? The following sets move up.</string>
+    <string name="workout_planned_sets_label">Planned sets</string>
 </resources>

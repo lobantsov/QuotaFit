@@ -9,3 +9,7 @@ expect fun applyAppLanguage(language: String)
 /** Height of the screen area available to the app. */
 @Composable
 expect fun screenHeight(): Dp
+
+/** Puts plain text on the system clipboard. */
+@Composable
+expect fun rememberTextCopier(): (String) -> Unit

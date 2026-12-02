@@ -1,0 +1,5 @@
+<resources>
+    <string name="nav_home">Home</string>
+    <string name="nav_workouts">Workouts</string>
+    <string name="nav_food">Food</string>
+</resources>

@@ -17,4 +17,5 @@
     <string name="selection_keep_one_volume">Залиште хоча б один об'єм для швидкого додавання.</string>
     <string name="selection_remove_from_workout">Прибрати вибрані вправи з тренування разом із записаними підходами?</string>
     <string name="action_edit">Редагувати</string>
+    <string name="reorder_handle">Перетягніть, щоб змінити порядок</string>
 </resources>

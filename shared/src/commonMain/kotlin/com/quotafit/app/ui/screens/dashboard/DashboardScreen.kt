@@ -45,6 +45,7 @@ import com.quotafit.app.ui.screens.weight.WeightDashboardCard
 import com.quotafit.app.ui.viewmodels.dashboard.DashboardViewModel
 import com.quotafit.app.ui.format.DateFormatting
 import com.quotafit.app.utils.DateUtils
+import com.quotafit.app.ui.navigation.LocalMainBarPadding
 
 @Composable
 fun DashboardScreen(
@@ -71,7 +72,8 @@ fun DashboardScreen(
     val timestamp = DateUtils.getStartOfDay(date)
 
     Scaffold(topBar = { NutritionTopBar(stringResource(Res.string.dashboard_title), onProfile = onNavigateToSettings) }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + LocalMainBarPadding.current),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(Res.string.design_nutrition_plan).uppercase(), fontSize = 11.sp, lineHeight = 15.sp,

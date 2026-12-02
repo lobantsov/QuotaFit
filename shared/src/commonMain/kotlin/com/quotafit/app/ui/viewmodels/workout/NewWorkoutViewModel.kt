@@ -67,6 +67,12 @@ class NewWorkoutViewModel(
         }
     }
 
+    /** Moves an exercise of the plan from place [from] to place [to]. */
+    fun move(from: Int, to: Int) {
+        if (from !in items.indices || to !in items.indices || from == to) return
+        items = items.toMutableList().apply { add(to, removeAt(from)) }
+    }
+
     fun remove(exerciseId: Long) {
         items = items.filterNot { it.exerciseId == exerciseId }
     }

@@ -67,10 +67,13 @@ fun WorkoutPlanScreen(
             if (rows.isNotEmpty()) Text(stringResource(Res.string.selection_hint), fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (rows.isNotEmpty()) ListCard {
-                rows.forEachIndexed { index, row ->
-                    if (index > 0) ListDivider()
-                    PlanExerciseRow(row, selection.active, selection.isSelected(row.exerciseLogId),
-                        Modifier.selectionClickable(selection, row.exerciseLogId) { onOpenExercise(row.exerciseLogId) })
+                ReorderableColumn(rows, key = { it.exerciseLogId }, onMove = viewModel::moveExercise) { row, index, handle ->
+                    Column {
+                        if (index > 0) ListDivider()
+                        PlanExerciseRow(row, selection.active, selection.isSelected(row.exerciseLogId),
+                            Modifier.selectionClickable(selection, row.exerciseLogId) { onOpenExercise(row.exerciseLogId) },
+                            handle)
+                    }
                 }
             }
             QuotaOutlinedButton(stringResource(Res.string.workout_add_exercise), { picking = true }, icon = Icons.Default.Add)
@@ -100,12 +103,12 @@ fun WorkoutPlanScreen(
 }
 
 @Composable
-private fun PlanExerciseRow(row: PlanRow, selecting: Boolean, marked: Boolean, clickModifier: Modifier) {
+private fun PlanExerciseRow(row: PlanRow, selecting: Boolean, marked: Boolean, clickModifier: Modifier, handle: Modifier) {
     val subtitle = row.lastSet?.let { stringResource(Res.string.workout_last_set, formatWeight(it.weight), it.reps) }
         ?: row.workingWeight?.let { stringResource(Res.string.workout_working_weight, formatWeight(it)) }
         ?: stringResource(Res.string.workout_not_started)
     NavigationRow(row.name, subtitle, Modifier.background(selectionTint(marked, Color.Transparent)).then(clickModifier),
-        showArrow = !selecting, leading = { if (selecting) SelectionMark(marked) }) {
+        showArrow = !selecting, leading = { if (selecting) SelectionMark(marked) else DragHandle(handle) }) {
         val progress = stringResource(Res.string.workout_progress_short, row.doneSets, row.plannedSets)
         if (row.isComplete) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

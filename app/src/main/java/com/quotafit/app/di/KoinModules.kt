@@ -34,6 +34,7 @@ import com.quotafit.app.domain.usecase.GetNutritionTargetsUseCase
 import com.quotafit.app.domain.usecase.GetRecipeWithIngredientsUseCase
 import com.quotafit.app.domain.usecase.GetRecipesUseCase
 import com.quotafit.app.domain.usecase.LogDishPortionUseCase
+import com.quotafit.app.domain.usecase.EditSetUseCase
 import com.quotafit.app.domain.usecase.LogSetUseCase
 import com.quotafit.app.domain.usecase.QuickAddWaterUseCase
 import com.quotafit.app.domain.usecase.StartWorkoutSessionUseCase
@@ -98,6 +99,7 @@ val useCaseModule = module {
     factory { GetRecipeWithIngredientsUseCase(get()) }
     factory { LogDishPortionUseCase(get()) }
     factory { LogSetUseCase(get()) }
+    factory { EditSetUseCase(get()) }
     factory { QuickAddWaterUseCase(get(), get()) }
     factory { StartWorkoutSessionUseCase(get(), get()) }
     factory { SaveWorkoutPlanUseCase(get()) }

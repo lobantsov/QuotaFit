@@ -3,6 +3,9 @@ package com.quotafit.app.ui.viewmodels.workout
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quotafit.app.domain.repository.WorkoutRepository
+import com.quotafit.app.domain.usecase.FinishWorkoutSessionUseCase
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,8 +22,10 @@ data class ActiveWorkoutSummary(
     val plannedSets: Int
 )
 
+/** The running workout, shown wherever a new one could be started, so it is never lost. */
 class WorkoutDashboardViewModel(
-    repository: WorkoutRepository
+    repository: WorkoutRepository,
+    private val finishWorkout: FinishWorkoutSessionUseCase
 ) : ViewModel() {
     @OptIn(ExperimentalCoroutinesApi::class)
     val active: StateFlow<ActiveWorkoutSummary?> = repository.getActiveSession().flatMapLatest { session ->
@@ -35,4 +40,14 @@ class WorkoutDashboardViewModel(
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Finishes the running workout with the sets logged so far. */
+    fun finishActive() {
+        val running = active.value ?: return
+        viewModelScope.launch {
+            try { finishWorkout(running.sessionId) }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { /* the card keeps showing the workout */ }
+        }
+    }
 }

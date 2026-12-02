@@ -68,7 +68,9 @@ class WorkoutRepositoryImpl(
     override suspend fun getExerciseLogById(id: Long): ExerciseLogEntity? = exerciseLogDao.getExerciseLogById(id)
 
     override suspend fun addExerciseToSession(sessionId: Long, exerciseId: Long, plannedSets: Int): Long =
-        exerciseLogDao.insert(ExerciseLogEntity(sessionId = sessionId, exerciseId = exerciseId, plannedSets = plannedSets))
+        exerciseLogDao.insertLast(ExerciseLogEntity(sessionId = sessionId, exerciseId = exerciseId, plannedSets = plannedSets))
+
+    override suspend fun reorderSessionExercises(exerciseLogIds: List<Long>) = exerciseLogDao.reorder(exerciseLogIds)
 
     override suspend fun updatePlannedSets(exerciseLogId: Long, plannedSets: Int) =
         exerciseLogDao.updatePlannedSets(exerciseLogId, plannedSets)
@@ -77,12 +79,12 @@ class WorkoutRepositoryImpl(
 
     override suspend fun removeExerciseFromSession(exerciseLogId: Long) = exerciseLogDao.deleteById(exerciseLogId)
 
-    override suspend fun addSet(exerciseLogId: Long, weight: Double, reps: Int): Long =
-        setLogDao.insertNextSet(exerciseLogId, weight, reps)
+    override suspend fun addSet(exerciseLogId: Long, weight: Double, reps: Int, weightRight: Double?, repsRight: Int?): Long =
+        setLogDao.insertNextSet(exerciseLogId, weight, reps, weightRight, repsRight)
 
     override suspend fun updateSet(set: SetLogEntity) = setLogDao.update(set)
 
-    override suspend fun deleteSet(set: SetLogEntity) = setLogDao.delete(set)
+    override suspend fun deleteSet(set: SetLogEntity) = setLogDao.deleteAndRenumber(set)
 
     override fun getFinishedSetRecords(): Flow<List<WorkoutSetRecord>> = setLogDao.getFinishedSetRecords()
 }

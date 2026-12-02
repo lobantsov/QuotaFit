@@ -70,9 +70,26 @@ object DatabaseMigrations {
         }
     }
 
+    /** Exercises get an explicit place in their workout; existing ones keep the order they were added in. */
+    val MIGRATION_8_9 = object : Migration(8, 9) {
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("ALTER TABLE exercise_logs ADD COLUMN position INTEGER NOT NULL DEFAULT 0")
+            connection.execSQL("UPDATE exercise_logs SET position = id")
+        }
+    }
+
+    /** One-sided exercises: a flag on the exercise and the right side of each set. */
+    val MIGRATION_9_10 = object : Migration(9, 10) {
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("ALTER TABLE exercises ADD COLUMN isUnilateral INTEGER NOT NULL DEFAULT 0")
+            connection.execSQL("ALTER TABLE set_logs ADD COLUMN weightRight REAL")
+            connection.execSQL("ALTER TABLE set_logs ADD COLUMN repsRight INTEGER")
+        }
+    }
+
     /** Oldest schema that can still be upgraded in place; older files are rejected, never wiped. */
     const val MIN_SUPPORTED_VERSION = 3
 
     /** Every upgrade step, in order. A release that bumps the schema must append its step here. */
-    val ALL: Array<Migration> = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+    val ALL: Array<Migration> = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
 }

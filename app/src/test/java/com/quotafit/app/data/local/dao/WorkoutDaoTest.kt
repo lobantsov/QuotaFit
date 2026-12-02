@@ -47,6 +47,37 @@ class WorkoutDaoTest : RoomTest() {
     }
 
     @Test
+    fun `exercise order is kept`() = runBlocking {
+        val squat = exercises.insert(ExerciseEntity(name = "Squat", category = "Legs", equipment = "Barbell"))
+        val row = exercises.insert(ExerciseEntity(name = "Row", category = "Back", equipment = "Barbell"))
+        val press = exercises.insert(ExerciseEntity(name = "Press", category = "Chest", equipment = "Barbell"))
+        val sessionId = sessions.createWithExercises(WorkoutSessionEntity(name = "Full", startTime = 100), listOf(
+            ExerciseLogEntity(sessionId = 0, exerciseId = squat), ExerciseLogEntity(sessionId = 0, exerciseId = row)))
+        val ids = exerciseLogs.getSessionExercises(sessionId).first().map { it.log.id }
+
+        exerciseLogs.reorder(listOf(ids[1], ids[0]))
+        exerciseLogs.insertLast(ExerciseLogEntity(sessionId = sessionId, exerciseId = press))
+
+        assertEquals(listOf("Row", "Squat", "Press"),
+            exerciseLogs.getSessionExercises(sessionId).first().map { it.exercise.name })
+    }
+
+    @Test
+    fun `deleted set renumbers rest`() = runBlocking {
+        val exerciseId = exercises.insert(ExerciseEntity(name = "Squat", category = "Legs", equipment = "Barbell"))
+        val sessionId = sessions.insert(WorkoutSessionEntity(name = "Legs", startTime = 100))
+        val logId = exerciseLogs.insert(ExerciseLogEntity(sessionId = sessionId, exerciseId = exerciseId))
+        sets.insertNextSet(logId, 60.0, 10)
+        val second = sets.getSetById(sets.insertNextSet(logId, 70.0, 8))!!
+        sets.insertNextSet(logId, 80.0, 6)
+
+        sets.deleteAndRenumber(second)
+
+        val left = exerciseLogs.getSessionExercises(sessionId).first().single().sortedSets
+        assertEquals(listOf(1 to 60.0, 2 to 80.0), left.map { it.setNumber to it.weight })
+    }
+
+    @Test
     fun `active session is started unfinished and not a template`() = runBlocking {
         assertNull(sessions.getActiveSession().first())
         sessions.insert(WorkoutSessionEntity(name = "Template", startTime = 50, isTemplate = true))

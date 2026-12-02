@@ -24,6 +24,7 @@ import com.quotafit.app.ui.selection.MultiSelection
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
 import com.quotafit.app.ui.components.*
+import com.quotafit.app.ui.viewmodels.workout.ActiveWorkoutSummary
 import com.quotafit.app.ui.viewmodels.workout.NewWorkoutViewModel
 import com.quotafit.app.ui.viewmodels.workout.formatWeight
 import com.quotafit.app.ui.viewmodels.workout.labelRes
@@ -32,8 +33,12 @@ import com.quotafit.app.ui.viewmodels.workout.labelRes
 fun NewWorkoutScreen(
     onBack: () -> Unit,
     onStarted: (Long) -> Unit,
-    viewModel: NewWorkoutViewModel = koinViewModel()
+    viewModel: NewWorkoutViewModel = koinViewModel(),
+    running: ActiveWorkoutSummary? = null,
+    onFinishRunning: () -> Unit = {}
 ) {
+    // Only one workout runs at a time: while one does, it is shown on top and starting is off.
+    val canStart = viewModel.canStart && running == null
     var picking by rememberSaveable { mutableStateOf(false) }
     val saved by viewModel.saved.collectAsState()
     val selection = viewModel.savedSelection
@@ -52,7 +57,7 @@ fun NewWorkoutScreen(
                     QuotaOutlinedButton(stringResource(Res.string.workout_save_planned),
                         { viewModel.save(asTemplate = false, onSaved = onBack) }, Modifier.weight(1f), enabled = viewModel.canStart)
                 }
-                NutritionButton(stringResource(Res.string.workout_start), { viewModel.start(onStarted) }, enabled = viewModel.canStart)
+                NutritionButton(stringResource(Res.string.workout_start), { viewModel.start(onStarted) }, enabled = canStart)
             }
         }
     ) { padding ->
@@ -60,8 +65,9 @@ fun NewWorkoutScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
+            running?.let { ActiveWorkoutCard(it, { onStarted(it.sessionId) }, onFinishRunning) }
             if (saved.isNotEmpty()) {
-                SavedWorkoutsSection(saved, selection) { id -> viewModel.startSaved(id, onStarted) }
+                SavedWorkoutsSection(saved, selection) { id -> if (running == null) viewModel.startSaved(id, onStarted) }
                 SectionHeader(stringResource(Res.string.workout_new_plan))
             }
             OutlinedTextField(
@@ -79,10 +85,12 @@ fun NewWorkoutScreen(
                 if (viewModel.items.isEmpty()) {
                     Text(stringResource(Res.string.workout_empty_plan), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else ListCard {
-                    viewModel.items.forEachIndexed { index, item ->
+                    ReorderableColumn(viewModel.items, key = { it.exerciseId }, onMove = viewModel::move) { item, index, handle ->
+                      Column {
                         if (index > 0) ListDivider()
-                        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            DragHandle(handle)
                             val category = stringResource(item.category.labelRes())
                             val subtitle = item.workingWeight?.let {
                                 stringResource(Res.string.exercise_subtitle, category,
@@ -103,6 +111,7 @@ fun NewWorkoutScreen(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
+                      }
                     }
                 }
                 QuotaOutlinedButton(stringResource(Res.string.workout_add_exercise), { picking = true }, icon = Icons.Default.Add)
@@ -120,7 +129,7 @@ fun NewWorkoutScreen(
 
 /** Templates and planned workouts: a tap starts one, a long press selects them for deletion. */
 @Composable
-private fun SavedWorkoutsSection(saved: List<SavedWorkout>, selection: MultiSelection<Long>, onStart: (Long) -> Unit) {
+internal fun SavedWorkoutsSection(saved: List<SavedWorkout>, selection: MultiSelection<Long>, onStart: (Long) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionHeader(stringResource(Res.string.workout_saved_title))
         Text(stringResource(Res.string.workout_saved_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

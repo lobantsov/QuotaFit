@@ -32,4 +32,22 @@
     <string name="workout_progress_chart_hint">Потрібно щонайменше два тренування, щоб побачити динаміку.</string>
     <string name="workout_progress_chart_description">Графік: %1$s</string>
     <string name="workout_progress_history">Тренування з цією вправою</string>
+    <string name="workout_tab_templates">Шаблони</string>
+    <string name="workout_continue">Продовжити тренування</string>
+    <string name="workout_history_hint">Торкніться, щоб відкрити. Утримуйте, щоб вибрати й видалити.</string>
+    <string name="workout_saved_empty">Шаблонів поки немає. Збережіть план як шаблон на екрані нового тренування.</string>
+    <string name="workout_delete">Видалити тренування</string>
+    <string name="workout_delete_confirmation">Видалити це тренування разом з усіма підходами? Це не можна скасувати.</string>
+    <string name="workout_text_set">%1$s: %2$s кг - %3$s</string>
+    <string name="workout_text_set_no_weight">%1$s: %2$s</string>
+    <string name="workout_text_copy">Копіювати</string>
+    <string name="workout_text_copied">Скопійовано</string>
+    <plurals name="workout_text_reps">
+        <item quantity="one">%1$d раз</item>
+        <item quantity="few">%1$d рази</item>
+        <item quantity="many">%1$d разів</item>
+        <item quantity="other">%1$d разу</item>
+    </plurals>
+    <string name="workout_continue_short">Продовжити</string>
+    <string name="workout_finish_short">Завершити</string>
 </resources>

@@ -42,12 +42,15 @@ interface WorkoutRepository {
     ): Long
     suspend fun updatePlannedSets(exerciseLogId: Long, plannedSets: Int)
     suspend fun removeExerciseFromSession(exerciseLogId: Long)
+    /** Puts the exercises of one workout in the given order, first id first. */
+    suspend fun reorderSessionExercises(exerciseLogIds: List<Long>)
 
     /** The final set of this exercise in the latest finished workout, shown as "last time". */
     suspend fun getLastFinishedSet(exerciseId: Long): SetLogEntity?
     /** Saves the next set; its weight becomes the exercise's working weight. */
-    suspend fun addSet(exerciseLogId: Long, weight: Double, reps: Int): Long
+    suspend fun addSet(exerciseLogId: Long, weight: Double, reps: Int, weightRight: Double? = null, repsRight: Int? = null): Long
     suspend fun updateSet(set: SetLogEntity)
+    /** Deletes the set; later sets of the exercise move up one number. */
     suspend fun deleteSet(set: SetLogEntity)
 
     /** Every set of finished workouts, newest workout first, for history and statistics. */

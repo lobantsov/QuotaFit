@@ -43,7 +43,7 @@ interface WorkoutSessionDao : BaseDao<WorkoutSessionEntity> {
     @Transaction
     suspend fun createWithExercises(session: WorkoutSessionEntity, exercises: List<ExerciseLogEntity>): Long {
         val sessionId = insert(session)
-        insertExerciseLogs(exercises.map { it.copy(id = 0, sessionId = sessionId) })
+        insertExerciseLogs(exercises.mapIndexed { index, log -> log.copy(id = 0, sessionId = sessionId, position = index) })
         return sessionId
     }
 }

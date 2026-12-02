@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+
 package com.quotafit.app.ui.navigation
 
 import androidx.compose.foundation.background
@@ -10,6 +12,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.ui.backhandler.BackHandler
+import kotlinx.coroutines.launch
+import androidx.navigation.NavHostController
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -35,11 +42,11 @@ import com.quotafit.app.ui.screens.workout.ExerciseProgressScreen
 import com.quotafit.app.ui.screens.workout.ExerciseSetsScreen
 import com.quotafit.app.ui.screens.workout.NewWorkoutScreen
 import com.quotafit.app.ui.screens.workout.WorkoutDashboardCard
-import com.quotafit.app.ui.screens.workout.WorkoutHistoryDashboardCard
-import com.quotafit.app.ui.screens.workout.WorkoutHistoryScreen
+import com.quotafit.app.ui.screens.workout.WorkoutsScreen
 import com.quotafit.app.ui.screens.workout.WorkoutSessionHistoryScreen
 import com.quotafit.app.ui.screens.workout.WorkoutPlanScreen
 import com.quotafit.app.ui.viewmodels.food.AddFoodViewModel
+import com.quotafit.app.ui.viewmodels.workout.WorkoutDashboardViewModel
 import com.quotafit.app.ui.viewmodels.food.CreateDishViewModel
 import com.quotafit.app.ui.viewmodels.food.EditRecipeViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -88,28 +95,66 @@ fun AppNavigation(
             )
         }
 
-        composable<Dashboard> {
-            DashboardScreen(
-                onNavigateToSettings = { navController.navigate(Settings) },
-                onNavigateToAddFood = { date -> navController.navigate(FoodDetail(date)) },
-                onNavigateToWater = { navController.navigate(Water) },
-                onNavigateToWeight = { navController.navigate(WeightHistory) },
-                workoutCard = {
-                    WorkoutDashboardCard(
-                        onOpenWorkout = { id -> navController.navigate(WorkoutPlan(id)) },
-                        onNewWorkout = { navController.navigate(WorkoutNew) }
+        // Home, workouts and food are pages of one screen that follow the finger.
+        composable<Dashboard> { entry ->
+            val pages = rememberPagerState { MainTab.entries.size }
+            val scope = rememberCoroutineScope()
+            val handle = entry.savedStateHandle
+            val requestedTab by handle.getStateFlow(MAIN_TAB, -1).collectAsState()
+            val foodDate by handle.getStateFlow(FOOD_DATE, -1L).collectAsState()
+            LaunchedEffect(requestedTab) {
+                if (requestedTab >= 0) { pages.scrollToPage(requestedTab); handle[MAIN_TAB] = -1 }
+            }
+            fun open(tab: MainTab) { scope.launch { pages.animateScrollToPage(tab.ordinal) } }
+            BackHandler(enabled = pages.currentPage != MainTab.HOME.ordinal) { open(MainTab.HOME) }
+            MainTabsPager(pages) { tab ->
+                when (tab) {
+                    MainTab.HOME -> DashboardScreen(
+                        onNavigateToSettings = { navController.navigate(Settings) },
+                        onNavigateToAddFood = { date -> handle[FOOD_DATE] = date; open(MainTab.FOOD) },
+                        onNavigateToWater = { navController.navigate(Water) },
+                        onNavigateToWeight = { navController.navigate(WeightHistory) },
+                        workoutCard = {
+                            WorkoutDashboardCard(
+                                onOpenWorkouts = { open(MainTab.WORKOUTS) },
+                                onOpenWorkout = { id -> navController.navigate(WorkoutPlan(id)) },
+                                onNewWorkout = { navController.navigate(WorkoutNew) }
+                            )
+                        }
                     )
-                    WorkoutHistoryDashboardCard(onClick = { navController.navigate(WorkoutHistory) })
+                    MainTab.WORKOUTS -> WorkoutsScreen(
+                        onOpenSession = { id -> navController.navigate(WorkoutHistorySession(id)) },
+                        onOpenExercise = { id -> navController.navigate(WorkoutExerciseProgress(id)) },
+                        onNewWorkout = { navController.navigate(WorkoutNew) },
+                        onOpenWorkout = { id -> navController.navigate(WorkoutPlan(id)) }
+                    )
+                    MainTab.FOOD -> FoodDetailScreen(
+                        initialDateMillis = foodDate,
+                        onNavigateToSettings = { navController.navigate(Settings) },
+                        onNavigateToEditTarget = { navController.navigate(EditTarget) },
+                        onNavigateToAddFood = { timestamp -> navController.navigate(AddFood(date = timestamp)) },
+                        onAddFoodToMeal = { timestamp, time, logIds ->
+                            navController.navigate(AddFood(timestamp, time, logIds.joinToString(",")))
+                        },
+                        onEditMeal = { timestamp, time, logIds ->
+                            navController.navigate(AddFood(timestamp, time, logIds.joinToString(",")))
+                        },
+                        onEditQuickMacro = { logId -> navController.navigate(QuickAddMacro(logId = logId)) }
+                    )
                 }
-            )
+            }
         }
 
         composable<WorkoutNew> {
+            val activeViewModel: WorkoutDashboardViewModel = koinViewModel()
+            val running by activeViewModel.active.collectAsState()
             NewWorkoutScreen(
                 onBack = { navController.popBackStack() },
                 onStarted = { id ->
                     navController.navigate(WorkoutPlan(id)) { popUpTo<WorkoutNew> { inclusive = true } }
-                }
+                },
+                running = running,
+                onFinishRunning = activeViewModel::finishActive
             )
         }
 
@@ -123,14 +168,6 @@ fun AppNavigation(
 
         composable<WorkoutExercise> {
             ExerciseSetsScreen(onBack = { navController.popBackStack() })
-        }
-
-        composable<WorkoutHistory> {
-            WorkoutHistoryScreen(
-                onBack = { navController.popBackStack() },
-                onOpenSession = { id -> navController.navigate(WorkoutHistorySession(id)) },
-                onOpenExercise = { id -> navController.navigate(WorkoutExerciseProgress(id)) }
-            )
         }
 
         composable<WorkoutHistorySession> {
@@ -149,23 +186,6 @@ fun AppNavigation(
             SettingsScreen(onNavigateBack = { navController.popBackStack() }, dataSection = dataSection)
         }
 
-        composable<FoodDetail> { entry ->
-            FoodDetailScreen(
-                initialDateMillis = entry.toRoute<FoodDetail>().date,
-                onNavigateToSettings = { navController.navigate(Settings) },
-                onNavigateBack = { navController.popBackStack() },
-                onNavigateToEditTarget = { navController.navigate(EditTarget) },
-                onNavigateToAddFood = { timestamp -> navController.navigate(AddFood(date = timestamp)) },
-                onAddFoodToMeal = { timestamp, time, logIds ->
-                    navController.navigate(AddFood(timestamp, time, logIds.joinToString(",")))
-                },
-                onEditMeal = { timestamp, time, logIds ->
-                    navController.navigate(AddFood(timestamp, time, logIds.joinToString(",")))
-                },
-                onEditQuickMacro = { logId -> navController.navigate(QuickAddMacro(logId = logId)) }
-            )
-        }
-
         composable<QuickAddMacro> { entry ->
             val route = entry.toRoute<QuickAddMacro>()
             val viewModel: AddFoodViewModel = koinViewModel()
@@ -175,9 +195,7 @@ fun AppNavigation(
                 onNavigateBack = { navController.popBackStack() },
                 onSave = { cal, p, f, c, time ->
                     viewModel.saveQuickMacrosLog(cal, p, f, c, time, route.logId, route.date) { savedTimestamp ->
-                        if (!navController.popBackStack<FoodDetail>(inclusive = false)) {
-                            navController.navigate(FoodDetail(savedTimestamp)) { popUpTo<Dashboard>() }
-                        }
+                        navController.showFood(savedTimestamp)
                     }
                 }
             )
@@ -303,9 +321,7 @@ fun AppNavigation(
                     onNavigateBack = { navController.popBackStack() },
                     onAddMoreFood = { navController.popBackStack() },
                     onDone = {
-                        if (!navController.popBackStack<FoodDetail>(inclusive = false)) {
-                            navController.navigate(FoodDetail(route.date)) { popUpTo<Dashboard>() }
-                        }
+                        navController.showFood(route.date)
                     },
                     viewModel = sharedViewModel,
                     initialTime = route.time,
@@ -366,6 +382,18 @@ fun AppNavigation(
         onWidgetRouteOpened()
     }
 }
+
+/** Back to the main pages, on the food page for [date] (start of day in millis, or -1 for today). */
+private fun NavHostController.showFood(date: Long) {
+    popBackStack<Dashboard>(inclusive = false)
+    currentBackStackEntry?.savedStateHandle?.let {
+        it[FOOD_DATE] = date
+        it[MAIN_TAB] = MainTab.FOOD.ordinal
+    }
+}
+
+private const val MAIN_TAB = "main_tab"
+private const val FOOD_DATE = "food_date"
 
 private const val RETURNED_PRODUCT_ID = "returned_product_id"
 private const val RETURNED_SERVINGS = "returned_servings"

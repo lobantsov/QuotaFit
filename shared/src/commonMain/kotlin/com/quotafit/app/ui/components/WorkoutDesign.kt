@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -174,14 +175,20 @@ fun SetTableHeader() {
         action = {})
 }
 
-/** A logged set: plain values and a check mark. */
+/** A logged set: plain values and a check mark; with [onEdit] the row opens editing and shows a pencil. */
 @Composable
-fun LoggedSetRow(number: Int, weight: String, reps: Int) {
-    SetTableRow(Modifier.heightIn(min = 48.dp),
+fun LoggedSetRow(number: Int, weight: String, reps: Int, onEdit: (() -> Unit)? = null) {
+    SetTableRow(Modifier.heightIn(min = 48.dp).then(if (onEdit != null) Modifier.clickable(onClick = onEdit) else Modifier),
         number = { Text("$number", color = MaterialTheme.colorScheme.onSurfaceVariant) },
         weight = { Text(weight, fontSize = 16.sp) },
         reps = { Text("$reps", fontSize = 16.sp) },
-        action = { Icon(Icons.Default.Check, stringResource(Res.string.workout_set_logged), tint = MaterialTheme.colorScheme.primary) })
+        action = {
+            if (onEdit != null) IconButton(onClick = onEdit) {
+                Icon(Icons.Default.Edit, stringResource(Res.string.workout_set_edit, number),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            }
+            else Icon(Icons.Default.Check, stringResource(Res.string.workout_set_logged), tint = MaterialTheme.colorScheme.primary)
+        })
 }
 
 /** A planned set that is not done yet, shown greyed out. */

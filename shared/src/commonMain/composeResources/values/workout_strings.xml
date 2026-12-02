@@ -81,4 +81,9 @@
     <string name="workout_new_plan">Новий план</string>
     <string name="workout_save_template">Зберегти шаблон</string>
     <string name="workout_save_planned">Запланувати</string>
+    <string name="workout_set_edit">Змінити підхід %1$d</string>
+    <string name="workout_set_edit_title">Підхід %1$d</string>
+    <string name="workout_set_edit_hint">Торкніться підходу, щоб змінити вагу чи повтори або видалити його.</string>
+    <string name="workout_set_delete_confirmation">Видалити цей підхід? Наступні підходи зсунуться на його місце.</string>
+    <string name="workout_planned_sets_label">Підходів у плані</string>
 </resources>

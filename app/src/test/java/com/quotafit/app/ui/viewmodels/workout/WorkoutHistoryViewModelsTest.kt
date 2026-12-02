@@ -7,6 +7,8 @@ import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.stats.StatsPeriod
 import com.quotafit.app.utils.MainDispatcherRule
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,6 +88,47 @@ class WorkoutHistoryViewModelsTest {
         assertEquals(listOf(80.0 * 8 + 85.0 * 6, 450.0), vm.chartValues.value)
         vm.selectMetric(ProgressMetric.REPS)
         assertEquals(listOf(14.0, 5.0), vm.chartValues.value)
+    }
+
+    @Test
+    fun `history gives the exercises of a workout for copying`() = runTest {
+        val vm = WorkoutHistoryViewModel(repository, clock)
+
+        val exercises = vm.exercisesOf(1L)
+
+        assertEquals(listOf("Squat"), exercises.map { it.exerciseName })
+        assertEquals(listOf(80.0, 85.0), exercises.single().sets.map { it.weight })
+        assertTrue(vm.exercisesOf(99L).isEmpty())
+    }
+
+    @Test
+    fun `selected finished workouts are deleted and selection ends`() = runTest {
+        val running = WorkoutSessionEntity(3, "Now", startTime = 99 * day)
+        coEvery { repository.getSessionById(1) } returns old
+        coEvery { repository.getSessionById(2) } returns recent
+        coEvery { repository.getSessionById(3) } returns running
+        val vm = WorkoutHistoryViewModel(repository, clock)
+
+        vm.selection.onLongPress(1L)
+        vm.selection.onTap(3L)
+        vm.deleteSelected()
+
+        coVerify { repository.deleteSession(old) }
+        coVerify(exactly = 0) { repository.deleteSession(running) }
+        coVerify(exactly = 0) { repository.deleteSession(recent) }
+        assertFalse(vm.selection.active)
+    }
+
+    @Test
+    fun `session details delete the workout and report back`() = runTest {
+        coEvery { repository.getSessionById(1) } returns old
+        val vm = WorkoutSessionHistoryViewModel(repository, SavedStateHandle(mapOf("sessionId" to 1L)))
+        var deleted = false
+
+        vm.delete { deleted = true }
+
+        coVerify { repository.deleteSession(old) }
+        assertTrue(deleted)
     }
 
     @Test

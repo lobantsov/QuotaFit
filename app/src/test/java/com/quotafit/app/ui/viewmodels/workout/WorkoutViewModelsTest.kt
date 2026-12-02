@@ -17,6 +17,7 @@ import com.quotafit.app.domain.usecase.AddExerciseToSessionUseCase
 import com.quotafit.app.domain.usecase.ChangePlannedSetsUseCase
 import com.quotafit.app.domain.usecase.CreateExerciseUseCase
 import com.quotafit.app.domain.usecase.FinishWorkoutSessionUseCase
+import com.quotafit.app.domain.usecase.EditSetUseCase
 import com.quotafit.app.domain.usecase.LogSetUseCase
 import com.quotafit.app.domain.usecase.StartWorkoutSessionUseCase
 import com.quotafit.app.domain.usecase.SaveWorkoutPlanUseCase
@@ -223,6 +224,26 @@ class WorkoutViewModelsTest {
     }
 
     @Test
+    fun `exercises of a running workout can be put in another order`() = runTest {
+        val vm = workoutPlan()
+
+        vm.moveExercise(from = 1, to = 0)
+
+        coVerify { repository.reorderSessionExercises(listOf(12L, 11L)) }
+    }
+
+    @Test
+    fun `exercises of a new plan can be put in another order`() = runTest {
+        coEvery { repository.getExerciseById(3) } returns plank
+        val vm = newWorkout()
+        vm.addExercises(listOf(1, 2, 3))
+
+        vm.move(from = 0, to = 2)
+
+        assertEquals(listOf(2L, 3L, 1L), vm.items.map { it.exerciseId })
+    }
+
+    @Test
     fun `adding exercises to a running workout and finishing it`() = runTest {
         coEvery { repository.getExerciseById(3) } returns plank
         coEvery { repository.addExerciseToSession(5, 3, any()) } returns 13
@@ -246,7 +267,81 @@ class WorkoutViewModelsTest {
         coEvery { repository.getExerciseLogById(11) } returns plan.value[0].log
         coEvery { repository.getLastFinishedSet(1) } returns SetLogEntity(9, 99, 3, 75.0, 6)
         return ExerciseSetsViewModel(repository, LogSetUseCase(repository), ChangePlannedSetsUseCase(repository),
-            SavedStateHandle(mapOf("exerciseLogId" to 11L)))
+            EditSetUseCase(repository), SavedStateHandle(mapOf("exerciseLogId" to 11L)))
+    }
+
+    @Test
+    fun `planned sets go down but not below the sets already done`() = runTest {
+        val vm = sets()
+        assertTrue(vm.canRemovePlannedSet)
+
+        vm.removePlannedSet()
+        coVerify { repository.updatePlannedSets(11, 3) }
+
+        exerciseFlow.value = plan.value[0].copy(log = plan.value[0].log.copy(plannedSets = 2))
+        assertFalse(vm.canRemovePlannedSet)
+        vm.removePlannedSet()
+        coVerify(exactly = 0) { repository.updatePlannedSets(11, 1) }
+    }
+
+    @Test
+    fun `one-sided exercise copies left to right until right is changed`() = runTest {
+        exerciseFlow.value = plan.value[0].copy(exercise = squat.copy(isUnilateral = true))
+        coEvery { repository.addSet(11, 21.0, 10, 22.5, 10) } returns 3
+        val vm = sets()
+        assertTrue(vm.state.value!!.oneSided)
+
+        vm.weight = "20"
+        assertEquals("20", vm.weightRight)
+        vm.reps = "10"
+        assertEquals("10", vm.repsRight)
+        vm.weightRight = "22,5"
+        vm.weight = "21"
+        assertEquals("22,5", vm.weightRight)
+        vm.logSet()
+
+        coVerify { repository.addSet(11, 21.0, 10, 22.5, 10) }
+        assertEquals("", vm.repsRight)
+    }
+
+    @Test
+    fun `a logged set can be corrected`() = runTest {
+        val vm = sets()
+        val set = vm.state.value!!.sets.first()
+        var done = false
+
+        vm.updateSet(set, "62,5", "9") { done = true }
+
+        coVerify { repository.updateSet(set.copy(weight = 62.5, reps = 9)) }
+        assertTrue(done)
+        assertNull(vm.editError)
+    }
+
+    @Test
+    fun `a wrong correction is not saved`() = runTest {
+        val vm = sets()
+        val set = vm.state.value!!.sets.first()
+        var done = false
+
+        vm.updateSet(set, "60", "0") { done = true }
+        assertEquals(Res.string.workout_error_reps, vm.editError)
+        vm.updateSet(set, "abc", "5") { done = true }
+        assertEquals(Res.string.workout_error_weight, vm.editError)
+
+        coVerify(exactly = 0) { repository.updateSet(any()) }
+        assertFalse(done)
+    }
+
+    @Test
+    fun `a logged set can be deleted`() = runTest {
+        val vm = sets()
+        val set = vm.state.value!!.sets.first()
+        var done = false
+
+        vm.deleteSet(set) { done = true }
+
+        coVerify { repository.deleteSet(set) }
+        assertTrue(done)
     }
 
     @Test
@@ -300,12 +395,24 @@ class WorkoutViewModelsTest {
         val running = MutableStateFlow<WorkoutSessionEntity?>(null)
         every { repository.getActiveSession() } returns running
         every { repository.getSessionExercises(5) } returns plan
-        val vm = WorkoutDashboardViewModel(repository)
+        val vm = WorkoutDashboardViewModel(repository, FinishWorkoutSessionUseCase(repository))
         assertNull(vm.active.value)
 
         running.value = active
 
         assertEquals(ActiveWorkoutSummary(5, "Legs", 1_000, doneSets = 2, plannedSets = 7), vm.active.value)
+    }
+
+    @Test
+    fun `a forgotten running workout can be finished from outside its screen`() = runTest {
+        every { repository.getActiveSession() } returns MutableStateFlow(active)
+        every { repository.getSessionExercises(5) } returns plan
+        coEvery { repository.getSessionById(5) } returns active
+        val vm = WorkoutDashboardViewModel(repository, FinishWorkoutSessionUseCase(repository))
+
+        vm.finishActive()
+
+        coVerify { repository.updateSession(match { it.id == 5L && it.endTime != null }) }
     }
 
     // Working weight

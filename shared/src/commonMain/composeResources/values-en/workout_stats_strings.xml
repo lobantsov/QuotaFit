@@ -32,4 +32,20 @@
     <string name="workout_progress_chart_hint">At least two workouts are needed to see progress.</string>
     <string name="workout_progress_chart_description">Chart: %1$s</string>
     <string name="workout_progress_history">Workouts with this exercise</string>
+    <string name="workout_tab_templates">Templates</string>
+    <string name="workout_continue">Continue workout</string>
+    <string name="workout_history_hint">Tap to open. Hold to select and delete.</string>
+    <string name="workout_saved_empty">No templates yet. Save a plan as a template on the new workout screen.</string>
+    <string name="workout_delete">Delete workout</string>
+    <string name="workout_delete_confirmation">Delete this workout with all its sets? This cannot be undone.</string>
+    <string name="workout_text_set">%1$s: %2$s kg - %3$s</string>
+    <string name="workout_text_set_no_weight">%1$s: %2$s</string>
+    <string name="workout_text_copy">Copy</string>
+    <string name="workout_text_copied">Copied</string>
+    <plurals name="workout_text_reps">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
+    <string name="workout_continue_short">Continue</string>
+    <string name="workout_finish_short">Finish</string>
 </resources>

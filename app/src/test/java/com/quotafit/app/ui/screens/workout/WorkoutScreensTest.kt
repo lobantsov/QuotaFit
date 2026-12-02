@@ -51,6 +51,24 @@ class WorkoutScreensTest {
     }
 
     @Test
+    fun `running workout card continues or finishes after confirmation`() {
+        var continued = false
+        var finished = false
+        compose.setContent {
+            QuotaFitTheme(themePreference = "Light") {
+                ActiveWorkoutCard(ActiveWorkoutSummary(5, "Ноги", 1_000, 2, 7), { continued = true }, { finished = true })
+            }
+        }
+        compose.onNodeWithText("Ноги").assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.workout_continue_short)).performClick()
+        assertTrue(continued)
+        compose.onNodeWithText(text(Res.string.workout_finish_short)).performClick()
+        assertFalse(finished)
+        compose.onNodeWithText(text(Res.string.workout_finish)).performClick()
+        assertTrue(finished)
+    }
+
+    @Test
     fun `new workout lists planned exercises with set steppers and starts`() {
         val vm = mockk<NewWorkoutViewModel>(relaxed = true)
         every { vm.name } returns "Ноги та спина"
@@ -165,16 +183,23 @@ class WorkoutScreensTest {
         every { vm.canLog } returns true
         every { vm.busy } returns false
         every { vm.error } returns null
+        every { vm.editError } returns null
+        every { vm.canRemovePlannedSet } returns true
         compose.setContent { QuotaFitTheme(themePreference = "Light") { ExerciseSetsScreen({}, vm) } }
         export("4_exercise_sets")
 
         compose.onNodeWithText(text(Res.string.workout_done_value, 2, 4)).assertIsDisplayed()
         compose.onNodeWithText(text(Res.string.workout_set_value, "75", 6)).assertIsDisplayed()
-        compose.onAllNodesWithContentDescription(text(Res.string.workout_set_logged)).assertCountEquals(2)
+        compose.onNodeWithContentDescription(text(Res.string.workout_set_edit, 1)).assertIsDisplayed()
         compose.onNodeWithText(text(Res.string.workout_set_planned)).assertIsDisplayed()
         compose.onNodeWithContentDescription(text(Res.string.workout_log_set, 3)).performClick()
         verify { vm.logSet() }
-        compose.onNodeWithText(text(Res.string.workout_add_set)).performClick()
+        compose.onNodeWithContentDescription(text(Res.string.workout_more_sets, "Присід зі штангою")).performClick()
         verify { vm.addPlannedSet() }
+        compose.onNodeWithContentDescription(text(Res.string.workout_fewer_sets, "Присід зі штангою")).performClick()
+        verify { vm.removePlannedSet() }
+        compose.onNodeWithContentDescription(text(Res.string.workout_set_edit, 2)).performClick()
+        verify { vm.clearEditError() }
     }
+
 }

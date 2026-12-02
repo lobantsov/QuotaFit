@@ -103,6 +103,18 @@ class WorkoutPlanViewModel(
         }
     }
 
+    /** Moves an exercise from place [from] to place [to] and keeps that order. */
+    fun moveExercise(from: Int, to: Int) {
+        val ids = rows.value.map { it.exerciseLogId }.toMutableList()
+        if (from !in ids.indices || to !in ids.indices || from == to) return
+        ids.add(to, ids.removeAt(from))
+        viewModelScope.launch {
+            try { repository.reorderSessionExercises(ids)
+            } catch (e: CancellationException) { throw e
+            } catch (_: Exception) { error = Res.string.storage_error }
+        }
+    }
+
     fun finish(onFinished: () -> Unit) {
         if (busy) return
         busy = true

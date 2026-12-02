@@ -1,0 +1,5 @@
+<resources>
+    <string name="nav_home">Головна</string>
+    <string name="nav_workouts">Тренування</string>
+    <string name="nav_food">Їжа</string>
+</resources>

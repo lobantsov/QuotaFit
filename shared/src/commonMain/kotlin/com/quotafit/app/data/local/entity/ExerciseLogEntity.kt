@@ -18,5 +18,7 @@ data class ExerciseLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val sessionId: Long,
     val exerciseId: Long,
-    @ColumnInfo(defaultValue = "3") val plannedSets: Int = 3
+    @ColumnInfo(defaultValue = "3") val plannedSets: Int = 3,
+    /** Place of the exercise in its workout; the person can change the order. */
+    @ColumnInfo(defaultValue = "0") val position: Int = 0
 )

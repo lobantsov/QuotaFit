@@ -71,7 +71,7 @@ class WorkoutRepositoryImplTest {
 
     @Test
     fun `adding exercise to session stores a log row`() = runTest {
-        coEvery { exerciseLogDao.insert(ExerciseLogEntity(sessionId = 5, exerciseId = 1, plannedSets = 4)) } returns 9
+        coEvery { exerciseLogDao.insertLast(ExerciseLogEntity(sessionId = 5, exerciseId = 1, plannedSets = 4)) } returns 9
 
         assertEquals(9L, repository.addExerciseToSession(sessionId = 5, exerciseId = 1, plannedSets = 4))
     }

@@ -3,6 +3,7 @@ package com.quotafit.app.domain.stats
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import com.quotafit.app.data.local.entity.WorkoutSetRecord
 import com.quotafit.app.domain.model.ExerciseCategory
+import com.quotafit.app.domain.model.Side
 
 /** A finished workout as a line of the history. Volume is the sum of weight × reps. */
 data class WorkoutHistoryItem(
@@ -60,6 +61,14 @@ data class MuscleGroupStats(
     val lastDate: Long
 )
 
+/** One side of a set (null for a normal two-sided set) with its weight and reps. */
+data class SidePart(val side: Side?, val weight: Double, val reps: Int)
+
+/** A normal set is one part; a one-sided set is its left part and then its right part. */
+fun WorkoutSetRecord.parts(): List<SidePart> =
+    if (isOneSided) listOf(SidePart(Side.LEFT, weight, reps), SidePart(Side.RIGHT, weightRight!!, repsRight!!))
+    else listOf(SidePart(null, weight, reps))
+
 /** How far back statistics look. */
 enum class StatsPeriod(private val days: Int?) {
     MONTH(30), QUARTER(90), ALL(null);
@@ -98,8 +107,8 @@ object WorkoutStatistics {
 
     fun sessionExercises(sessionId: Long, records: List<WorkoutSetRecord>): List<SessionExercise> =
         records.filter { it.sessionId == sessionId }
-            .groupBy { it.exerciseLogId }
-            .entries.sortedBy { it.key }
+            .groupBy { it.exerciseLogId } // records already come in the workout's exercise order
+            .entries
             .map { (logId, sets) ->
                 val first = sets.first()
                 SessionExercise(logId, first.exerciseId, first.exerciseName, ExerciseCategory.from(first.category),
@@ -113,9 +122,9 @@ object WorkoutStatistics {
                 ExerciseProgressPoint(
                     sessionId = sessionId,
                     date = sessionSets.first().startTime,
-                    maxWeight = sessionSets.maxOf { it.weight },
+                    maxWeight = sessionSets.maxOf { it.maxWeight },
                     volume = sessionSets.sumOf { it.volume },
-                    reps = sessionSets.sumOf { it.reps },
+                    reps = sessionSets.sumOf { it.totalReps },
                     sets = sessionSets.sortedBy { it.setNumber }
                 )
             }.sortedBy { it.date }
@@ -130,7 +139,7 @@ object WorkoutStatistics {
                 category = category,
                 sessionCount = sets.map { it.sessionId }.distinct().size,
                 setCount = sets.size,
-                reps = sets.sumOf { it.reps },
+                reps = sets.sumOf { it.totalReps },
                 volume = sets.sumOf { it.volume },
                 lastDate = sets.maxOf { it.startTime }
             )
