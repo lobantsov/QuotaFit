@@ -13,7 +13,7 @@
         <item quantity="other">Видалити %1$d елемента? Цю дію не можна скасувати.</item>
     </plurals>
     <string name="selection_products_in_use">Продукти, які використовуються у стравах чи рецептах, не видалено. Спочатку приберіть їх звідти.</string>
-    <string name="selection_exercises_in_use">Вправи, які вже є в тренуваннях, не видалено.</string>
+    <string name="selection_exercises_in_use">Вправи з минулих тренувань приховано, а не видалено: історія збережена.</string>
     <string name="selection_keep_one_volume">Залиште хоча б один об'єм для швидкого додавання.</string>
     <string name="selection_remove_from_workout">Прибрати вибрані вправи з тренування разом із записаними підходами?</string>
     <string name="action_edit">Редагувати</string>

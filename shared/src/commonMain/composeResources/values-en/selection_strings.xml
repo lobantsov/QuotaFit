@@ -11,7 +11,7 @@
         <item quantity="other">Delete %1$d items? This cannot be undone.</item>
     </plurals>
     <string name="selection_products_in_use">Products used in dishes or recipes were not deleted. Remove them from there first.</string>
-    <string name="selection_exercises_in_use">Exercises already used in workouts were not deleted.</string>
+    <string name="selection_exercises_in_use">Exercises from past workouts were hidden, not deleted: history is kept.</string>
     <string name="selection_keep_one_volume">Keep at least one quick-add volume.</string>
     <string name="selection_remove_from_workout">Remove the selected exercises from the workout along with their logged sets?</string>
     <string name="action_edit">Edit</string>

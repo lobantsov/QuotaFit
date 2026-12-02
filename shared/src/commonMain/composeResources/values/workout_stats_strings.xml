@@ -50,4 +50,19 @@
     </plurals>
     <string name="workout_continue_short">Продовжити</string>
     <string name="workout_finish_short">Завершити</string>
+    <string name="workout_tab_exercises">Вправи</string>
+    <string name="exercise_catalog_search">Пошук вправи</string>
+    <string name="exercise_catalog_all">Усі</string>
+    <string name="exercise_catalog_hidden">Приховані</string>
+    <string name="exercise_catalog_new">Нова вправа</string>
+    <string name="exercise_catalog_hint">Торкніться, щоб змінити. Утримуйте, щоб вибрати й видалити.</string>
+    <string name="exercise_catalog_empty">Вправ не знайдено.</string>
+    <string name="exercise_catalog_hidden_empty">Прихованих вправ немає.</string>
+    <string name="exercise_catalog_hidden_hint">Ці вправи є в минулих тренуваннях, тому їх приховано, а не видалено. Торкніться, щоб повернути.</string>
+    <string name="exercise_usage">у тренуваннях: %1$d</string>
+    <string name="exercise_edit_title">Вправа</string>
+    <string name="exercise_edit_usage">Використовується в тренуваннях: %1$d. Нова назва й група з'являться і в історії.</string>
+    <string name="exercise_restore">Повернути</string>
+    <string name="exercise_hidden_in_use">Вправи з минулих тренувань приховано, а не видалено: історія збережена.</string>
+    <string name="exercise_one_sided_short">одностороння</string>
 </resources>

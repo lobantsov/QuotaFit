@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.quotafit.app.data.local.entity.SetLogEntity
+import com.quotafit.app.domain.model.Side
+import com.quotafit.app.ui.viewmodels.workout.sideLabelRes
 import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -52,16 +54,28 @@ fun ExerciseSetsScreen(
                     SetTableHeader()
                     current.sets.forEach { set ->
                         ListDivider()
-                        LoggedSetRow(set.setNumber, formatWeight(set.weight), set.reps,
+                        val (weightText, repsText) = loggedSetTexts(set.weight, set.reps, set.weightRight, set.repsRight)
+                        LoggedSetRow(set.setNumber, weightText, repsText,
                             onEdit = { viewModel.clearEditError(); editingId = set.id })
                     }
                     if (current.sets.size < current.plannedSets) {
                         ListDivider()
-                        CurrentSetRow(
+                        val repsPlaceholder = (current.sets.lastOrNull() ?: current.lastTime)?.reps?.toString()
+                        if (current.oneSided) OneSidedCurrentSetRows(
+                            number = current.nextSetNumber,
+                            leftLabel = stringResource(sideLabelRes(current.category, Side.LEFT)),
+                            rightLabel = stringResource(sideLabelRes(current.category, Side.RIGHT)),
+                            weight = viewModel.weight, onWeight = { viewModel.weight = it },
+                            reps = viewModel.reps, onReps = { viewModel.reps = it },
+                            weightRight = viewModel.weightRight, onWeightRight = { viewModel.weightRight = it },
+                            repsRight = viewModel.repsRight, onRepsRight = { viewModel.repsRight = it },
+                            repsPlaceholder = repsPlaceholder, canLog = viewModel.canLog, onLog = viewModel::logSet
+                        )
+                        else CurrentSetRow(
                             number = current.nextSetNumber,
                             weight = viewModel.weight, onWeight = { viewModel.weight = it },
                             reps = viewModel.reps, onReps = { viewModel.reps = it },
-                            repsPlaceholder = (current.sets.lastOrNull() ?: current.lastTime)?.reps?.toString(),
+                            repsPlaceholder = repsPlaceholder,
                             canLog = viewModel.canLog, onLog = viewModel::logSet
                         )
                         for (number in current.nextSetNumber + 1..current.nextSetNumber + current.plannedSets - current.sets.size - 1) {
@@ -95,7 +109,12 @@ fun ExerciseSetsScreen(
         EditSetDialog(
             set = editing,
             error = viewModel.editError,
-            onSave = { weight, reps -> viewModel.updateSet(editing, weight, reps) { editingId = null } },
+            sideLabels = state?.takeIf { editing.weightRight != null }?.let {
+                stringResource(sideLabelRes(it.category, Side.LEFT)) to stringResource(sideLabelRes(it.category, Side.RIGHT))
+            },
+            onSave = { weight, reps, weightRight, repsRight ->
+                viewModel.updateSet(editing, weight, reps, weightRight, repsRight) { editingId = null }
+            },
             onDelete = { viewModel.deleteSet(editing) { editingId = null } },
             onDismiss = { editingId = null }
         )
@@ -107,12 +126,15 @@ fun ExerciseSetsScreen(
 private fun EditSetDialog(
     set: SetLogEntity,
     error: StringResource?,
-    onSave: (weight: String, reps: String) -> Unit,
+    sideLabels: Pair<String, String>?,
+    onSave: (weight: String, reps: String, weightRight: String?, repsRight: String?) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit
 ) {
     var weight by rememberSaveable(set.id) { mutableStateOf(formatWeight(set.weight)) }
     var reps by rememberSaveable(set.id) { mutableStateOf(set.reps.toString()) }
+    var weightRight by rememberSaveable(set.id) { mutableStateOf(set.weightRight?.let(::formatWeight).orEmpty()) }
+    var repsRight by rememberSaveable(set.id) { mutableStateOf(set.repsRight?.toString().orEmpty()) }
     var confirmingDelete by rememberSaveable(set.id) { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -120,19 +142,10 @@ private fun EditSetDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (confirmingDelete) Text(stringResource(Res.string.workout_set_delete_confirmation))
+                else if (sideLabels == null) SetFields(null, weight, { weight = it }, reps, { reps = it })
                 else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            val label = stringResource(Res.string.workout_col_weight)
-                            Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            CompactNumberField(weight, { weight = it }, label, decimal = true)
-                        }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            val label = stringResource(Res.string.workout_col_reps)
-                            Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            CompactNumberField(reps, { reps = it }, label)
-                        }
-                    }
+                    SetFields(sideLabels.first, weight, { weight = it }, reps, { reps = it })
+                    SetFields(sideLabels.second, weightRight, { weightRight = it }, repsRight, { repsRight = it })
                 }
                 error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
             }
@@ -141,7 +154,9 @@ private fun EditSetDialog(
             if (confirmingDelete) TextButton(onClick = onDelete) {
                 Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
             }
-            else TextButton(onClick = { onSave(weight, reps) }) { Text(stringResource(Res.string.action_save)) }
+            else TextButton(onClick = {
+                onSave(weight, reps, weightRight.takeIf { sideLabels != null }, repsRight.takeIf { sideLabels != null })
+            }) { Text(stringResource(Res.string.action_save)) }
         },
         dismissButton = {
             if (confirmingDelete) TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(Res.string.action_cancel)) }
@@ -150,4 +165,24 @@ private fun EditSetDialog(
             }
         }
     )
+}
+
+/** Weight and reps fields of one set, or of one side of it under its [side] name. */
+@Composable
+private fun SetFields(side: String?, weight: String, onWeight: (String) -> Unit, reps: String, onReps: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (side != null) Text(side, fontSize = 13.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val label = stringResource(Res.string.workout_col_weight)
+                Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                CompactNumberField(weight, onWeight, listOfNotNull(side, label).joinToString(": "), decimal = true)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val label = stringResource(Res.string.workout_col_reps)
+                Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                CompactNumberField(reps, onReps, listOfNotNull(side, label).joinToString(": "))
+            }
+        }
+    }
 }

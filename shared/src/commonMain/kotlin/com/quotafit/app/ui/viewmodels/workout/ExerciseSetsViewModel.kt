@@ -55,13 +55,18 @@ class ExerciseSetsViewModel(
     }
 
     /** Saves new weight and reps of a logged set; [onDone] runs only when it was saved. */
-    fun updateSet(set: SetLogEntity, weightText: String, repsText: String, onDone: () -> Unit) {
+    fun updateSet(set: SetLogEntity, weightText: String, repsText: String, weightRightText: String? = null,
+        repsRightText: String? = null, onDone: () -> Unit) {
         val parsedWeight = parseWeight(weightText)?.takeIf { it.isFinite() && it >= 0 }
         if (parsedWeight == null) { editError = Res.string.workout_error_weight; return }
         val parsedReps = repsText.trim().toIntOrNull()?.takeIf { it > 0 }
         if (parsedReps == null) { editError = Res.string.workout_error_reps; return }
+        val weightRight = weightRightText?.let { parseWeight(it)?.takeIf { w -> w.isFinite() && w >= 0 }
+            ?: run { editError = Res.string.workout_error_weight; return } }
+        val repsRight = repsRightText?.let { it.trim().toIntOrNull()?.takeIf { r -> r > 0 }
+            ?: run { editError = Res.string.workout_error_reps; return } }
         editError = null
-        runEdit(onDone) { editSet.update(set, parsedWeight, parsedReps) }
+        runEdit(onDone) { editSet.update(set, parsedWeight, parsedReps, weightRight, repsRight) }
     }
 
     /** Removes a logged set; later sets move up one number. */

@@ -86,4 +86,12 @@
     <string name="workout_set_edit_hint">Tap a set to change its weight or reps, or to delete it.</string>
     <string name="workout_set_delete_confirmation">Delete this set? The following sets move up.</string>
     <string name="workout_planned_sets_label">Planned sets</string>
-</resources>
+    <string name="exercise_one_sided">One-sided: left and right separately, in turn</string>
+    <string name="side_left_leg">Left leg</string>
+    <string name="side_right_leg">Right leg</string>
+    <string name="side_left_arm">Left arm</string>
+    <string name="side_right_arm">Right arm</string>
+    <string name="side_left">Left side</string>
+    <string name="side_right">Right side</string>
+    <string name="side_left_short">L</string>
+    <string name="side_right_short">R</string></resources>

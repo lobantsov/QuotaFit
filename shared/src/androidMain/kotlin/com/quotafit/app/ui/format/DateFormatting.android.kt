@@ -24,4 +24,7 @@ actual object DateFormatting {
     private val dayMonthNumericFormat = LocalDate.Format { day(); char('/'); monthNumber() }
 
     actual fun dayMonthNumeric(date: LocalDate): String = dayMonthNumericFormat.format(date)
+
+    actual fun shortMonth(date: LocalDate): String = shortMonth(date, Locale.getDefault())
+    fun shortMonth(date: LocalDate, locale: Locale): String = format(date, "LLL", locale).trimEnd('.')
 }

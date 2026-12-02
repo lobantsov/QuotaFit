@@ -18,5 +18,8 @@ data class SetLogEntity(
     val setNumber: Int,
     val weight: Double,
     val reps: Int,
-    val isCompleted: Boolean = true
+    val isCompleted: Boolean = true,
+    /** Right side of a one-sided exercise; [weight] and [reps] are then the left side. Null otherwise. */
+    val weightRight: Double? = null,
+    val repsRight: Int? = null
 )

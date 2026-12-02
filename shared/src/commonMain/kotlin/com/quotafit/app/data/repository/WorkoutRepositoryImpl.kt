@@ -14,6 +14,7 @@ import com.quotafit.app.domain.model.PlannedExercise
 import com.quotafit.app.domain.model.SavedWorkout
 import com.quotafit.app.domain.repository.WorkoutRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class WorkoutRepositoryImpl(
     private val exerciseDao: ExerciseDao,
@@ -30,10 +31,17 @@ class WorkoutRepositoryImpl(
 
     override suspend fun addExercise(exercise: ExerciseEntity): Long = exerciseDao.insert(exercise)
 
+    override fun getArchivedExercises(): Flow<List<ExerciseEntity>> = exerciseDao.getArchivedExercises()
+
+    override fun getExerciseUsage(): Flow<Map<Long, Int>> =
+        exerciseDao.getUsage().map { list -> list.associate { it.exerciseId to it.workouts } }
+
+    override suspend fun restoreExercise(id: Long) = exerciseDao.setArchived(id, false)
+
     override suspend fun updateExercise(exercise: ExerciseEntity) = exerciseDao.update(exercise)
 
     override suspend fun deleteExercise(exercise: ExerciseEntity): Boolean {
-        if (exerciseDao.isExerciseInUse(exercise.id)) return false
+        if (exerciseDao.isExerciseInUse(exercise.id)) { exerciseDao.setArchived(exercise.id, true); return false }
         exerciseDao.delete(exercise)
         return true
     }

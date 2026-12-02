@@ -13,3 +13,10 @@ val LightBackground = Color(0xFFF5F5F5)
 val LightCardBackground = Color(0xFFFFFFFF)
 val TextBlack = Color(0xFF121212)
 val LightPrimary = Color(0xFF00C853)
+
+// Muscle groups on progress charts: one hue per group, readable on dark and light surfaces.
+val MuscleChest = Color(0xFF338CED)
+val MuscleBack = Color(0xFFE76624)
+val MuscleLegs = Color(0xFF00A888)
+val MuscleShoulders = Color(0xFFD28E05)
+val MuscleArms = Color(0xFFE24D8B)

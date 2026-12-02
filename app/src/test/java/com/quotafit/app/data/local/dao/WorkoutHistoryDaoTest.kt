@@ -46,4 +46,18 @@ class WorkoutHistoryDaoTest : RoomTest() {
         assertEquals(10, first.reps)
         assertEquals(newBench, first.exerciseLogId)
     }
+
+    @Test
+    fun `history sets carry role and bodyweight`() = runBlocking {
+        val pullUp = database.exerciseDao().insert(ExerciseEntity(name = "Pull-up", category = "BACK",
+            equipment = "BODYWEIGHT", role = "ACCESSORY", isBodyweight = true))
+        val session = database.workoutSessionDao().insert(WorkoutSessionEntity(name = "Back", startTime = 1, endTime = 2))
+        val log = database.exerciseLogDao().insert(ExerciseLogEntity(sessionId = session, exerciseId = pullUp))
+        database.setLogDao().insert(SetLogEntity(exerciseLogId = log, setNumber = 1, weight = 10.0, reps = 8))
+
+        val record = database.setLogDao().getFinishedSetRecords().first().single()
+
+        assertEquals("ACCESSORY", record.role)
+        assertEquals(true, record.isBodyweight)
+    }
 }

@@ -1,5 +1,6 @@
 package com.quotafit.app.ui.components
 
+import com.quotafit.app.ui.viewmodels.workout.formatWeight
 import com.quotafit.shared.resources.*
 
 import androidx.compose.foundation.BorderStroke
@@ -177,11 +178,25 @@ fun SetTableHeader() {
 
 /** A logged set: plain values and a check mark; with [onEdit] the row opens editing and shows a pencil. */
 @Composable
-fun LoggedSetRow(number: Int, weight: String, reps: Int, onEdit: (() -> Unit)? = null) {
+fun LoggedSetRow(number: Int, weight: String, reps: Int, onEdit: (() -> Unit)? = null) =
+    LoggedSetRow(number, weight, "$reps", onEdit)
+
+/** Weight and reps texts of a logged set; a one-sided set shows "L 20" over "R 22.5". */
+@Composable
+fun loggedSetTexts(weight: Double, reps: Int, weightRight: Double?, repsRight: Int?): Pair<String, String> {
+    if (weightRight == null || repsRight == null) return formatWeight(weight) to "$reps"
+    val left = stringResource(Res.string.side_left_short)
+    val right = stringResource(Res.string.side_right_short)
+    return "$left ${formatWeight(weight)}\n$right ${formatWeight(weightRight)}" to "$left $reps\n$right $repsRight"
+}
+
+/** Same row with ready texts, e.g. both sides of a one-sided set on two lines. */
+@Composable
+fun LoggedSetRow(number: Int, weight: String, reps: String, onEdit: (() -> Unit)? = null) {
     SetTableRow(Modifier.heightIn(min = 48.dp).then(if (onEdit != null) Modifier.clickable(onClick = onEdit) else Modifier),
         number = { Text("$number", color = MaterialTheme.colorScheme.onSurfaceVariant) },
         weight = { Text(weight, fontSize = 16.sp) },
-        reps = { Text("$reps", fontSize = 16.sp) },
+        reps = { Text(reps, fontSize = 16.sp) },
         action = {
             if (onEdit != null) IconButton(onClick = onEdit) {
                 Icon(Icons.Default.Edit, stringResource(Res.string.workout_set_edit, number),
@@ -218,6 +233,40 @@ fun CurrentSetRow(number: Int, weight: String, onWeight: (String) -> Unit, reps:
                 Icon(Icons.Default.Check, stringResource(Res.string.workout_log_set, number))
             }
         })
+}
+
+/**
+ * A one-sided set being entered: a row for each side with its own weight and reps; the check on the
+ * right side logs both. Side names come from the exercise (left/right leg, arm or side).
+ */
+@Composable
+fun OneSidedCurrentSetRows(number: Int, leftLabel: String, rightLabel: String,
+    weight: String, onWeight: (String) -> Unit, reps: String, onReps: (String) -> Unit,
+    weightRight: String, onWeightRight: (String) -> Unit, repsRight: String, onRepsRight: (String) -> Unit,
+    repsPlaceholder: String?, canLog: Boolean, onLog: () -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(Modifier.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(leftLabel, fontSize = 12.sp, color = muted, modifier = Modifier.padding(start = 60.dp))
+        SetTableRow(Modifier.padding(vertical = 2.dp),
+            number = { Text("$number", color = muted) },
+            weight = { CompactNumberField(weight, onWeight, "$leftLabel: " + stringResource(Res.string.workout_col_weight), decimal = true) },
+            reps = { CompactNumberField(reps, onReps, "$leftLabel: " + stringResource(Res.string.workout_col_reps),
+                placeholder = repsPlaceholder, highlighted = true) },
+            action = {})
+        Text(rightLabel, fontSize = 12.sp, color = muted, modifier = Modifier.padding(start = 60.dp, top = 4.dp))
+        SetTableRow(Modifier.padding(vertical = 2.dp),
+            number = {},
+            weight = { CompactNumberField(weightRight, onWeightRight, "$rightLabel: " + stringResource(Res.string.workout_col_weight), decimal = true) },
+            reps = { CompactNumberField(repsRight, onRepsRight, "$rightLabel: " + stringResource(Res.string.workout_col_reps),
+                placeholder = repsPlaceholder, highlighted = true) },
+            action = {
+                FilledIconButton(onClick = onLog, enabled = canLog, modifier = Modifier.size(44.dp), shape = ControlShape,
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary)) {
+                    Icon(Icons.Default.Check, stringResource(Res.string.workout_log_set, number))
+                }
+            })
+    }
 }
 
 /** Small label and value pair used for summary figures. */

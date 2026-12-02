@@ -46,7 +46,7 @@ class DatabaseMigrationTest : RoomTest() {
                 assertEquals("Rice", preserved.productNameSnapshot)
                 assertNull(preserved.sourceDishId)
                 assertEquals(82.0, migrated.weightLogDao().latest()!!.weightKg, 0.001)
-                assertEquals(10, migrated.openHelper.writableDatabase.version)
+                assertEquals(12, migrated.openHelper.writableDatabase.version)
                 migrated.openHelper.writableDatabase.query("SELECT valueCm, weightLogId FROM body_measurements WHERE id=1").use {
                     assertTrue(it.moveToFirst())
                     assertEquals(95.0, it.getDouble(0), 0.001)
@@ -66,6 +66,7 @@ class DatabaseMigrationTest : RoomTest() {
                 val sql = old.openHelper.writableDatabase
                 restoreVersion6WorkoutTables(sql)
                 sql.execSQL("INSERT INTO exercises (id, name, category, equipment) VALUES (1, 'Squat', 'LEGS', 'BARBELL')")
+                sql.execSQL("INSERT INTO exercises (id, name, category, equipment) VALUES (2, 'Pull-up', 'BACK', 'BODYWEIGHT')")
                 sql.execSQL("INSERT INTO workout_sessions (id, name, startTime, endTime, isTemplate) VALUES (1, 'Legs', 10, 20, 0)")
                 sql.execSQL("INSERT INTO exercise_logs (id, sessionId, exerciseId) VALUES (1, 1, 1)")
                 sql.execSQL("INSERT INTO set_logs (id, exerciseLogId, setNumber, weight, reps, isCompleted) VALUES (1, 1, 1, 60, 10, 1)")
@@ -73,7 +74,8 @@ class DatabaseMigrationTest : RoomTest() {
             } finally { old.close() }
             val migrated = Room.databaseBuilder(context, AppDatabase::class.java, name)
                 .addMigrations(DatabaseMigrations.MIGRATION_6_7, DatabaseMigrations.MIGRATION_7_8, DatabaseMigrations.MIGRATION_8_9,
-                    DatabaseMigrations.MIGRATION_9_10)
+                    DatabaseMigrations.MIGRATION_9_10, DatabaseMigrations.MIGRATION_10_11,
+                    DatabaseMigrations.MIGRATION_11_12)
                 .allowMainThreadQueries().build()
             try {
                 assertEquals(3, migrated.exerciseLogDao().getExerciseLogById(1)!!.plannedSets)
@@ -85,8 +87,13 @@ class DatabaseMigrationTest : RoomTest() {
                 assertEquals(1, migrated.exerciseLogDao().getExerciseLogById(1)!!.position)
                 // Old exercises are two-sided and old sets have no right side.
                 assertFalse(migrated.exerciseDao().getExerciseById(1)!!.isUnilateral)
+                assertFalse(migrated.exerciseDao().getExerciseById(1)!!.isArchived)
                 assertNull(migrated.setLogDao().getSetById(1)!!.weightRight)
-                assertEquals(10, migrated.openHelper.writableDatabase.version)
+                // Old exercises count as main ones; bodyweight equipment marks a bodyweight exercise.
+                assertEquals("MAIN", migrated.exerciseDao().getExerciseById(1)!!.role)
+                assertFalse(migrated.exerciseDao().getExerciseById(1)!!.isBodyweight)
+                assertTrue(migrated.exerciseDao().getExerciseById(2)!!.isBodyweight)
+                assertEquals(12, migrated.openHelper.writableDatabase.version)
             } finally { migrated.close() }
         } finally { context.deleteDatabase(name) }
     }

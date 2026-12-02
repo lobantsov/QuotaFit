@@ -9,4 +9,6 @@ expect object DateFormatting {
     fun dayMonthWeekday(date: LocalDate): String
     fun shortWeekday(date: LocalDate): String
     fun dayMonthNumeric(date: LocalDate): String
+    /** Short month name for a chart axis ("лист", "Nov"). */
+    fun shortMonth(date: LocalDate): String
 }

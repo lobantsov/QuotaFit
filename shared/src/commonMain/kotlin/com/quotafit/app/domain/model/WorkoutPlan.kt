@@ -20,6 +20,9 @@ enum class ExerciseCategory {
     }
 }
 
+/** Side of a one-sided set. */
+enum class Side { LEFT, RIGHT }
+
 /** Stored in the exercise's `equipment` column by name. */
 enum class Equipment {
     BARBELL, DUMBBELL, MACHINE, CABLE, BODYWEIGHT, OTHER;

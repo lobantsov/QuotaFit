@@ -51,6 +51,9 @@ val LocalMainBarPadding = compositionLocalOf { 0.dp }
 
 private val BarHeight = 64.dp
 private val BarMargin = 8.dp
+/** Dark, see-through glass of the capsule; the same in light and dark themes. */
+private val GlassTop = Color(0xFF2A2D31).copy(alpha = 0.82f)
+private val GlassBottom = Color(0xFF15171A).copy(alpha = 0.88f)
 
 /**
  * How much the droplet stretches at [position] (current page plus how far it is turned):
@@ -83,7 +86,8 @@ fun MainTabsPager(state: PagerState, modifier: Modifier = Modifier, page: @Compo
 }
 
 /**
- * Just the icons, with a "liquid glass" droplet under the current one. [position] is the current
+ * The icons on a dark "liquid glass" capsule that is only as wide as the buttons, with a lighter
+ * glass droplet under the current one. [position] is the current
  * page plus how far it is turned, so the droplet glides and stretches together with the finger.
  * The tab name is the icon's description for screen readers.
  */
@@ -91,8 +95,12 @@ fun MainTabsPager(state: PagerState, modifier: Modifier = Modifier, page: @Compo
 fun MainNavigationBar(position: Float, onSelect: (MainTab) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val dropletShape = RoundedCornerShape(26.dp)
+    val capsule = RoundedCornerShape(32.dp)
     BoxWithConstraints(
         Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 56.dp, vertical = BarMargin).height(BarHeight)
+            .shadow(18.dp, capsule, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.45f))
+            .background(Brush.verticalGradient(listOf(GlassTop, GlassBottom)), capsule)
+            .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.04f))), capsule)
     ) {
         val slot: Dp = maxWidth / MainTab.entries.size
         val stretch = dropletStretch(position)
@@ -101,9 +109,9 @@ fun MainNavigationBar(position: Float, onSelect: (MainTab) -> Unit) {
                 .graphicsLayer { scaleX = 1f + 0.35f * stretch; scaleY = 1f - 0.12f * stretch }
                 .shadow(10.dp, dropletShape, ambientColor = scheme.primary.copy(alpha = 0.3f),
                     spotColor = Color.Black.copy(alpha = 0.25f))
-                .background(Brush.verticalGradient(listOf(scheme.surface.copy(alpha = 0.78f), scheme.surface.copy(alpha = 0.55f))),
+                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.06f))),
                     dropletShape)
-                .background(Brush.verticalGradient(listOf(scheme.primary.copy(alpha = 0.22f), scheme.primary.copy(alpha = 0.10f))),
+                .background(Brush.verticalGradient(listOf(scheme.primary.copy(alpha = 0.28f), scheme.primary.copy(alpha = 0.12f))),
                     dropletShape)
                 .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.45f), scheme.primary.copy(alpha = 0.15f))),
                     dropletShape)
@@ -119,7 +127,7 @@ fun MainNavigationBar(position: Float, onSelect: (MainTab) -> Unit) {
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(tab.icon, contentDescription = stringResource(tab.label),
-                        tint = lerp(scheme.onSurfaceVariant, scheme.primary, closeness),
+                        tint = lerp(Color.White.copy(alpha = 0.7f), scheme.primary, closeness),
                         modifier = Modifier.size(24.dp + 3.dp * closeness))
                 }
             }

@@ -1,0 +1,25 @@
+package com.quotafit.app.domain.usecase
+
+import com.quotafit.app.data.local.entity.ExerciseEntity
+import com.quotafit.app.domain.model.WorkoutError
+import com.quotafit.app.domain.model.workoutFailure
+import com.quotafit.app.domain.repository.WorkoutRepository
+
+/**
+ * Saves changes to a catalog exercise. Names stay unique regardless of letter case; renaming an
+ * exercise to a different case of its own name is fine. Past workouts show the new name and group.
+ */
+class UpdateExerciseUseCase(
+    private val repository: WorkoutRepository
+) {
+    suspend operator fun invoke(exercise: ExerciseEntity): Result<Unit> {
+        val name = exercise.name.trim()
+        if (name.isEmpty()) return workoutFailure(WorkoutError.INVALID_NAME)
+        val weight = exercise.workingWeight
+        if (weight != null && (!weight.isFinite() || weight < 0)) return workoutFailure(WorkoutError.INVALID_WEIGHT)
+        val sameName = repository.findExerciseByName(name)
+        if (sameName != null && sameName.id != exercise.id) return workoutFailure(WorkoutError.DUPLICATE_NAME)
+        repository.updateExercise(exercise.copy(name = name))
+        return Result.success(Unit)
+    }
+}

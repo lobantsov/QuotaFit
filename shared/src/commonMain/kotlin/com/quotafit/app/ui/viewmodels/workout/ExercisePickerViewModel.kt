@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
+import com.quotafit.app.domain.model.ExerciseRole
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.usecase.CreateExerciseUseCase
 import kotlinx.coroutines.CancellationException
@@ -90,13 +91,13 @@ class ExercisePickerViewModel(
     }
 
     fun createExercise(name: String, category: ExerciseCategory, equipment: Equipment, workingWeight: Double? = null,
-        onCreated: () -> Unit) {
+        oneSided: Boolean = false, role: ExerciseRole = ExerciseRole.MAIN, bodyweight: Boolean = false, onCreated: () -> Unit) {
         if (busy) return
         busy = true
         error = null
         viewModelScope.launch {
             try {
-                createExerciseUseCase(name, category, equipment, workingWeight)
+                createExerciseUseCase(name, category, equipment, workingWeight, oneSided, role, bodyweight)
                     .onSuccess { id -> selected = selected + id; onCreated() }
                     .onFailure { error = it.workoutMessageRes() }
             } catch (e: CancellationException) { throw e

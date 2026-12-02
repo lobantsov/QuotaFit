@@ -87,9 +87,25 @@ object DatabaseMigrations {
         }
     }
 
+    /** Exercises can be hidden from the catalog while workouts that used them keep them. */
+    val MIGRATION_10_11 = object : Migration(10, 11) {
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("ALTER TABLE exercises ADD COLUMN isArchived INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
+    /** Muscle-group progress: role of an exercise in its group and whether body weight is lifted. */
+    val MIGRATION_11_12 = object : Migration(11, 12) {
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("ALTER TABLE exercises ADD COLUMN role TEXT NOT NULL DEFAULT 'MAIN'")
+            connection.execSQL("ALTER TABLE exercises ADD COLUMN isBodyweight INTEGER NOT NULL DEFAULT 0")
+            connection.execSQL("UPDATE exercises SET isBodyweight = 1 WHERE equipment = 'BODYWEIGHT'")
+        }
+    }
+
     /** Oldest schema that can still be upgraded in place; older files are rejected, never wiped. */
     const val MIN_SUPPORTED_VERSION = 3
 
     /** Every upgrade step, in order. A release that bumps the schema must append its step here. */
-    val ALL: Array<Migration> = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+    val ALL: Array<Migration> = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
 }

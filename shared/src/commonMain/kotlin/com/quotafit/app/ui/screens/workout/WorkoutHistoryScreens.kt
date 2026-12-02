@@ -3,8 +3,10 @@ package com.quotafit.app.ui.screens.workout
 import com.quotafit.shared.resources.*
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -28,6 +30,7 @@ import com.quotafit.app.domain.stats.StatsPeriod
 import com.quotafit.app.domain.stats.SessionExercise
 import com.quotafit.app.domain.stats.WorkoutHistoryItem
 import com.quotafit.app.domain.stats.WorkoutText
+import com.quotafit.app.domain.stats.parts
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.format.DateFormatting
 import com.quotafit.app.ui.navigation.LocalMainBarPadding
@@ -59,18 +62,21 @@ fun WorkoutsScreen(
     viewModel: WorkoutHistoryViewModel = koinViewModel(),
     savedViewModel: NewWorkoutViewModel = koinViewModel(),
     activeViewModel: WorkoutDashboardViewModel = koinViewModel(),
+    catalogViewModel: ExerciseCatalogViewModel = koinViewModel(),
+    progressViewModel: MuscleProgressViewModel = koinViewModel(),
     onBack: (() -> Unit)? = null
 ) {
-    val pagerState = rememberPagerState(pageCount = { 3 })
+    val pagerState = rememberPagerState(pageCount = { 4 })
     val scope = rememberCoroutineScope()
     val history by viewModel.history.collectAsState()
     val saved by savedViewModel.saved.collectAsState()
     val active by activeViewModel.active.collectAsState()
     val historySelection = viewModel.selection
     val savedSelection = savedViewModel.savedSelection
+    val catalogSelection = catalogViewModel.selection
     LaunchedEffect(history) { historySelection.retain(history.map { it.sessionId }) }
     LaunchedEffect(saved) { savedSelection.retain(saved.map { it.id }) }
-    LaunchedEffect(pagerState.currentPage) { historySelection.clear(); savedSelection.clear() }
+    LaunchedEffect(pagerState.currentPage) { historySelection.clear(); savedSelection.clear(); catalogSelection.clear() }
     val snackbar = remember { SnackbarHostState() }
     val copyWorkout = rememberWorkoutCopy(snackbar)
     Scaffold(
@@ -81,6 +87,8 @@ fun WorkoutsScreen(
                     SelectionTopBar(historySelection.count, historySelection::clear, viewModel::deleteSelected)
                 savedSelection.active ->
                     SelectionTopBar(savedSelection.count, savedSelection::clear, savedViewModel::deleteSelectedSaved)
+                catalogSelection.active ->
+                    SelectionTopBar(catalogSelection.count, catalogSelection::clear, catalogViewModel::deleteSelected)
                 else -> NutritionTopBar(stringResource(Res.string.workout_title), onBack = onBack)
             }
         },
@@ -93,13 +101,15 @@ fun WorkoutsScreen(
                 else NutritionButton(stringResource(Res.string.workout_start), onNewWorkout)
             }
             QuotaFitSlidingTabs(pagerState, scope, listOf(stringResource(Res.string.workout_history_tab),
-                stringResource(Res.string.workout_stats_tab), stringResource(Res.string.workout_tab_templates)),
+                stringResource(Res.string.workout_stats_tab), stringResource(Res.string.workout_tab_templates),
+                stringResource(Res.string.workout_tab_exercises)),
                 Modifier.padding(vertical = 8.dp))
             HorizontalPager(pagerState, Modifier.weight(1f).fillMaxWidth()) { page ->
                 when (page) {
                     0 -> HistoryPage(history, historySelection, onOpenSession) { id -> copyWorkout(viewModel.exercisesOf(id)) }
-                    1 -> StatsPage(viewModel, onOpenExercise)
-                    else -> TemplatesPage(savedViewModel, saved) { id -> savedViewModel.startSaved(id, onOpenWorkout) }
+                    1 -> StatsPage(viewModel, progressViewModel, onOpenExercise)
+                    2 -> TemplatesPage(savedViewModel, saved) { id -> savedViewModel.startSaved(id, onOpenWorkout) }
+                    else -> ExerciseCatalogPage(catalogViewModel)
                 }
             }
         }
@@ -159,11 +169,19 @@ private fun TemplatesPage(viewModel: NewWorkoutViewModel, saved: List<SavedWorko
 }
 
 @Composable
-private fun StatsPage(viewModel: WorkoutHistoryViewModel, onOpenExercise: (Long) -> Unit) {
+private fun StatsPage(viewModel: WorkoutHistoryViewModel, progressViewModel: MuscleProgressViewModel,
+    onOpenExercise: (Long) -> Unit) {
     val period by viewModel.period.collectAsState()
     val groups by viewModel.muscleGroups.collectAsState()
     val exercises by viewModel.exercises.collectAsState()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = pagePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val history by viewModel.history.collectAsState()
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    LazyColumn(Modifier.fillMaxSize(), list, contentPadding = pagePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Group progress charts come first; totals for the chosen period follow below them.
+        if (history.isNotEmpty()) item {
+            MuscleProgressSection(progressViewModel, Modifier.padding(bottom = 12.dp))
+        }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatsPeriod.entries.forEach {
@@ -182,7 +200,12 @@ private fun StatsPage(viewModel: WorkoutHistoryViewModel, onOpenExercise: (Long)
                 ListCard {
                     groups.forEachIndexed { index, group ->
                         if (index > 0) ListDivider()
-                        MuscleGroupRow(group, group.setCount.toFloat() / most)
+                        val tracked = group.category in MuscleProgressViewModel.GROUPS
+                        MuscleGroupRow(group, group.setCount.toFloat() / most,
+                            if (tracked) Modifier.clickable {
+                                progressViewModel.show(group.category)
+                                scope.launch { list.animateScrollToItem(0) }
+                            } else Modifier)
                     }
                 }
             }
@@ -206,8 +229,8 @@ private fun exerciseSummary(exercise: ExerciseStats): String =
     else stringResource(Res.string.workout_exercise_reps_row, exercise.points.last().reps, exercise.sessionCount)
 
 @Composable
-private fun MuscleGroupRow(group: MuscleGroupStats, share: Float) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+private fun MuscleGroupRow(group: MuscleGroupStats, share: Float, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         RowTitle(stringResource(group.category.labelRes()),
             stringResource(Res.string.workout_muscle_row, group.setCount, group.sessionCount, volumeText(group.volume)))
         Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(NutritionColors.Soft)) {
@@ -269,7 +292,8 @@ fun WorkoutSessionHistoryScreen(onBack: () -> Unit, viewModel: WorkoutSessionHis
                         SetTableHeader()
                         exercise.sets.forEach { set ->
                             ListDivider()
-                            LoggedSetRow(set.setNumber, formatWeight(set.weight), set.reps)
+                            val (weightText, repsText) = loggedSetTexts(set.weight, set.reps, set.weightRight, set.repsRight)
+                            LoggedSetRow(set.setNumber, weightText, repsText)
                         }
                     }
                 }
@@ -316,15 +340,21 @@ private fun rememberWorkoutCopy(snackbar: SnackbarHostState): (List<SessionExerc
     }
 }
 
-/** The workout as text, by muscle group: "Block:" then "Exercise: weight kg - reps" for every set. */
+/**
+ * The workout as text, by muscle group: "Block:" then "Exercise: weight kg - reps" for every set.
+ * A one-sided set gives a line per side: "Exercise (left leg): ..." and "Exercise (right leg): ...".
+ */
 private suspend fun workoutText(exercises: List<SessionExercise>): String {
     val blocks = exercises.map { it.category }.distinct().associateWith { getString(it.labelRes()) }
     val lines = mutableMapOf<Pair<Long, Int>, String>()
     for (exercise in exercises) for (set in exercise.sets) {
-        val reps = getPluralString(Res.plurals.workout_text_reps, set.reps, set.reps)
-        lines[exercise.exerciseLogId to set.setNumber] =
-            if (set.weight > 0) getString(Res.string.workout_text_set, exercise.exerciseName, formatWeight(set.weight), reps)
-            else getString(Res.string.workout_text_set_no_weight, exercise.exerciseName, reps)
+        lines[exercise.exerciseLogId to set.setNumber] = set.parts().map { part ->
+            val name = part.side?.let { "${exercise.exerciseName} (${getString(sideLabelRes(exercise.category, it)).lowercase()})" }
+                ?: exercise.exerciseName
+            val reps = getPluralString(Res.plurals.workout_text_reps, part.reps, part.reps)
+            if (part.weight > 0) getString(Res.string.workout_text_set, name, formatWeight(part.weight), reps)
+            else getString(Res.string.workout_text_set_no_weight, name, reps)
+        }.joinToString("\n")
     }
     return WorkoutText.build(null, exercises, blockName = { blocks.getValue(it) },
         setLine = { _, set -> lines.getValue(set.exerciseLogId to set.setNumber) })
@@ -367,7 +397,9 @@ fun ExerciseProgressScreen(onBack: () -> Unit, viewModel: ExerciseProgressViewMo
                 current.points.reversed().forEachIndexed { index, point ->
                     if (index > 0) ListDivider()
                     RowTitle(dayMonth(point.date),
-                        point.sets.joinToString(", ") { "${formatWeight(it.weight)}×${it.reps}" },
+                        point.sets.joinToString(", ") { set ->
+                            set.parts().joinToString(" / ") { "${formatWeight(it.weight)}×${it.reps}" }
+                        },
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp))
                 }
             }

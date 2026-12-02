@@ -26,7 +26,8 @@ interface SetLogDao : BaseDao<SetLogEntity> {
     /** Every set of finished workouts with its workout and exercise, for history and statistics. */
     @Query("""SELECT w.id AS sessionId, w.name AS sessionName, w.startTime AS startTime,
         e.id AS exerciseLogId, x.id AS exerciseId, x.name AS exerciseName, x.category AS category,
-        s.setNumber AS setNumber, s.weight AS weight, s.reps AS reps, s.weightRight AS weightRight, s.repsRight AS repsRight
+        s.setNumber AS setNumber, s.weight AS weight, s.reps AS reps, s.weightRight AS weightRight, s.repsRight AS repsRight,
+        x.role AS role, x.isBodyweight AS isBodyweight
         FROM set_logs s
         JOIN exercise_logs e ON e.id = s.exerciseLogId
         JOIN workout_sessions w ON w.id = e.sessionId

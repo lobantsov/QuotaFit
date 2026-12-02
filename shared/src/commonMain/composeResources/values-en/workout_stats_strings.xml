@@ -48,4 +48,19 @@
     </plurals>
     <string name="workout_continue_short">Continue</string>
     <string name="workout_finish_short">Finish</string>
+    <string name="workout_tab_exercises">Exercises</string>
+    <string name="exercise_catalog_search">Search exercises</string>
+    <string name="exercise_catalog_all">All</string>
+    <string name="exercise_catalog_hidden">Hidden</string>
+    <string name="exercise_catalog_new">New exercise</string>
+    <string name="exercise_catalog_hint">Tap to edit. Hold to select and delete.</string>
+    <string name="exercise_catalog_empty">No exercises found.</string>
+    <string name="exercise_catalog_hidden_empty">No hidden exercises.</string>
+    <string name="exercise_catalog_hidden_hint">These exercises are in past workouts, so they were hidden instead of deleted. Tap one to bring it back.</string>
+    <string name="exercise_usage">in workouts: %1$d</string>
+    <string name="exercise_edit_title">Exercise</string>
+    <string name="exercise_edit_usage">Used in %1$d workouts. A new name and group show in history too.</string>
+    <string name="exercise_restore">Restore</string>
+    <string name="exercise_hidden_in_use">Exercises from past workouts were hidden, not deleted: history is kept.</string>
+    <string name="exercise_one_sided_short">one-sided</string>
 </resources>

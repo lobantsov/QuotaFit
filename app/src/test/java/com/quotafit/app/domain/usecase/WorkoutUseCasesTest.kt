@@ -22,6 +22,41 @@ import org.junit.Before
 import org.junit.Test
 
 class WorkoutUseCasesTest {
+    @Test
+    fun `exercise can be edited but not to another exercise's name`() = runTest {
+        val row = ExerciseEntity(id = 2, name = "Row", category = "BACK", equipment = "BARBELL")
+        coEvery { repository.findExerciseByName("Row") } returns row
+        coEvery { repository.findExerciseByName("squat") } returns squat
+        coEvery { repository.findExerciseByName("Front squat") } returns null
+        val update = UpdateExerciseUseCase(repository)
+
+        assertEquals(WorkoutError.DUPLICATE_NAME, update(squat.copy(name = "Row")).error())
+        assertEquals(WorkoutError.INVALID_NAME, update(squat.copy(name = "  ")).error())
+        assertEquals(WorkoutError.INVALID_WEIGHT, update(squat.copy(workingWeight = -5.0)).error())
+        update(squat.copy(name = "squat")).getOrThrow()
+        update(squat.copy(name = " Front squat ", isUnilateral = true)).getOrThrow()
+
+        coVerify { repository.updateExercise(squat.copy(name = "squat")) }
+        coVerify { repository.updateExercise(squat.copy(name = "Front squat", isUnilateral = true)) }
+    }
+
+    @Test
+    fun `one-sided set keeps both sides`() = runTest {
+        coEvery { repository.addSet(11, 20.0, 10, 22.5, 9) } returns 23
+        val log = LogSetUseCase(repository)
+
+        assertEquals(23L, log(11, 20.0, 10, weightRight = 22.5, repsRight = 9).getOrThrow())
+        assertEquals(WorkoutError.INVALID_REPS, log(11, 20.0, 10, weightRight = 20.0, repsRight = 0).error())
+        assertEquals(WorkoutError.INVALID_WEIGHT, log(11, 20.0, 10, weightRight = -1.0, repsRight = 10).error())
+    }
+
+    @Test
+    fun `exercise can be marked one-sided`() = runTest {
+        coEvery { repository.findExerciseByName(any()) } returns null
+        CreateExerciseUseCase(repository)("Lunge", ExerciseCategory.LEGS, Equipment.DUMBBELL, oneSided = true)
+        coVerify { repository.addExercise(ExerciseEntity(name = "Lunge", category = "LEGS", equipment = "DUMBBELL", isUnilateral = true)) }
+    }
+
     private lateinit var repository: WorkoutRepository
 
     private val active = WorkoutSessionEntity(id = 5, name = "Legs", startTime = 1_000)

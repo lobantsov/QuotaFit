@@ -6,6 +6,7 @@ import com.quotafit.shared.resources.*
 
 import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
+import com.quotafit.app.domain.model.Side
 import com.quotafit.app.domain.model.WorkoutError
 import com.quotafit.app.domain.model.WorkoutException
 
@@ -53,3 +54,11 @@ fun formatWeight(weight: Double): String =
 
 /** Accepts both "72,5" and "72.5". */
 fun parseWeight(input: String): Double? = input.trim().replace(',', '.').toDoubleOrNull()
+
+/** Name of one side for the exercise's muscle group: leg for legs, arm for upper body, side otherwise. */
+fun sideLabelRes(category: ExerciseCategory, side: Side): StringResource = when (category) {
+    ExerciseCategory.LEGS -> if (side == Side.LEFT) Res.string.side_left_leg else Res.string.side_right_leg
+    ExerciseCategory.ARMS, ExerciseCategory.SHOULDERS, ExerciseCategory.CHEST, ExerciseCategory.BACK ->
+        if (side == Side.LEFT) Res.string.side_left_arm else Res.string.side_right_arm
+    else -> if (side == Side.LEFT) Res.string.side_left else Res.string.side_right
+}

@@ -3,6 +3,7 @@ package com.quotafit.app.domain.usecase
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
+import com.quotafit.app.domain.model.ExerciseRole
 import com.quotafit.app.domain.model.WorkoutError
 import com.quotafit.app.domain.model.workoutFailure
 import com.quotafit.app.domain.repository.WorkoutRepository
@@ -15,7 +16,10 @@ class CreateExerciseUseCase(
         name: String,
         category: ExerciseCategory,
         equipment: Equipment,
-        workingWeight: Double? = null
+        workingWeight: Double? = null,
+        oneSided: Boolean = false,
+        role: ExerciseRole = ExerciseRole.MAIN,
+        bodyweight: Boolean = false
     ): Result<Long> {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return workoutFailure(WorkoutError.INVALID_NAME)
@@ -24,7 +28,8 @@ class CreateExerciseUseCase(
         }
         if (repository.findExerciseByName(trimmed) != null) return workoutFailure(WorkoutError.DUPLICATE_NAME)
         return Result.success(repository.addExercise(
-            ExerciseEntity(name = trimmed, category = category.name, equipment = equipment.name, workingWeight = workingWeight)
+            ExerciseEntity(name = trimmed, category = category.name, equipment = equipment.name, workingWeight = workingWeight,
+                isUnilateral = oneSided, role = role.name, isBodyweight = bodyweight)
         ))
     }
 }

@@ -26,6 +26,7 @@ import com.quotafit.app.domain.usecase.AddExerciseToSessionUseCase
 import com.quotafit.app.domain.usecase.ChangePlannedSetsUseCase
 import com.quotafit.app.domain.usecase.CreateDishUseCase
 import com.quotafit.app.domain.usecase.CreateExerciseUseCase
+import com.quotafit.app.domain.usecase.UpdateExerciseUseCase
 import com.quotafit.app.domain.usecase.DeleteDishUseCase
 import com.quotafit.app.domain.usecase.DeleteRecipeUseCase
 import com.quotafit.app.domain.usecase.FinishWorkoutSessionUseCase
@@ -90,6 +91,7 @@ val useCaseModule = module {
     factory { ChangePlannedSetsUseCase(get()) }
     factory { CreateDishUseCase(get(), get()) }
     factory { CreateExerciseUseCase(get()) }
+    factory { UpdateExerciseUseCase(get()) }
     factory { DeleteDishUseCase(get()) }
     factory { DeleteRecipeUseCase(get()) }
     factory { FinishWorkoutSessionUseCase(get(), get()) }

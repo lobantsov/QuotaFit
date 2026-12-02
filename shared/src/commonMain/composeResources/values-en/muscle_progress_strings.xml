@@ -1,0 +1,27 @@
+<resources>
+    <string name="exercise_role_label">Role in the muscle group</string>
+    <string name="exercise_role_main">Main</string>
+    <string name="exercise_role_accessory">Accessory</string>
+    <string name="exercise_bodyweight">Bodyweight: body weight plus added load</string>
+    <string name="progress_period_month">1 mo</string>
+    <string name="progress_period_quarter">3 mo</string>
+    <string name="progress_period_half_year">6 mo</string>
+    <string name="progress_period_year">Year</string>
+    <string name="muscle_progress_single_subtitle">%1$s · over %2$s</string>
+    <string name="muscle_progress_overlay_subtitle">overlaid · over %1$s</string>
+    <plurals name="muscle_progress_groups">
+        <item quantity="one">%1$d group</item>
+        <item quantity="other">%1$d groups</item>
+    </plurals>
+    <string name="muscle_progress_set">%1$s · %2$s kg × %3$d</string>
+    <string name="muscle_progress_set_bodyweight">%1$s · body weight + %2$s kg × %3$d</string>
+    <string name="muscle_progress_set_bodyweight_only">%1$s · body weight × %2$d</string>
+    <string name="muscle_progress_e1rm">e1RM %1$s</string>
+    <string name="muscle_progress_group_row">Exercises: %1$d · weeks: %2$d</string>
+    <string name="muscle_progress_for_period">over %1$s</string>
+    <string name="muscle_progress_empty">No finished workouts for this group in this period.</string>
+    <string name="muscle_progress_chart_description">Muscle group progress chart, percent against the start of the period</string>
+    <string name="muscle_progress_week_of">week to %1$s</string>
+    <string name="muscle_progress_caption_single">Colored line: the group. Grey: single exercises. Dashed: a break of over 10 days.</string>
+    <string name="muscle_progress_caption_overlay">Touch the chart to compare groups for a week. Dashed: a break of over 10 days.</string>
+</resources>

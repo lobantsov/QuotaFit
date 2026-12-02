@@ -47,6 +47,22 @@ class WorkoutDaoTest : RoomTest() {
     }
 
     @Test
+    fun `hidden exercises leave the catalog`() = runBlocking {
+        val squat = exercises.insert(ExerciseEntity(name = "Squat", category = "LEGS", equipment = "BARBELL"))
+        exercises.insert(ExerciseEntity(name = "Row", category = "BACK", equipment = "BARBELL"))
+        sessions.createWithExercises(WorkoutSessionEntity(name = "Legs", startTime = 1, endTime = 2),
+            listOf(ExerciseLogEntity(sessionId = 0, exerciseId = squat)))
+
+        exercises.setArchived(squat, true)
+
+        assertEquals(listOf("Row"), exercises.getAllExercises().first().map { it.name })
+        assertEquals(listOf("Squat"), exercises.getArchivedExercises().first().map { it.name })
+        assertEquals(mapOf(squat to 1), exercises.getUsage().first().associate { it.exerciseId to it.workouts })
+        exercises.setArchived(squat, false)
+        assertEquals(listOf("Row", "Squat"), exercises.getAllExercises().first().map { it.name })
+    }
+
+    @Test
     fun `exercise order is kept`() = runBlocking {
         val squat = exercises.insert(ExerciseEntity(name = "Squat", category = "Legs", equipment = "Barbell"))
         val row = exercises.insert(ExerciseEntity(name = "Row", category = "Back", equipment = "Barbell"))

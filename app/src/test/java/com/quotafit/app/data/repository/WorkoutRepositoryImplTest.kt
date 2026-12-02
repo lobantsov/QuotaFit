@@ -58,6 +58,8 @@ class WorkoutRepositoryImplTest {
 
         assertFalse(repository.deleteExercise(squat))
         coVerify(exactly = 0) { exerciseDao.delete(any()) }
+        // Used exercises are hidden from the catalog instead, so their history stays.
+        coVerify { exerciseDao.setArchived(1, true) }
     }
 
     @Test

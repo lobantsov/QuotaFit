@@ -17,7 +17,14 @@ interface WorkoutRepository {
     suspend fun findExerciseByName(name: String): ExerciseEntity?
     suspend fun addExercise(exercise: ExerciseEntity): Long
     suspend fun updateExercise(exercise: ExerciseEntity)
-    /** Returns false when the exercise is already used in a workout. */
+    fun getArchivedExercises(): Flow<List<ExerciseEntity>>
+    /** Workouts that use each exercise, by exercise id. */
+    fun getExerciseUsage(): Flow<Map<Long, Int>>
+    suspend fun restoreExercise(id: Long)
+    /**
+     * Deletes an unused exercise and returns true. An exercise that workouts use is hidden instead
+     * (history keeps it) and false is returned.
+     */
     suspend fun deleteExercise(exercise: ExerciseEntity): Boolean
 
     fun getActiveSession(): Flow<WorkoutSessionEntity?>

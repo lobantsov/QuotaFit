@@ -2,8 +2,10 @@ package com.quotafit.app.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,27 +13,32 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 
+/**
+ * Tabs above a pager. Every tab keeps its natural width on one line; when they do not fit, the row
+ * scrolls sideways and follows the current page. The soft highlight slides and resizes with the pager.
+ */
 @Composable
 fun QuotaFitSlidingTabs(
     pagerState: PagerState,
@@ -40,62 +47,69 @@ fun QuotaFitSlidingTabs(
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
-    var tab0Width by remember { mutableStateOf(0.dp) }
-    var tab1Width by remember { mutableStateOf(0.dp) }
-    var tabHeight by remember { mutableStateOf(0.dp) }
+    val scroll = rememberScrollState()
+    // Start and width of every tab inside the row, in dp.
+    val starts = remember { mutableStateMapOf<Int, Dp>() }
+    val widths = remember { mutableStateMapOf<Int, Dp>() }
+    val heights = remember { mutableStateMapOf<Int, Dp>() }
     val spacing = 8.dp
+    val edge = 16.dp
 
-    val page = pagerState.currentPage
-    val fraction by remember {
-        derivedStateOf { pagerState.currentPageOffsetFraction }
-    }
-    val targetPage = if (fraction > 0) (page + 1).coerceAtMost(titles.lastIndex) else (page - 1).coerceAtLeast(0)
+    val position = pagerState.currentPage + pagerState.currentPageOffsetFraction
+    val from = position.toInt().coerceIn(0, titles.lastIndex)
+    val to = (from + 1).coerceAtMost(titles.lastIndex)
+    val part = (position - from).coerceIn(0f, 1f)
+    fun lerp(a: Dp?, b: Dp?): Dp? = if (a == null || b == null) null else a + (b - a) * part
+    val indicatorStart = lerp(starts[from], starts[to])
+    val indicatorWidth = lerp(widths[from], widths[to])
 
-    val currentWidth = if (page == 0) tab0Width else tab1Width
-    val targetWidth = if (targetPage == 0) tab0Width else tab1Width
-    val indicatorWidth = currentWidth + (targetWidth - currentWidth) * abs(fraction)
-
-    val currentOffset = if (page == 0) 0.dp else (tab0Width + spacing)
-    val targetOffset = if (targetPage == 0) 0.dp else (tab0Width + spacing)
-    val indicatorOffset = currentOffset + (targetOffset - currentOffset) * abs(fraction)
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-    ) {
-        if (tab0Width > 0.dp && tab1Width > 0.dp) {
-            Box(
-                modifier = Modifier
-                    .offset(x = indicatorOffset)
-                    .width(indicatorWidth)
-                    .height(tabHeight)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(24.dp))
-            )
+    // Keep the current tab in view.
+    LaunchedEffect(pagerState.currentPage, starts[pagerState.currentPage]) {
+        val start = starts[pagerState.currentPage] ?: return@LaunchedEffect
+        val width = widths[pagerState.currentPage] ?: return@LaunchedEffect
+        with(density) {
+            val left = start.roundToPx()
+            val right = (start + width + edge * 2).roundToPx()
+            if (left < scroll.value) scroll.animateScrollTo(left)
+            else if (right > scroll.value + scroll.viewportSize) scroll.animateScrollTo(right - scroll.viewportSize)
         }
+    }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
-            titles.forEachIndexed { index, title ->
+    Box(modifier.fillMaxWidth().horizontalScroll(scroll)) {
+        Box(Modifier.padding(PaddingValues(horizontal = edge))) {
+            if (indicatorStart != null && indicatorWidth != null) {
                 Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(24.dp))
-                        .clickable { coroutineScope.launch { pagerState.animateScrollToPage(index) } }
-                        .onGloballyPositioned {
-                            val width = with(density) { it.size.width.toDp() }
-                            val height = with(density) { it.size.height.toDp() }
-                            if (index == 0 && tab0Width != width) tab0Width = width
-                            if (index == 1 && tab1Width != width) tab1Width = width
-                            if (tabHeight != height) tabHeight = height
-                        }
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                ) {
-                    Text(
-                        text = title,
-                        color = if (pagerState.currentPage == index) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = if (pagerState.currentPage == index) FontWeight.SemiBold else FontWeight.Normal,
-                        fontSize = 14.sp
-                    )
+                    Modifier.offset(x = indicatorStart).width(indicatorWidth).height(heights[from] ?: 0.dp)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(24.dp))
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                titles.forEachIndexed { index, title ->
+                    val selected = pagerState.currentPage == index
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(24.dp))
+                            .clickable { coroutineScope.launch { pagerState.animateScrollToPage(index) } }
+                            .onGloballyPositioned {
+                                with(density) {
+                                    starts[index] = it.positionInParent().x.toDp()
+                                    widths[index] = it.size.width.toDp()
+                                    heights[index] = it.size.height.toDp()
+                                }
+                            }
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = title,
+                            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Visible
+                        )
+                    }
                 }
             }
         }

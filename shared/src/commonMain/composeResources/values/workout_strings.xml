@@ -86,4 +86,12 @@
     <string name="workout_set_edit_hint">Торкніться підходу, щоб змінити вагу чи повтори або видалити його.</string>
     <string name="workout_set_delete_confirmation">Видалити цей підхід? Наступні підходи зсунуться на його місце.</string>
     <string name="workout_planned_sets_label">Підходів у плані</string>
-</resources>
+    <string name="exercise_one_sided">Одностороння: ліва й права окремо, по черзі</string>
+    <string name="side_left_leg">Ліва нога</string>
+    <string name="side_right_leg">Права нога</string>
+    <string name="side_left_arm">Ліва рука</string>
+    <string name="side_right_arm">Права рука</string>
+    <string name="side_left">Ліва сторона</string>
+    <string name="side_right">Права сторона</string>
+    <string name="side_left_short">Л</string>
+    <string name="side_right_short">П</string></resources>

@@ -1,0 +1,29 @@
+<resources>
+    <string name="exercise_role_label">Роль у групі м'язів</string>
+    <string name="exercise_role_main">Основна</string>
+    <string name="exercise_role_accessory">Допоміжна</string>
+    <string name="exercise_bodyweight">З власною вагою: вага тіла плюс обтяження</string>
+    <string name="progress_period_month">1 міс</string>
+    <string name="progress_period_quarter">3 міс</string>
+    <string name="progress_period_half_year">6 міс</string>
+    <string name="progress_period_year">Рік</string>
+    <string name="muscle_progress_single_subtitle">%1$s · за %2$s</string>
+    <string name="muscle_progress_overlay_subtitle">накладено · за %1$s</string>
+    <plurals name="muscle_progress_groups">
+        <item quantity="one">%1$d група</item>
+        <item quantity="few">%1$d групи</item>
+        <item quantity="many">%1$d груп</item>
+        <item quantity="other">%1$d групи</item>
+    </plurals>
+    <string name="muscle_progress_set">%1$s · %2$s кг × %3$d</string>
+    <string name="muscle_progress_set_bodyweight">%1$s · вага тіла + %2$s кг × %3$d</string>
+    <string name="muscle_progress_set_bodyweight_only">%1$s · вага тіла × %2$d</string>
+    <string name="muscle_progress_e1rm">e1RM %1$s</string>
+    <string name="muscle_progress_group_row">Вправ: %1$d · тижнів: %2$d</string>
+    <string name="muscle_progress_for_period">за %1$s</string>
+    <string name="muscle_progress_empty">За цей період немає завершених тренувань цієї групи.</string>
+    <string name="muscle_progress_chart_description">Графік прогресу груп м'язів у відсотках до початку періоду</string>
+    <string name="muscle_progress_week_of">тиждень до %1$s</string>
+    <string name="muscle_progress_caption_single">Кольорова лінія: група. Сірі: окремі вправи. Пунктир: перерва понад 10 днів.</string>
+    <string name="muscle_progress_caption_overlay">Торкніться графіка, щоб порівняти групи за тиждень. Пунктир: перерва понад 10 днів.</string>
+</resources>
