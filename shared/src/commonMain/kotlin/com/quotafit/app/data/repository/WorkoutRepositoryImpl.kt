@@ -10,6 +10,9 @@ import com.quotafit.app.data.local.entity.ExerciseLogWithSets
 import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import com.quotafit.app.data.local.entity.WorkoutSetRecord
+import com.quotafit.app.data.local.entity.toEntity
+import com.quotafit.app.data.local.entity.toTargets
+import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.app.domain.model.PlannedExercise
 import com.quotafit.app.domain.model.SavedWorkout
 import com.quotafit.app.domain.repository.WorkoutRepository
@@ -39,6 +42,12 @@ class WorkoutRepositoryImpl(
     override suspend fun restoreExercise(id: Long) = exerciseDao.setArchived(id, false)
 
     override suspend fun updateExercise(exercise: ExerciseEntity) = exerciseDao.update(exercise)
+
+    override fun getExerciseMuscles(): Flow<Map<Long, List<MuscleTarget>>> =
+        exerciseDao.getAllMuscles().map { rows -> rows.groupBy { it.exerciseId }.mapValues { it.value.toTargets() } }
+
+    override suspend fun setExerciseMuscles(exerciseId: Long, muscles: List<MuscleTarget>) =
+        exerciseDao.replaceMuscles(exerciseId, muscles.distinctBy { it.muscle }.map { it.toEntity(exerciseId) })
 
     override suspend fun deleteExercise(exercise: ExerciseEntity): Boolean {
         if (exerciseDao.isExerciseInUse(exercise.id)) { exerciseDao.setArchived(exercise.id, true); return false }

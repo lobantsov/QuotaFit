@@ -12,6 +12,7 @@ import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.model.ExerciseRole
+import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.stats.ExerciseCatalog
 import com.quotafit.app.domain.usecase.CreateExerciseUseCase
@@ -70,6 +71,10 @@ class ExerciseCatalogViewModel(
     val usage: StateFlow<Map<Long, Int>> = repository.getExerciseUsage().catch { emit(emptyMap()) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    /** Muscles of every exercise, by exercise id. */
+    val muscles: StateFlow<Map<Long, List<MuscleTarget>>> = repository.getExerciseMuscles().catch { emit(emptyMap()) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
     fun selectCategory(category: ExerciseCategory?) {
         _category.value = category
     }
@@ -84,16 +89,19 @@ class ExerciseCatalogViewModel(
         error = null
     }
 
-    /** Creates a new exercise when [existing] is null, otherwise saves the changes; [onDone] closes the form. */
+    /**
+     * Creates a new exercise when [existing] is null, otherwise saves the changes; [onDone] closes the form.
+     * [muscles] null keeps an existing exercise's muscles.
+     */
     fun save(existing: ExerciseEntity?, name: String, category: ExerciseCategory, equipment: Equipment,
         workingWeight: Double?, oneSided: Boolean, role: ExerciseRole? = null, bodyweight: Boolean? = null,
-        onDone: () -> Unit) {
+        muscles: List<MuscleTarget>? = null, onDone: () -> Unit) {
         run(onDone) {
             if (existing == null) createExercise(name, category, equipment, workingWeight, oneSided,
-                role ?: ExerciseRole.MAIN, bodyweight ?: (equipment == Equipment.BODYWEIGHT)).map { }
+                role ?: ExerciseRole.MAIN, bodyweight ?: (equipment == Equipment.BODYWEIGHT), muscles.orEmpty()).map { }
             else updateExercise(existing.copy(name = name, category = category.name, equipment = equipment.name,
                 workingWeight = workingWeight, isUnilateral = oneSided, role = role?.name ?: existing.role,
-                isBodyweight = bodyweight ?: existing.isBodyweight))
+                isBodyweight = bodyweight ?: existing.isBodyweight), muscles)
         }
     }
 

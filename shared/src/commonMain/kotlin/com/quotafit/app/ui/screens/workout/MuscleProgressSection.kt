@@ -2,11 +2,15 @@ package com.quotafit.app.ui.screens.workout
 
 import com.quotafit.shared.resources.*
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -20,8 +24,8 @@ import com.quotafit.app.domain.stats.ProgressPeriod
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.format.DateFormatting
 import com.quotafit.app.ui.theme.*
-import com.quotafit.app.ui.viewmodels.workout.MuscleProgressState
 import com.quotafit.app.ui.viewmodels.workout.MuscleProgressViewModel
+import com.quotafit.app.ui.viewmodels.workout.ProgressScope
 import com.quotafit.app.ui.viewmodels.workout.formatWeight
 import com.quotafit.app.ui.viewmodels.workout.labelRes
 import com.quotafit.app.utils.ProgressFormat
@@ -65,79 +69,93 @@ private fun ProgressPeriod.labelRes(): StringResource = when (this) {
 
 private val dayMonthDots = LocalDate.Format { day(); char('.'); monthNumber() }
 
+private fun ProgressScope.labelRes(): StringResource = when (this) {
+    ProgressScope.GROUPS -> Res.string.progress_scope_groups
+    ProgressScope.MUSCLES -> Res.string.progress_scope_muscles
+}
+
+/** One line of the chart: a muscle group or a single muscle. */
+private class ProgressLine(val name: String, val color: Color, val marker: MarkerShape, val progress: GroupProgress)
+
 /**
- * Strength progress of muscle groups, shown at the top of the statistics: one group with its
- * exercises, or several groups overlaid, each line in its group's color and point shape, as
- * percent against the start of the period.
+ * Strength progress of muscle groups or of single muscles, shown at the top of the statistics: one line
+ * with its exercises, or several overlaid, each in its own color and point shape, as percent against
+ * the start of the period. Under the chart are the exercises of every shown line; a tap opens one.
  */
 @Composable
-fun MuscleProgressSection(viewModel: MuscleProgressViewModel, modifier: Modifier = Modifier) {
+fun MuscleProgressSection(viewModel: MuscleProgressViewModel, modifier: Modifier = Modifier,
+    onOpenExercise: (Long) -> Unit = {}) {
     val state by viewModel.state.collectAsState()
+    val groups = state.scope == ProgressScope.GROUPS
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        GroupChips(state.selected, viewModel::toggle)
-        SegmentedSelector(ProgressPeriod.entries, state.period, { stringResource(it.labelRes()) }, viewModel::selectPeriod)
-        val single = state.selected.singleOrNull()
-        if (single != null) SingleGroup(single, state) else OverlaidGroups(state)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun GroupChips(selected: List<ExerciseCategory>, onToggle: (ExerciseCategory) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        MuscleProgressViewModel.GROUPS.forEach { group ->
-            FilterChip(selected = group in selected, onClick = { onToggle(group) },
-                label = { Text(stringResource(group.labelRes())) },
-                leadingIcon = { MarkerIcon(group.markerShape(), group.progressColor()) })
+        SegmentedSelector(ProgressScope.entries, state.scope, { stringResource(it.labelRes()) }, viewModel::selectScope)
+        if (groups) ChipFlow(MuscleProgressViewModel.GROUPS, { it in state.selected }, { stringResource(it.labelRes()) },
+            viewModel::toggle, spacing = 6.dp) { MarkerIcon(it.markerShape(), it.progressColor()) }
+        else if (state.muscles.isEmpty()) { EmptyNote(stringResource(Res.string.muscle_progress_no_muscles)); return@Column }
+        else ChipFlow(state.muscles, { it in state.selectedMuscles }, { stringResource(it.labelRes()) },
+            viewModel::toggleMuscle, spacing = 6.dp) { muscle ->
+            val slot = state.selectedMuscles.indexOf(muscle)
+            if (slot >= 0) MarkerIcon(muscleLineMarker(slot), muscleLineColor(slot))
         }
+        SegmentedSelector(ProgressPeriod.entries, state.period, { stringResource(it.labelRes()) }, viewModel::selectPeriod)
+        val empty = GroupProgress(emptyList(), emptyList())
+        val lines = if (groups) state.selected.map {
+            ProgressLine(stringResource(it.labelRes()), it.progressColor(), it.markerShape(), state.groups[it] ?: empty)
+        } else state.selectedMuscles.mapIndexed { slot, muscle ->
+            ProgressLine(stringResource(muscle.labelRes()), muscleLineColor(slot), muscleLineMarker(slot),
+                state.muscleProgress[muscle] ?: empty)
+        }
+        val single = lines.singleOrNull()
+        if (single != null) SingleLine(single, state.period, stringResource(
+            if (groups) Res.string.muscle_progress_caption_single else Res.string.muscle_progress_caption_muscle))
+        else OverlaidLines(lines, state.period, pluralStringResource(
+            if (groups) Res.plurals.muscle_progress_groups else Res.plurals.muscle_progress_muscles, lines.size, lines.size))
+        ExerciseList(lines, marked = single == null, onOpenExercise)
     }
 }
 
 @Composable
-private fun SingleGroup(group: ExerciseCategory, state: MuscleProgressState) {
-    val progress = state.groups[group] ?: GroupProgress(emptyList(), emptyList())
-    val period = stringResource(state.period.labelRes())
+private fun SingleLine(line: ProgressLine, period: ProgressPeriod, caption: String) {
+    val progress = line.progress
     BigChange(percent(progress.change),
-        stringResource(Res.string.muscle_progress_single_subtitle, stringResource(group.labelRes()), period))
+        stringResource(Res.string.muscle_progress_single_subtitle, line.name, stringResource(period.labelRes())))
     if (progress.points.isEmpty()) { EmptyNote(stringResource(Res.string.muscle_progress_empty)); return }
     val grey = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-    val groupName = stringResource(group.labelRes())
     MuscleChart(progress.exercises.map { ChartSeries(null, grey, it.points, width = 1.2.dp) } +
-        ChartSeries(groupName, group.progressColor(), progress.points, marker = group.markerShape()))
-    Caption(stringResource(Res.string.muscle_progress_caption_single))
-    if (progress.exercises.isNotEmpty()) ListCard {
-        progress.exercises.forEachIndexed { index, exercise ->
+        ChartSeries(line.name, line.color, progress.points, marker = line.marker))
+    Caption(caption)
+}
+
+/** Exercises of every shown line; with several lines a bar in the line's color marks where each belongs. */
+@Composable
+private fun ExerciseList(lines: List<ProgressLine>, marked: Boolean, onOpen: (Long) -> Unit) {
+    val rows = lines.flatMap { line -> line.progress.exercises.map { line to it } }
+    if (rows.isNotEmpty()) ListCard {
+        rows.forEachIndexed { index, (line, exercise) ->
             if (index > 0) ListDivider()
             ProgressRow(exercise.name, exerciseSubtitle(exercise), percent(exercise.change), exercise.change,
-                stringResource(Res.string.muscle_progress_e1rm, exercise.last.e1rm.roundToLong().toString()))
+                stringResource(Res.string.muscle_progress_e1rm, exercise.last.e1rm.roundToLong().toString()),
+                leading = if (marked) ({ LineMark(line.color) }) else null, onClick = { onOpen(exercise.exerciseId) })
         }
     }
 }
 
+/** A short vertical bar in a chart line's color. */
 @Composable
-private fun OverlaidGroups(state: MuscleProgressState) {
-    val period = stringResource(state.period.labelRes())
-    BigChange(pluralStringResource(Res.plurals.muscle_progress_groups, state.selected.size, state.selected.size),
-        stringResource(Res.string.muscle_progress_overlay_subtitle, period))
-    val lines = state.selected.mapNotNull { group ->
-        state.groups[group]?.takeIf { it.points.isNotEmpty() }?.let {
-            ChartSeries(stringResource(group.labelRes()), group.progressColor(), it.points, width = 2.2.dp,
-                marker = group.markerShape(), endLabel = true)
-        }
+private fun LineMark(color: Color) {
+    Box(Modifier.size(width = 4.dp, height = 32.dp).clip(RoundedCornerShape(2.dp)).background(color))
+}
+
+@Composable
+private fun OverlaidLines(lines: List<ProgressLine>, period: ProgressPeriod, count: String) {
+    val periodText = stringResource(period.labelRes())
+    BigChange(count, stringResource(Res.string.muscle_progress_overlay_subtitle, periodText))
+    val drawn = lines.filter { it.progress.points.isNotEmpty() }.map {
+        ChartSeries(it.name, it.color, it.progress.points, width = 2.2.dp, marker = it.marker, endLabel = true)
     }
-    if (lines.isEmpty()) EmptyNote(stringResource(Res.string.muscle_progress_empty)) else {
-        MuscleChart(lines)
+    if (drawn.isEmpty()) EmptyNote(stringResource(Res.string.muscle_progress_empty)) else {
+        MuscleChart(drawn)
         Caption(stringResource(Res.string.muscle_progress_caption_overlay))
-    }
-    ListCard {
-        state.selected.forEachIndexed { index, group ->
-            if (index > 0) ListDivider()
-            val progress = state.groups[group] ?: GroupProgress(emptyList(), emptyList())
-            ProgressRow(stringResource(group.labelRes()),
-                stringResource(Res.string.muscle_progress_group_row, progress.exercises.size, progress.points.size),
-                percent(progress.change), progress.change, stringResource(Res.string.muscle_progress_for_period, period),
-                leading = { MarkerIcon(group.markerShape(), group.progressColor(), size = 12.dp) })
-        }
     }
 }
 
@@ -164,8 +182,8 @@ private fun BigChange(value: String, subtitle: String) {
 /** A list line with a name, a detail line and a change on the right with a small caption under it. */
 @Composable
 private fun ProgressRow(title: String, subtitle: String, value: String, change: Double, caption: String,
-    leading: (@Composable () -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+    leading: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         leading?.invoke()
         Column(Modifier.weight(1f)) {

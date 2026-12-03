@@ -10,6 +10,9 @@ import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
+import com.quotafit.app.domain.model.Involvement
+import com.quotafit.app.domain.model.Muscle
+import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.app.domain.model.PlannedExercise
 import com.quotafit.app.domain.model.WorkoutLimits
 import com.quotafit.app.domain.repository.WorkoutRepository
@@ -189,11 +192,13 @@ class WorkoutViewModelsTest {
         val vm = picker()
 
         var created = false
-        vm.createExercise("Hip thrust", ExerciseCategory.LEGS, Equipment.BARBELL) { created = true }
+        vm.createExercise("Hip thrust", ExerciseCategory.LEGS, Equipment.BARBELL,
+            muscles = listOf(MuscleTarget(Muscle.GLUTES, Involvement.PRIMARY))) { created = true }
         assertTrue(created)
         assertTrue(30L in vm.selected)
 
-        vm.createExercise("Squat", ExerciseCategory.LEGS, Equipment.BARBELL) { fail("Duplicate must stay open") }
+        vm.createExercise("Squat", ExerciseCategory.LEGS, Equipment.BARBELL,
+            muscles = listOf(MuscleTarget(Muscle.QUADS, Involvement.PRIMARY))) { fail("Duplicate must stay open") }
         assertEquals(Res.string.workout_error_duplicate_exercise, vm.error)
     }
 

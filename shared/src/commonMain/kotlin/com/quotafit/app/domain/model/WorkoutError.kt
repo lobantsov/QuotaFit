@@ -14,7 +14,9 @@ enum class WorkoutError {
     INVALID_REPS,
     NO_EXERCISES,
     INVALID_PLANNED_SETS,
-    DUPLICATE_NAME
+    DUPLICATE_NAME,
+    /** The exercise does not say which muscle of its group it trains. */
+    NO_MUSCLE
 }
 
 class WorkoutException(val error: WorkoutError) : Exception(error.name)

@@ -6,11 +6,15 @@ import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.entity.WorkoutSetRecord
 import com.quotafit.app.data.repository.WeightRepository
 import com.quotafit.app.domain.model.ExerciseCategory
+import com.quotafit.app.domain.model.Involvement
+import com.quotafit.app.domain.model.Muscle
+import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.stats.BodyWeight
 import com.quotafit.app.domain.stats.GroupProgress
 import com.quotafit.app.domain.stats.MuscleProgress
 import com.quotafit.app.domain.stats.ProgressPeriod
+import com.quotafit.app.domain.stats.StrengthSet
 import com.quotafit.app.utils.DateUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,11 +24,21 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 
-/** What the muscle-group progress screen shows: chosen groups in chip order and their progress. */
+/** Whether the chart compares muscle groups or single muscles. */
+enum class ProgressScope { GROUPS, MUSCLES }
+
+/**
+ * What the progress section shows: chosen groups in chip order and their progress, and the same for
+ * single muscles ([muscles] are the chips: muscles of exercises that have finished sets).
+ */
 data class MuscleProgressState(
     val selected: List<ExerciseCategory>,
     val period: ProgressPeriod,
-    val groups: Map<ExerciseCategory, GroupProgress>
+    val groups: Map<ExerciseCategory, GroupProgress>,
+    val scope: ProgressScope = ProgressScope.GROUPS,
+    val muscles: List<Muscle> = emptyList(),
+    val selectedMuscles: List<Muscle> = emptyList(),
+    val muscleProgress: Map<Muscle, GroupProgress> = emptyMap()
 )
 
 /**
@@ -43,19 +57,39 @@ class MuscleProgressViewModel(
     /** Null until a chip is tapped: then the screen follows the requested or the last trained group. */
     private val chosen = MutableStateFlow<Set<ExerciseCategory>?>(null)
     private val period = MutableStateFlow(ProgressPeriod.QUARTER)
+    private val scope = MutableStateFlow(ProgressScope.GROUPS)
+    /** Null until a muscle chip is tapped: then the main muscle trained last is shown. */
+    private val chosenMuscles = MutableStateFlow<Set<Muscle>?>(null)
 
     private val sets = repository.getFinishedSetRecords()
     private val bodyWeights = weights.history()
+    private val view = combine(chosen, period, scope, chosenMuscles) { chosen, period, scope, muscles ->
+        View(chosen, period, scope, muscles)
+    }
 
-    val state: StateFlow<MuscleProgressState> = combine(sets, bodyWeights, chosen, period) { records, logs, chosen, period ->
-        val selected = selection(chosen, records)
-        val strength = MuscleProgress.fromRecords(records, zone)
-        val categoryOf = records.associate { it.exerciseId to it.category }
-        val body = logs.map { BodyWeight(DateUtils.toLocalDate(it.timestamp, zone), it.weightKg) }
+    /** Stored data turned into sets once; chip and period taps only reuse it. */
+    private val data = combine(sets, bodyWeights, repository.getExerciseMuscles()) { records, logs, targets ->
+        Data(records, MuscleProgress.fromRecords(records, zone),
+            logs.map { BodyWeight(DateUtils.toLocalDate(it.timestamp, zone), it.weightKg) }, targets)
+    }
+
+    val state: StateFlow<MuscleProgressState> = combine(data, view) { (records, strength, body, targets), view ->
         val today = DateUtils.today(clock, zone)
-        MuscleProgressState(selected, period, selected.associateWith { group ->
-            MuscleProgress.group(strength.filter { categoryOf[it.exerciseId] == group.name }, body, today, period)
-        })
+        val progress = { sets: List<StrengthSet> -> MuscleProgress.group(sets, body, today, view.period) }
+        val groups = selection(view.groups, records)
+        if (view.scope == ProgressScope.GROUPS) {
+            val categoryOf = records.associate { it.exerciseId to it.category }
+            MuscleProgressState(groups, view.period, groups.associateWith { group ->
+                progress(strength.filter { categoryOf[it.exerciseId] == group.name })
+            })
+        } else {
+            val trained = strength.mapTo(HashSet()) { it.exerciseId }
+            val muscles = targets.filterKeys { it in trained }.values.flatten().map { it.muscle }.distinct().sorted()
+            val selected = muscles.filter { it in (view.muscles ?: setOfNotNull(lastMainMuscle(records, targets))) }
+                .ifEmpty { muscles.take(1) }
+            MuscleProgressState(groups, view.period, emptyMap(), ProgressScope.MUSCLES, muscles, selected,
+                selected.associateWith { progress(MuscleProgress.forMuscle(strength, targets, it)) })
+        }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, MuscleProgressState(listOf(requested ?: GROUPS.first()),
         ProgressPeriod.QUARTER, emptyMap()))
 
@@ -71,12 +105,39 @@ class MuscleProgressViewModel(
 
     /** Shows [group] alone, e.g. after a tap on its row in the statistics. */
     fun show(group: ExerciseCategory) {
-        if (group in GROUPS) chosen.value = setOf(group)
+        if (group !in GROUPS) return
+        chosen.value = setOf(group)
+        scope.value = ProgressScope.GROUPS
     }
 
     fun selectPeriod(value: ProgressPeriod) {
         period.value = value
     }
+
+    fun selectScope(value: ProgressScope) {
+        scope.value = value
+    }
+
+    /** Adds or removes a muscle; the last chosen one stays. */
+    fun toggleMuscle(muscle: Muscle) {
+        val current = state.value.selectedMuscles.toSet()
+        chosenMuscles.value = when {
+            muscle !in current -> current + muscle
+            current.size > 1 -> current - muscle
+            else -> current
+        }
+    }
+
+    /** First main muscle of the exercise trained last. */
+    private fun lastMainMuscle(records: List<WorkoutSetRecord>, targets: Map<Long, List<MuscleTarget>>) =
+        records.filter { targets[it.exerciseId].orEmpty().isNotEmpty() }.maxByOrNull { it.startTime }
+            ?.let { last -> targets.getValue(last.exerciseId).firstOrNull { it.involvement == Involvement.PRIMARY }?.muscle }
+
+    private data class Data(val records: List<WorkoutSetRecord>, val strength: List<StrengthSet>,
+        val body: List<BodyWeight>, val targets: Map<Long, List<MuscleTarget>>)
+
+    private class View(val groups: Set<ExerciseCategory>?, val period: ProgressPeriod, val scope: ProgressScope,
+        val muscles: Set<Muscle>?)
 
     private fun selection(chosen: Set<ExerciseCategory>?, records: List<WorkoutSetRecord>) =
         if (chosen != null) GROUPS.filter { it in chosen }

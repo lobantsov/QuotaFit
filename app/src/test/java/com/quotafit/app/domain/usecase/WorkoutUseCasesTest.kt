@@ -10,6 +10,9 @@ import com.quotafit.app.domain.model.PlannedExercise
 import com.quotafit.app.domain.model.WorkoutLimits
 import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.model.Equipment
+import com.quotafit.app.domain.model.Involvement
+import com.quotafit.app.domain.model.Muscle
+import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.app.domain.repository.WorkoutRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -53,7 +56,7 @@ class WorkoutUseCasesTest {
     @Test
     fun `exercise can be marked one-sided`() = runTest {
         coEvery { repository.findExerciseByName(any()) } returns null
-        CreateExerciseUseCase(repository)("Lunge", ExerciseCategory.LEGS, Equipment.DUMBBELL, oneSided = true)
+        CreateExerciseUseCase(repository)("Lunge", ExerciseCategory.LEGS, Equipment.DUMBBELL, oneSided = true, muscles = quads)
         coVerify { repository.addExercise(ExerciseEntity(name = "Lunge", category = "LEGS", equipment = "DUMBBELL", isUnilateral = true)) }
     }
 
@@ -62,6 +65,8 @@ class WorkoutUseCasesTest {
     private val active = WorkoutSessionEntity(id = 5, name = "Legs", startTime = 1_000)
     private val finished = WorkoutSessionEntity(id = 6, name = "Old", startTime = 10, endTime = 20)
     private val template = WorkoutSessionEntity(id = 7, name = "Push", isTemplate = true)
+    private val quads = listOf(MuscleTarget(Muscle.QUADS, Involvement.PRIMARY))
+    private val lats = listOf(MuscleTarget(Muscle.LATS, Involvement.PRIMARY))
     private val squat = ExerciseEntity(id = 1, name = "Squat", category = "Legs", equipment = "Barbell")
 
     @Before
@@ -241,10 +246,44 @@ class WorkoutUseCasesTest {
         coEvery { repository.findExerciseByName("Hip thrust") } returns null
         coEvery { repository.addExercise(any()) } returns 30
 
-        val result = CreateExerciseUseCase(repository)("  Hip thrust ", ExerciseCategory.LEGS, Equipment.BARBELL)
+        val result = CreateExerciseUseCase(repository)("  Hip thrust ", ExerciseCategory.LEGS, Equipment.BARBELL, muscles = quads)
 
         assertEquals(30L, result.getOrThrow())
         coVerify { repository.addExercise(ExerciseEntity(name = "Hip thrust", category = "LEGS", equipment = "BARBELL")) }
+    }
+
+    @Test
+    fun `new exercise needs a main muscle from its group`() = runTest {
+        coEvery { repository.findExerciseByName(any()) } returns null
+        coEvery { repository.addExercise(any()) } returnsMany listOf(40, 41)
+        val create = CreateExerciseUseCase(repository)
+        val triceps = listOf(MuscleTarget(Muscle.TRICEPS, Involvement.PRIMARY), MuscleTarget(Muscle.CHEST, Involvement.SECONDARY))
+
+        assertEquals(WorkoutError.NO_MUSCLE, create("Pushdown", ExerciseCategory.ARMS, Equipment.CABLE).error())
+        assertEquals(WorkoutError.NO_MUSCLE, create("Pushdown", ExerciseCategory.LEGS, Equipment.CABLE, muscles = triceps).error())
+        assertEquals(WorkoutError.NO_MUSCLE, create("Pushdown", ExerciseCategory.ARMS, Equipment.CABLE,
+            muscles = listOf(MuscleTarget(Muscle.TRICEPS, Involvement.SECONDARY))).error())
+        coVerify(exactly = 0) { repository.addExercise(any()) }
+
+        create("Pushdown", ExerciseCategory.ARMS, Equipment.CABLE, muscles = triceps).getOrThrow()
+        // Cardio and other exercises have no muscles to pick.
+        create("Running", ExerciseCategory.CARDIO, Equipment.OTHER).getOrThrow()
+        coVerify { repository.setExerciseMuscles(40, triceps) }
+        coVerify { repository.setExerciseMuscles(41, emptyList()) }
+    }
+
+    @Test
+    fun `edited exercise saves its muscles only when given`() = runTest {
+        coEvery { repository.findExerciseByName(any()) } returns null
+        val update = UpdateExerciseUseCase(repository)
+        val chosen = listOf(MuscleTarget(Muscle.QUADS, Involvement.PRIMARY), MuscleTarget(Muscle.GLUTES, Involvement.SECONDARY))
+
+        val legs = squat.copy(category = "LEGS")
+        update(legs).getOrThrow()
+        coVerify(exactly = 0) { repository.setExerciseMuscles(any(), any()) }
+        assertEquals(WorkoutError.NO_MUSCLE, update(legs, listOf(MuscleTarget(Muscle.LATS, Involvement.PRIMARY))).error())
+        update(legs, chosen).getOrThrow()
+        coVerify { repository.setExerciseMuscles(squat.id, chosen) }
     }
 
     @Test
@@ -253,7 +292,7 @@ class WorkoutUseCasesTest {
         val create = CreateExerciseUseCase(repository)
 
         assertEquals(WorkoutError.INVALID_NAME, create(" ", ExerciseCategory.LEGS, Equipment.BARBELL).error())
-        assertEquals(WorkoutError.DUPLICATE_NAME, create("Squat", ExerciseCategory.LEGS, Equipment.BARBELL).error())
+        assertEquals(WorkoutError.DUPLICATE_NAME, create("Squat", ExerciseCategory.LEGS, Equipment.BARBELL, muscles = quads).error())
         coVerify(exactly = 0) { repository.addExercise(any()) }
     }
 
@@ -263,7 +302,7 @@ class WorkoutUseCasesTest {
         coEvery { repository.addExercise(any()) } returns 31
         val create = CreateExerciseUseCase(repository)
 
-        assertEquals(31L, create("Deadlift", ExerciseCategory.BACK, Equipment.BARBELL, workingWeight = 100.0).getOrThrow())
+        assertEquals(31L, create("Deadlift", ExerciseCategory.BACK, Equipment.BARBELL, workingWeight = 100.0, muscles = lats).getOrThrow())
         coVerify { repository.addExercise(ExerciseEntity(name = "Deadlift", category = "BACK", equipment = "BARBELL", workingWeight = 100.0)) }
         assertEquals(WorkoutError.INVALID_WEIGHT,
             create("Row", ExerciseCategory.BACK, Equipment.BARBELL, workingWeight = -1.0).error())

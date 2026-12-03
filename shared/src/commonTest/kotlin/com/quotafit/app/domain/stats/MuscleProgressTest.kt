@@ -2,6 +2,9 @@ package com.quotafit.app.domain.stats
 
 import com.quotafit.app.data.local.entity.WorkoutSetRecord
 import com.quotafit.app.domain.model.ExerciseRole
+import com.quotafit.app.domain.model.Involvement
+import com.quotafit.app.domain.model.Muscle
+import com.quotafit.app.domain.model.MuscleTarget
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -83,10 +86,10 @@ class MuscleProgressTest {
     @Test
     fun reference_back_group_on_27_november_is_plus_22_3_percent() {
         val g = MuscleProgress.groupIndex(listOf(
-            Contribution(weight = 1.0, freshness = 0.83, offset = 0.0, progress = 0.171), // lat pulldown
-            Contribution(weight = 1.0, freshness = 0.91, offset = 0.0, progress = 0.183), // seated row
-            Contribution(weight = 1.0, freshness = 1.0, offset = 0.0, progress = 0.232),  // lever row
-            Contribution(weight = 0.5, freshness = 1.0, offset = 0.121, progress = 0.104) // pullover, new
+            Contribution(share = 1.0, freshness = 0.83, offset = 0.0, progress = 0.171), // lat pulldown
+            Contribution(share = 1.0, freshness = 0.91, offset = 0.0, progress = 0.183), // seated row
+            Contribution(share = 1.0, freshness = 1.0, offset = 0.0, progress = 0.232),  // lever row
+            Contribution(share = 0.5, freshness = 1.0, offset = 0.121, progress = 0.104) // pullover, new
         ))
         assertEquals(0.201, g, 0.001) // inputs are rounded to three decimals
         assertEquals(22.3, pct(g) * 100, 0.05)
@@ -200,5 +203,24 @@ class MuscleProgressTest {
         val sets = MuscleProgress.fromRecords(listOf(record), zone)
         assertEquals(listOf(20.0 to 10, 22.5 to 9), sets.map { it.weight to it.reps })
         assertTrue(sets.all { it.date == day(3) && it.role == ExerciseRole.ACCESSORY && it.exerciseId == 5L })
+    }
+
+    @Test
+    fun a_muscle_takes_exercises_that_work_it_weighted_by_involvement() {
+        val sets = listOf(set(1, 0, 100.0), set(1, 7, 110.0), set(2, 0, 50.0), set(2, 7, 50.0),
+            set(3, 0, 80.0, role = ExerciseRole.ACCESSORY), set(4, 0, 30.0))
+        val muscles = mapOf(
+            1L to listOf(MuscleTarget(Muscle.TRICEPS, Involvement.PRIMARY)),
+            2L to listOf(MuscleTarget(Muscle.CHEST, Involvement.PRIMARY), MuscleTarget(Muscle.TRICEPS, Involvement.SECONDARY)),
+            3L to listOf(MuscleTarget(Muscle.TRICEPS, Involvement.PRIMARY)),
+            4L to listOf(MuscleTarget(Muscle.BICEPS, Involvement.PRIMARY)))
+        val triceps = MuscleProgress.forMuscle(sets, muscles, Muscle.TRICEPS)
+        assertEquals(setOf(1L, 2L, 3L), triceps.map { it.exerciseId }.toSet())
+        assertEquals(mapOf(1L to 1.0, 2L to 0.3, 3L to 0.5), triceps.associate { it.exerciseId to it.share })
+        // Exercise 3 is accessory and was done once; leave it out to check the weighted mean of 1 and 2.
+        val result = group(triceps.filter { it.exerciseId != 3L }, today = 7)
+        val first = result.exercises.first { it.exerciseId == 1L }.change
+        val second = result.exercises.first { it.exerciseId == 2L }.change
+        assertEquals(exp((1.0 * ln(1 + first) + 0.3 * ln(1 + second)) / 1.3) - 1, result.change, 1e-9)
     }
 }

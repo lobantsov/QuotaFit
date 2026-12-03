@@ -46,7 +46,7 @@ class DatabaseMigrationTest : RoomTest() {
                 assertEquals("Rice", preserved.productNameSnapshot)
                 assertNull(preserved.sourceDishId)
                 assertEquals(82.0, migrated.weightLogDao().latest()!!.weightKg, 0.001)
-                assertEquals(12, migrated.openHelper.writableDatabase.version)
+                assertEquals(AppDatabase.VERSION, migrated.openHelper.writableDatabase.version)
                 migrated.openHelper.writableDatabase.query("SELECT valueCm, weightLogId FROM body_measurements WHERE id=1").use {
                     assertTrue(it.moveToFirst())
                     assertEquals(95.0, it.getDouble(0), 0.001)
@@ -75,7 +75,7 @@ class DatabaseMigrationTest : RoomTest() {
             val migrated = Room.databaseBuilder(context, AppDatabase::class.java, name)
                 .addMigrations(DatabaseMigrations.MIGRATION_6_7, DatabaseMigrations.MIGRATION_7_8, DatabaseMigrations.MIGRATION_8_9,
                     DatabaseMigrations.MIGRATION_9_10, DatabaseMigrations.MIGRATION_10_11,
-                    DatabaseMigrations.MIGRATION_11_12)
+                    DatabaseMigrations.MIGRATION_11_12, DatabaseMigrations.MIGRATION_12_13)
                 .allowMainThreadQueries().build()
             try {
                 assertEquals(3, migrated.exerciseLogDao().getExerciseLogById(1)!!.plannedSets)
@@ -93,7 +93,33 @@ class DatabaseMigrationTest : RoomTest() {
                 assertEquals("MAIN", migrated.exerciseDao().getExerciseById(1)!!.role)
                 assertFalse(migrated.exerciseDao().getExerciseById(1)!!.isBodyweight)
                 assertTrue(migrated.exerciseDao().getExerciseById(2)!!.isBodyweight)
-                assertEquals(12, migrated.openHelper.writableDatabase.version)
+                assertEquals(AppDatabase.VERSION, migrated.openHelper.writableDatabase.version)
+            } finally { migrated.close() }
+        } finally { context.deleteDatabase(name) }
+    }
+
+    @Test
+    fun `version 12 to 13 guesses muscles`() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val name = "m13-${UUID.randomUUID()}.db"
+        try {
+            val old = Room.databaseBuilder(context, AppDatabase::class.java, name).allowMainThreadQueries().build()
+            try {
+                val sql = old.openHelper.writableDatabase
+                sql.execSQL("DROP TABLE exercise_muscles")
+                sql.execSQL("INSERT INTO exercises (id, name, category, equipment) VALUES (1, 'Розгинання з канатом донизу (Triceps Rope Pushdown)', 'ARMS', 'CABLE')")
+                sql.execSQL("INSERT INTO exercises (id, name, category, equipment) VALUES (2, 'Жим штанги лежачи (Flat Barbell Bench Press)', 'CHEST', 'BARBELL')")
+                sql.execSQL("INSERT INTO exercises (id, name, category, equipment) VALUES (3, 'Біг', 'CARDIO', 'OTHER')")
+                sql.version = 12
+            } finally { old.close() }
+            val migrated = Room.databaseBuilder(context, AppDatabase::class.java, name)
+                .addMigrations(DatabaseMigrations.MIGRATION_12_13).allowMainThreadQueries().build()
+            try {
+                val dao = migrated.exerciseDao()
+                assertEquals(listOf(ExerciseMuscleEntity(1, "TRICEPS", "PRIMARY")), dao.getMuscles(1))
+                assertEquals(listOf("CHEST:PRIMARY", "FRONT_DELTS:SECONDARY", "TRICEPS:SECONDARY"),
+                    dao.getMuscles(2).map { "${it.muscle}:${it.involvement}" }.sorted())
+                assertTrue(dao.getMuscles(3).isEmpty())
             } finally { migrated.close() }
         } finally { context.deleteDatabase(name) }
     }

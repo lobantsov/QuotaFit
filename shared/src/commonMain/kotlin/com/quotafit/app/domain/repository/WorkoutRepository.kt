@@ -6,6 +6,7 @@ import com.quotafit.app.data.local.entity.ExerciseLogWithSets
 import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import com.quotafit.app.data.local.entity.WorkoutSetRecord
+import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.app.domain.model.PlannedExercise
 import com.quotafit.app.domain.model.SavedWorkout
 import com.quotafit.app.domain.model.WorkoutLimits
@@ -17,6 +18,10 @@ interface WorkoutRepository {
     suspend fun findExerciseByName(name: String): ExerciseEntity?
     suspend fun addExercise(exercise: ExerciseEntity): Long
     suspend fun updateExercise(exercise: ExerciseEntity)
+    /** Muscles of every exercise that has any, by exercise id, in muscle order. */
+    fun getExerciseMuscles(): Flow<Map<Long, List<MuscleTarget>>>
+    /** The exercise works exactly these muscles from now on. */
+    suspend fun setExerciseMuscles(exerciseId: Long, muscles: List<MuscleTarget>)
     fun getArchivedExercises(): Flow<List<ExerciseEntity>>
     /** Workouts that use each exercise, by exercise id. */
     fun getExerciseUsage(): Flow<Map<Long, Int>>

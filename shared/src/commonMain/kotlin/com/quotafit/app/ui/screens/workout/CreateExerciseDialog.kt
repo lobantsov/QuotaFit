@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
@@ -19,6 +20,12 @@ import androidx.compose.ui.unit.sp
 import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.model.ExerciseRole
+import com.quotafit.app.domain.model.Involvement
+import com.quotafit.app.domain.model.Muscle
+import com.quotafit.app.domain.model.MuscleTarget
+import com.quotafit.app.domain.model.MuscleTargets
+import com.quotafit.app.domain.model.muscles
+import com.quotafit.app.ui.components.ChipFlow
 import com.quotafit.app.ui.components.CompactNumberField
 import com.quotafit.app.ui.viewmodels.workout.labelRes
 import com.quotafit.app.ui.viewmodels.workout.parseWeight
@@ -35,14 +42,15 @@ data class ExerciseDraft(
     val workingWeight: Double?,
     val oneSided: Boolean,
     val role: ExerciseRole,
-    val bodyweight: Boolean
+    val bodyweight: Boolean,
+    val muscles: List<MuscleTarget>
 )
 
 /**
- * Form for a catalog exercise: a new one, or [initial] to change. [usage] is how many workouts use it;
- * [onRestore] is shown for a hidden exercise.
+ * Form for a catalog exercise: a new one, or [initial] (with its [initialMuscles]) to change. After the
+ * group the person picks the muscle it trains; it cannot be saved without one. [usage] is how many
+ * workouts use it; [onRestore] is shown for a hidden exercise.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CreateExerciseDialog(
     busy: Boolean,
@@ -52,7 +60,8 @@ fun CreateExerciseDialog(
     onCreate: (ExerciseDraft) -> Unit,
     initial: ExerciseEntity? = null,
     usage: Int = 0,
-    onRestore: (() -> Unit)? = null
+    onRestore: (() -> Unit)? = null,
+    initialMuscles: List<MuscleTarget> = emptyList()
 ) {
     var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
     var category by rememberSaveable { mutableStateOf(initial?.let { ExerciseCategory.from(it.category) } ?: initialCategory) }
@@ -61,6 +70,9 @@ fun CreateExerciseDialog(
     var oneSided by rememberSaveable { mutableStateOf(initial?.isUnilateral ?: false) }
     var role by rememberSaveable { mutableStateOf(ExerciseRole.from(initial?.role)) }
     var bodyweight by rememberSaveable { mutableStateOf(initial?.isBodyweight ?: false) }
+    var muscles by rememberSaveable(stateSaver = MuscleTargetsSaver) { mutableStateOf(initialMuscles) }
+    var showHelpers by rememberSaveable { mutableStateOf(initialMuscles.any { it.involvement == Involvement.SECONDARY }) }
+    val hasMuscle = MuscleTargets.hasMainMuscle(muscles, category)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (initial == null) Res.string.exercise_create_title else Res.string.exercise_edit_title)) },
@@ -74,26 +86,20 @@ fun CreateExerciseDialog(
                     stringResource(Res.string.exercise_working_weight_label), Modifier.fillMaxWidth(),
                     placeholder = stringResource(Res.string.exercise_working_weight_label), decimal = true)
                 Text(stringResource(Res.string.exercise_category_label), fontSize = 13.sp)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ExerciseCategory.entries.forEach {
-                        FilterChip(selected = category == it, onClick = { category = it }, label = { Text(stringResource(it.labelRes())) })
-                    }
+                ChipFlow(ExerciseCategory.entries, { it == category }, { stringResource(it.labelRes()) }, {
+                    category = it
+                    muscles = MuscleTargets.forGroup(muscles, it)
+                })
+                MuscleChoice(category, muscles, hasMuscle, showHelpers, onShowHelpers = { showHelpers = true }) { muscle, involvement ->
+                    muscles = MuscleTargets.toggle(muscles, muscle, involvement)
                 }
                 Text(stringResource(Res.string.exercise_equipment_label), fontSize = 13.sp)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Equipment.entries.forEach {
-                        FilterChip(selected = equipment == it, label = { Text(stringResource(it.labelRes())) }, onClick = {
-                            equipment = it
-                            if (it == Equipment.BODYWEIGHT) bodyweight = true
-                        })
-                    }
-                }
+                ChipFlow(Equipment.entries, { it == equipment }, { stringResource(it.labelRes()) }, {
+                    equipment = it
+                    if (it == Equipment.BODYWEIGHT) bodyweight = true
+                })
                 Text(stringResource(Res.string.exercise_role_label), fontSize = 13.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ExerciseRole.entries.forEach {
-                        FilterChip(selected = role == it, onClick = { role = it }, label = { Text(stringResource(it.labelRes())) })
-                    }
-                }
+                ChipFlow(ExerciseRole.entries, { it == role }, { stringResource(it.labelRes()) }, { role = it })
                 CheckboxRow(stringResource(Res.string.exercise_one_sided), oneSided) { oneSided = it }
                 CheckboxRow(stringResource(Res.string.exercise_bodyweight), bodyweight) { bodyweight = it }
                 error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
@@ -101,8 +107,8 @@ fun CreateExerciseDialog(
         },
         confirmButton = {
             TextButton(onClick = { onCreate(ExerciseDraft(name, category, equipment, parseWeight(workingWeight), oneSided, role,
-                bodyweight)) },
-                enabled = !busy && name.isNotBlank()) {
+                bodyweight, muscles)) },
+                enabled = !busy && name.isNotBlank() && hasMuscle) {
                 Text(stringResource(if (initial == null) Res.string.exercise_create_action else Res.string.action_save))
             }
         },
@@ -113,6 +119,43 @@ fun CreateExerciseDialog(
             }
         }
     )
+}
+
+/** Keeps the chosen muscles across rotation as muscle and involvement names. */
+private val MuscleTargetsSaver = listSaver<List<MuscleTarget>, String>(
+    save = { list -> list.flatMap { listOf(it.muscle.name, it.involvement.name) } },
+    restore = { names -> names.chunked(2).map { (muscle, involvement) -> MuscleTarget(Muscle.valueOf(muscle), Involvement.valueOf(involvement)) } }
+)
+
+/**
+ * The muscle of the chosen group the exercise is for (required, several allowed), and optional helping
+ * muscles of any group behind a button.
+ */
+@Composable
+private fun MuscleChoice(
+    category: ExerciseCategory,
+    muscles: List<MuscleTarget>,
+    hasMuscle: Boolean,
+    showHelpers: Boolean,
+    onShowHelpers: () -> Unit,
+    onToggle: (Muscle, Involvement) -> Unit
+) {
+    val own = category.muscles()
+    if (own.isEmpty()) return
+    fun has(muscle: Muscle, involvement: Involvement) = MuscleTarget(muscle, involvement) in muscles
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.exercise_muscle_label), fontSize = 13.sp)
+        ChipFlow(own, { has(it, Involvement.PRIMARY) }, { stringResource(it.labelRes()) }, { onToggle(it, Involvement.PRIMARY) })
+        if (!hasMuscle) Text(stringResource(Res.string.exercise_muscle_hint), fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (showHelpers) {
+            Text(stringResource(Res.string.exercise_helpers_label), fontSize = 13.sp)
+            ChipFlow(Muscle.entries.filterNot { has(it, Involvement.PRIMARY) }, { has(it, Involvement.SECONDARY) },
+                { stringResource(it.labelRes()) }, { onToggle(it, Involvement.SECONDARY) })
+        } else TextButton(onClick = onShowHelpers, contentPadding = PaddingValues(0.dp)) {
+            Text(stringResource(Res.string.exercise_helpers_add))
+        }
+    }
 }
 
 @Composable

@@ -28,6 +28,7 @@ import com.quotafit.app.data.local.entity.*
         WeightLogEntity::class,
         BodyMeasurementEntity::class,
         ExerciseEntity::class,
+        ExerciseMuscleEntity::class,
         WorkoutSessionEntity::class,
         ExerciseLogEntity::class,
         SetLogEntity::class,
@@ -39,7 +40,7 @@ import com.quotafit.app.data.local.entity.*
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     companion object {
-        const val VERSION = 12
+        const val VERSION = 13
     }
 
     abstract fun weightLogDao(): com.quotafit.app.data.local.dao.WeightLogDao

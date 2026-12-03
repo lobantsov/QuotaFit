@@ -167,13 +167,16 @@ private fun StatsPage(viewModel: WorkoutHistoryViewModel, progressViewModel: Mus
     val groups by viewModel.muscleGroups.collectAsState()
     val exercises by viewModel.exercises.collectAsState()
     val history by viewModel.history.collectAsState()
+    val progress by progressViewModel.state.collectAsState()
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
     LazyColumn(Modifier.fillMaxSize(), list, contentPadding = mainTabPagePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Group progress charts come first; totals for the chosen period follow below them.
         if (history.isNotEmpty()) item {
-            MuscleProgressSection(progressViewModel, Modifier.padding(bottom = 12.dp))
+            MuscleProgressSection(progressViewModel, Modifier.padding(bottom = 12.dp), onOpenExercise)
         }
+        // Single muscles bring their own exercises; the group totals below would only repeat the groups view.
+        if (history.isNotEmpty() && progress.scope == ProgressScope.MUSCLES) return@LazyColumn
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatsPeriod.entries.forEach {

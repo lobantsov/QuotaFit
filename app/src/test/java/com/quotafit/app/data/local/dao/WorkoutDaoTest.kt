@@ -4,6 +4,7 @@ import android.database.sqlite.SQLiteConstraintException
 import com.quotafit.app.data.local.RoomTest
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.data.local.entity.ExerciseLogEntity
+import com.quotafit.app.data.local.entity.ExerciseMuscleEntity
 import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import kotlinx.coroutines.flow.first
@@ -26,6 +27,16 @@ class WorkoutDaoTest : RoomTest() {
         ))
         assertEquals(listOf("Bench press", "Deadlift", "squat"),
             exercises.getAllExercises().first().map { it.name })
+    }
+
+    @Test
+    fun `muscles are replaced and go with their exercise`() = runBlocking {
+        val id = exercises.insert(ExerciseEntity(name = "Squat", category = "LEGS", equipment = "BARBELL"))
+        exercises.replaceMuscles(id, listOf(ExerciseMuscleEntity(id, "QUADS", "PRIMARY"), ExerciseMuscleEntity(id, "GLUTES", "SECONDARY")))
+        exercises.replaceMuscles(id, listOf(ExerciseMuscleEntity(id, "QUADS", "PRIMARY")))
+        assertEquals(listOf(ExerciseMuscleEntity(id, "QUADS", "PRIMARY")), exercises.getAllMuscles().first())
+        exercises.delete(exercises.getExerciseById(id)!!)
+        assertTrue(exercises.getAllMuscles().first().isEmpty())
     }
 
     @Test

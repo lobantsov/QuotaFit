@@ -56,4 +56,14 @@ class CsvTablesExporterTest : RoomTest() {
         assertEquals("workout,workout_start,exercise,set_number,weight_kg,reps,completed", rows[0])
         assertEquals("Legs,2025-12-01 12:00,Squat,1,62.5,8,yes", rows[1])
     }
+
+    @Test
+    fun `exercise muscles show exercise names`() {
+        val db = database.openHelper.writableDatabase
+        db.execSQL("INSERT INTO exercises (id, name, category, equipment) VALUES (3, 'Squat', 'LEGS', 'BARBELL')")
+        db.execSQL("INSERT INTO exercise_muscles (exerciseId, muscle, involvement) VALUES (3, 'QUADS', 'PRIMARY')")
+        val rows = export().getValue("exercise_muscles.csv")
+        assertEquals("exercise,muscle,involvement", rows[0])
+        assertEquals("Squat,QUADS,PRIMARY", rows[1])
+    }
 }

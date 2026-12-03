@@ -1,5 +1,7 @@
 package com.quotafit.app.ui.screens.workout
 
+import com.quotafit.app.domain.model.Involvement
+import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.shared.resources.*
 
 import androidx.compose.foundation.background
@@ -30,6 +32,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ExerciseCatalogPage(viewModel: ExerciseCatalogViewModel) {
     val groups by viewModel.groups.collectAsState()
     val usage by viewModel.usage.collectAsState()
+    val muscles by viewModel.muscles.collectAsState()
     val category by viewModel.category.collectAsState()
     val showHidden by viewModel.showArchived.collectAsState()
     var query by rememberSaveable { mutableStateOf(viewModel.query) }
@@ -66,7 +69,7 @@ internal fun ExerciseCatalogPage(viewModel: ExerciseCatalogViewModel) {
                 ListCard {
                     exercises.forEachIndexed { index, exercise ->
                         if (index > 0) ListDivider()
-                        CatalogRow(exercise, usage[exercise.id] ?: 0, selection.takeUnless { showHidden }) {
+                        CatalogRow(exercise, muscles[exercise.id].orEmpty(), usage[exercise.id] ?: 0, selection.takeUnless { showHidden }) {
                             viewModel.clearMessage(); editingId = exercise.id
                         }
                     }
@@ -80,7 +83,7 @@ internal fun ExerciseCatalogPage(viewModel: ExerciseCatalogViewModel) {
             onDismiss = { creating = false },
             onCreate = { draft ->
                 viewModel.save(null, draft.name, draft.category, draft.equipment, draft.workingWeight, draft.oneSided,
-                    draft.role, draft.bodyweight) { creating = false }
+                    draft.role, draft.bodyweight, draft.muscles) { creating = false }
             })
     }
     val editing = groups.flatMap { it.second }.firstOrNull { it.id == editingId }
@@ -89,18 +92,21 @@ internal fun ExerciseCatalogPage(viewModel: ExerciseCatalogViewModel) {
             onDismiss = { editingId = null },
             onCreate = { draft ->
                 viewModel.save(editing, draft.name, draft.category, draft.equipment, draft.workingWeight, draft.oneSided,
-                    draft.role, draft.bodyweight) { editingId = null }
+                    draft.role, draft.bodyweight, draft.muscles) { editingId = null }
             },
             initial = editing,
             usage = usage[editing.id] ?: 0,
-            onRestore = if (editing.isArchived) ({ viewModel.restore(editing) { editingId = null } }) else null)
+            onRestore = if (editing.isArchived) ({ viewModel.restore(editing) { editingId = null } }) else null,
+            initialMuscles = muscles[editing.id].orEmpty())
     }
 }
 
 @Composable
-private fun CatalogRow(exercise: ExerciseEntity, workouts: Int, selection: com.quotafit.app.ui.selection.MultiSelection<Long>?,
+private fun CatalogRow(exercise: ExerciseEntity, muscles: List<MuscleTarget>, workouts: Int, selection: com.quotafit.app.ui.selection.MultiSelection<Long>?,
     onOpen: () -> Unit) {
     val details = buildList {
+        val main = muscles.filter { it.involvement == Involvement.PRIMARY }
+        if (main.isNotEmpty()) add(main.map { stringResource(it.muscle.labelRes()) }.joinToString(", "))
         add(stringResource(Equipment.from(exercise.equipment).labelRes()))
         exercise.workingWeight?.let { add(stringResource(Res.string.workout_weight_kg, formatWeight(it))) }
         if (exercise.isUnilateral) add(stringResource(Res.string.exercise_one_sided_short))

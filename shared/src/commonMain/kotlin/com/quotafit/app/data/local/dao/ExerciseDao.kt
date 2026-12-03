@@ -1,8 +1,11 @@
 package com.quotafit.app.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Transaction
 import androidx.room.Query
 import com.quotafit.app.data.local.entity.ExerciseEntity
+import com.quotafit.app.data.local.entity.ExerciseMuscleEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -31,6 +34,25 @@ interface ExerciseDao : BaseDao<ExerciseEntity> {
 
     @Query("UPDATE exercises SET workingWeight = :weight WHERE id = :id")
     suspend fun updateWorkingWeight(id: Long, weight: Double)
+
+    @Query("SELECT * FROM exercise_muscles")
+    fun getAllMuscles(): Flow<List<ExerciseMuscleEntity>>
+
+    @Query("SELECT * FROM exercise_muscles WHERE exerciseId = :exerciseId")
+    suspend fun getMuscles(exerciseId: Long): List<ExerciseMuscleEntity>
+
+    @Insert
+    suspend fun insertMuscles(muscles: List<ExerciseMuscleEntity>)
+
+    @Query("DELETE FROM exercise_muscles WHERE exerciseId = :exerciseId")
+    suspend fun deleteMuscles(exerciseId: Long)
+
+    /** The exercise works exactly these muscles from now on. */
+    @Transaction
+    suspend fun replaceMuscles(exerciseId: Long, muscles: List<ExerciseMuscleEntity>) {
+        deleteMuscles(exerciseId)
+        insertMuscles(muscles)
+    }
 }
 
 /** How many workouts use an exercise. */

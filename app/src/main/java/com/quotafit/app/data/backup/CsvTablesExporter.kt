@@ -65,6 +65,9 @@ object CsvTablesExporter {
             text("measurement", "b.measurementType"), number("value_cm", "b.valueCm")), "b.timestamp, b.id"),
         Table("exercises", "exercises e", listOf(text("name", "e.name"), text("category", "e.category"),
             text("equipment", "e.equipment"), number("working_weight_kg", "e.workingWeight")), "e.name, e.id"),
+        Table("exercise_muscles", "exercise_muscles m JOIN exercises e ON e.id = m.exerciseId", listOf(
+            text("exercise", "e.name"), text("muscle", "m.muscle"), text("involvement", "m.involvement")),
+            "e.name, e.id, m.muscle"),
         Table("workout_sessions", "workout_sessions s", listOf(text("name", "s.name"),
             dateTime("start", "s.startTime"), dateTime("end", "s.endTime"),
             Column("template", "s.isTemplate", Kind.YES_NO), text("note", "s.note")), "s.startTime, s.id"),

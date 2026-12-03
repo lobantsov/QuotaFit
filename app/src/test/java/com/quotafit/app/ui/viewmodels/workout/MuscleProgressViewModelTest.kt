@@ -5,6 +5,9 @@ import com.quotafit.app.data.local.entity.WeightLogEntity
 import com.quotafit.app.data.local.entity.WorkoutSetRecord
 import com.quotafit.app.data.repository.WeightRepository
 import com.quotafit.app.domain.model.ExerciseCategory.*
+import com.quotafit.app.domain.model.Involvement
+import com.quotafit.app.domain.model.Muscle
+import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.stats.ProgressPeriod
 import com.quotafit.app.utils.FixedClock
@@ -42,6 +45,10 @@ class MuscleProgressViewModelTest {
         workouts = mockk(relaxed = true)
         weights = mockk(relaxed = true)
         every { workouts.getFinishedSetRecords() } returns flowOf(records)
+        every { workouts.getExerciseMuscles() } returns flowOf(mapOf(
+            1L to listOf(MuscleTarget(Muscle.LATS, Involvement.PRIMARY), MuscleTarget(Muscle.BICEPS, Involvement.SECONDARY)),
+            2L to listOf(MuscleTarget(Muscle.CHEST, Involvement.PRIMARY), MuscleTarget(Muscle.TRICEPS, Involvement.SECONDARY)),
+            3L to listOf(MuscleTarget(Muscle.BICEPS, Involvement.PRIMARY))))
         every { weights.history() } returns flowOf(listOf(WeightLogEntity(1, 100.0, now - 100 * day)))
     }
 
@@ -112,5 +119,43 @@ class MuscleProgressViewModelTest {
     @Test
     fun `a group without sets has no points`() = runTest {
         assertTrue(vm("LEGS").state.value.groups.getValue(LEGS).points.isEmpty())
+    }
+
+    @Test
+    fun `muscles open on the main muscle trained last and list only trained ones`() = runTest {
+        val vm = vm()
+        assertEquals(ProgressScope.GROUPS, vm.state.value.scope)
+        vm.selectScope(ProgressScope.MUSCLES)
+        val state = vm.state.value
+        assertEquals(ProgressScope.MUSCLES, state.scope)
+        assertEquals(listOf(Muscle.CHEST, Muscle.LATS, Muscle.BICEPS, Muscle.TRICEPS), state.muscles)
+        assertEquals(listOf(Muscle.LATS), state.selectedMuscles)
+        assertEquals(setOf(Muscle.LATS), state.muscleProgress.keys)
+    }
+
+    @Test
+    fun `muscles overlay like groups and one always stays`() = runTest {
+        val vm = vm()
+        vm.selectScope(ProgressScope.MUSCLES)
+        vm.toggleMuscle(Muscle.TRICEPS)
+        vm.toggleMuscle(Muscle.BICEPS)
+        assertEquals(listOf(Muscle.LATS, Muscle.BICEPS, Muscle.TRICEPS), vm.state.value.selectedMuscles)
+        vm.toggleMuscle(Muscle.LATS)
+        vm.toggleMuscle(Muscle.BICEPS)
+        vm.toggleMuscle(Muscle.TRICEPS)
+        assertEquals(listOf(Muscle.TRICEPS), vm.state.value.selectedMuscles)
+        // Biceps: the pull-up as the main exercise and the row only as a helper.
+        vm.toggleMuscle(Muscle.BICEPS)
+        val biceps = vm.state.value.muscleProgress.getValue(Muscle.BICEPS)
+        assertEquals(setOf(1L, 3L), biceps.exercises.map { it.exerciseId }.toSet())
+    }
+
+    @Test
+    fun `showing a group switches back to groups`() = runTest {
+        val vm = vm()
+        vm.selectScope(ProgressScope.MUSCLES)
+        vm.show(CHEST)
+        assertEquals(ProgressScope.GROUPS, vm.state.value.scope)
+        assertEquals(listOf(CHEST), vm.state.value.selected)
     }
 }

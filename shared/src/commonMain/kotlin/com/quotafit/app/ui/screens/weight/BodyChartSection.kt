@@ -56,7 +56,6 @@ private val dayMonthDots = LocalDate.Format { day(); char('.'); monthNumber() }
  * Weight and measurements over time above the history list: one metric in its own units, or
  * several overlaid as percent change, each in its own color and point shape.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun BodyChartSection(entries: List<WeightEntry>, selected: List<BodyMetric>, onToggle: (BodyMetric) -> Unit) {
     val chart = remember(entries, selected) { BodyProgress.chart(entries, selected) }
@@ -64,12 +63,8 @@ internal fun BodyChartSection(entries: List<WeightEntry>, selected: List<BodyMet
         modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(Res.string.body_chart_title), fontWeight = FontWeight.SemiBold)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                BodyProgress.offered().forEach { metric ->
-                    FilterChip(selected = metric in selected, onClick = { onToggle(metric) },
-                        label = { Text(metric.label()) },
-                        leadingIcon = { MarkerIcon(metric.marker(), metric.color()) })
-                }
+            ChipFlow(BodyProgress.offered(), { it in selected }, { it.label() }, onToggle, spacing = 6.dp) {
+                MarkerIcon(it.marker(), it.color())
             }
             if (chart.missing.isNotEmpty()) Text(
                 stringResource(Res.string.body_chart_missing, chart.missing.map { it.label() }.joinToString(", ")),

@@ -2,6 +2,8 @@ package com.quotafit.app.domain.stats
 
 import com.quotafit.app.data.local.entity.WorkoutSetRecord
 import com.quotafit.app.domain.model.ExerciseRole
+import com.quotafit.app.domain.model.Muscle
+import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.app.utils.DateUtils
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -25,7 +27,9 @@ data class StrengthSet(
     val isBodyweight: Boolean,
     val date: LocalDate,
     val weight: Double,
-    val reps: Int
+    val reps: Int,
+    /** How much the exercise counts in the line it feeds: its role, times its involvement for a single muscle. */
+    val share: Double = role.weight
 )
 
 /** Body weight logged on a day. */
@@ -37,8 +41,8 @@ data class ExerciseDay(val date: LocalDate, val e1rm: Double, val weight: Double
 /** A point of a progress line: change against the start of the period (0.223 = +22.3 %). */
 data class ProgressPoint(val date: LocalDate, val value: Double, val gapBefore: Boolean)
 
-/** One exercise in the group index: role weight, freshness, splice offset and own progress (log units). */
-data class Contribution(val weight: Double, val freshness: Double, val offset: Double, val progress: Double)
+/** One exercise in the index: its share, freshness, splice offset and own progress (log units). */
+data class Contribution(val share: Double, val freshness: Double, val offset: Double, val progress: Double)
 
 /** One exercise of a group: its line (spliced at the group level) and its own change in the period. */
 data class ExerciseProgress(
@@ -89,8 +93,8 @@ object MuscleProgress {
 
     /** Weighted mean of the exercises' levels, in log units. */
     fun groupIndex(contributions: List<Contribution>): Double {
-        val total = contributions.sumOf { it.weight * it.freshness }
-        return if (total > 0) contributions.sumOf { it.weight * it.freshness * (it.offset + it.progress) } / total else 0.0
+        val total = contributions.sumOf { it.share * it.freshness }
+        return if (total > 0) contributions.sumOf { it.share * it.freshness * (it.offset + it.progress) } / total else 0.0
     }
 
     /** The best set of every day of one exercise, oldest first; sets without weight are skipped. */
@@ -112,6 +116,13 @@ object MuscleProgress {
                     date, it.weight, it.reps)
             }
         }
+
+    /** Sets of the exercises that work [muscle], each counted by its role and how much it works the muscle. */
+    fun forMuscle(sets: List<StrengthSet>, muscles: Map<Long, List<MuscleTarget>>, muscle: Muscle): List<StrengthSet> {
+        val involvement = muscles.mapNotNull { (id, targets) -> targets.firstOrNull { it.muscle == muscle }?.let { id to it.involvement } }
+            .toMap()
+        return sets.mapNotNull { set -> involvement[set.exerciseId]?.let { set.copy(share = set.role.weight * it.weight) } }
+    }
 
     /** Progress of one muscle group from its [sets] for the [period] that ends [today]. */
     fun group(sets: List<StrengthSet>, bodyWeights: List<BodyWeight>, today: LocalDate, period: ProgressPeriod): GroupProgress {
@@ -147,7 +158,7 @@ object MuscleProgress {
                 val since = track.days[index].date.daysUntil(date)
                 if (since > DROP_AFTER_DAYS) { track.included = false; continue }
                 val progress = track.progress[index]
-                if (track.included) counted += Contribution(track.info.role.weight, freshness(since), track.offset, progress)
+                if (track.included) counted += Contribution(track.info.share, freshness(since), track.offset, progress)
                 else entering += track to progress
             }
             // A new (or returning) exercise starts at the level the group has without it.
@@ -155,7 +166,7 @@ object MuscleProgress {
             for ((track, progress) in entering) {
                 track.offset = level - progress
                 track.included = true
-                counted += Contribution(track.info.role.weight, 1.0, track.offset, progress)
+                counted += Contribution(track.info.share, 1.0, track.offset, progress)
             }
             line += date to groupIndex(counted)
             for (track in tracks) {
