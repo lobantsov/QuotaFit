@@ -100,6 +100,9 @@ fun WeightScreen(onBack: () -> Unit, viewModel: WeightViewModel = koinViewModel(
                     goalDialog = true
                 }
             }
+            if (entries.isNotEmpty()) item {
+                BodyChartSection(entries, viewModel.chartMetrics, viewModel::toggleChartMetric)
+            }
             item {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(Res.string.weight_records_title), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)

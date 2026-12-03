@@ -39,4 +39,10 @@
     <string name="measurement_invalid">Заміри мають бути більшими за 0 та не перевищувати 500 см. Непотрібні поля залиште порожніми.</string>
     <string name="settings_weight_goal">Цільова вага (кг)</string>
     <string name="weight_goal_invalid">Вкажіть цільову вагу понад 0 і до 1000 кг або залиште поле порожнім.</string>
+    <string name="body_chart_title">Динаміка</string>
+    <string name="body_chart_weight">Вага</string>
+    <string name="body_chart_description">Графік ваги та обхватів за датами</string>
+    <string name="body_chart_caption_relative">Кілька показників: зміна у відсотках від першого запису кожного з них</string>
+    <string name="body_chart_empty">Для вибраних показників ще немає записів</string>
+    <string name="body_chart_missing">Ще немає записів: %1$s. Додайте обхвати в новому записі, і вони з’являться на графіку.</string>
 </resources>

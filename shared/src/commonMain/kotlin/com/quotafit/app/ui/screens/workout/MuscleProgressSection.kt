@@ -99,7 +99,7 @@ private fun SingleGroup(group: ExerciseCategory, state: MuscleProgressState) {
     val period = stringResource(state.period.labelRes())
     BigChange(percent(progress.change),
         stringResource(Res.string.muscle_progress_single_subtitle, stringResource(group.labelRes()), period))
-    if (progress.points.isEmpty()) { EmptyNote(); return }
+    if (progress.points.isEmpty()) { EmptyNote(stringResource(Res.string.muscle_progress_empty)); return }
     val grey = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
     val groupName = stringResource(group.labelRes())
     MuscleChart(progress.exercises.map { ChartSeries(null, grey, it.points, width = 1.2.dp) } +
@@ -125,7 +125,7 @@ private fun OverlaidGroups(state: MuscleProgressState) {
                 marker = group.markerShape(), endLabel = true)
         }
     }
-    if (lines.isEmpty()) EmptyNote() else {
+    if (lines.isEmpty()) EmptyNote(stringResource(Res.string.muscle_progress_empty)) else {
         MuscleChart(lines)
         Caption(stringResource(Res.string.muscle_progress_caption_overlay))
     }
@@ -160,14 +160,6 @@ private fun BigChange(value: String, subtitle: String) {
     }
 }
 
-@Composable
-private fun Caption(text: String) =
-    Text(text, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-@Composable
-private fun EmptyNote() =
-    Text(stringResource(Res.string.muscle_progress_empty), color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(vertical = 24.dp))
 
 /** A list line with a name, a detail line and a change on the right with a small caption under it. */
 @Composable

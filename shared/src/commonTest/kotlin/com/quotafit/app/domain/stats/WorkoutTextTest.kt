@@ -20,7 +20,7 @@ class WorkoutTextTest {
     private fun build(title: String?, exercises: List<SessionExercise>) = WorkoutText.build(
         title, exercises,
         blockName = { it.name.lowercase() },
-        setLine = { name, set -> "$name: ${set.weight} x ${set.reps}" }
+        setLine = { exercise, set -> "${exercise.exerciseName}: ${set.weight} x ${set.reps}" }
     )
 
     @Test

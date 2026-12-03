@@ -25,10 +25,8 @@ import com.quotafit.app.ui.components.QuotaOutlinedButton
 import com.quotafit.app.ui.viewmodels.workout.ActiveWorkoutSummary
 import com.quotafit.app.ui.components.NutritionCard
 import com.quotafit.app.ui.components.NutritionIcon
-import com.quotafit.app.ui.format.DateFormatting
 import com.quotafit.app.ui.viewmodels.workout.WorkoutDashboardViewModel
 import com.quotafit.app.ui.viewmodels.workout.WorkoutHistoryViewModel
-import com.quotafit.app.utils.DateUtils
 
 /**
  * The running workout with its progress: continue it, or finish it (after a confirmation)
@@ -41,13 +39,7 @@ fun ActiveWorkoutCard(running: ActiveWorkoutSummary, onContinue: () -> Unit, onF
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 NutritionIcon(Icons.Default.FitnessCenter, MaterialTheme.colorScheme.primary)
-                Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                    Text(stringResource(Res.string.workout_in_progress), fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(running.name, fontWeight = FontWeight.Bold)
-                    Text(stringResource(Res.string.workout_progress_total, running.doneSets, running.plannedSets),
-                        fontSize = 12.sp, lineHeight = 16.sp)
-                }
+                Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { RunningWorkoutTexts(running) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QuotaOutlinedButton(stringResource(Res.string.workout_finish_short), { confirmFinish = true }, Modifier.weight(1f))
@@ -55,17 +47,28 @@ fun ActiveWorkoutCard(running: ActiveWorkoutSummary, onContinue: () -> Unit, onF
             }
         }
     }
-    if (confirmFinish) {
-        AlertDialog(
-            onDismissRequest = { confirmFinish = false },
-            title = { Text(stringResource(Res.string.workout_finish_confirm_title)) },
-            text = { Text(stringResource(Res.string.workout_finish_confirm_text, running.doneSets, running.plannedSets)) },
-            confirmButton = {
-                TextButton(onClick = { confirmFinish = false; onFinish() }) { Text(stringResource(Res.string.workout_finish)) }
-            },
-            dismissButton = { TextButton(onClick = { confirmFinish = false }) { Text(stringResource(Res.string.action_cancel)) } }
-        )
-    }
+    if (confirmFinish) FinishWorkoutDialog(running.doneSets, running.plannedSets, onFinish) { confirmFinish = false }
+}
+
+/** "In progress", the workout's name and how many of the planned sets are done. */
+@Composable
+private fun RunningWorkoutTexts(running: ActiveWorkoutSummary) {
+    Text(stringResource(Res.string.workout_in_progress), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(running.name, fontWeight = FontWeight.Bold)
+    Text(stringResource(Res.string.workout_progress_total, running.doneSets, running.plannedSets),
+        fontSize = 12.sp, lineHeight = 16.sp)
+}
+
+/** Asks before finishing a workout with [done] of [planned] sets logged. Both buttons close the dialog. */
+@Composable
+internal fun FinishWorkoutDialog(done: Int, planned: Int, onFinish: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.workout_finish_confirm_title)) },
+        text = { Text(stringResource(Res.string.workout_finish_confirm_text, done, planned)) },
+        confirmButton = { TextButton(onClick = { onDismiss(); onFinish() }) { Text(stringResource(Res.string.workout_finish)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } }
+    )
 }
 
 /**
@@ -88,18 +91,13 @@ fun WorkoutDashboardCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 NutritionIcon(Icons.Default.FitnessCenter, MaterialTheme.colorScheme.primary)
                 Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                    if (running != null) {
-                        Text(stringResource(Res.string.workout_in_progress), fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(running.name, fontWeight = FontWeight.Bold)
-                        Text(stringResource(Res.string.workout_progress_total, running.doneSets, running.plannedSets),
-                            fontSize = 12.sp, lineHeight = 16.sp)
-                    } else {
+                    if (running != null) RunningWorkoutTexts(running)
+                    else {
                         Text(stringResource(Res.string.workout_title), fontWeight = FontWeight.Bold)
                         val last = history.firstOrNull()
                         Text(if (last == null) stringResource(Res.string.workout_dashboard_hint)
                             else stringResource(Res.string.workout_history_dashboard_summary, history.size,
-                                DateFormatting.dayMonth(DateUtils.toLocalDate(last.startTime))),
+                                dayMonth(last.startTime)),
                             fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

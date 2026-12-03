@@ -49,8 +49,6 @@
     <string name="workout_continue_short">Continue</string>
     <string name="workout_finish_short">Finish</string>
     <string name="workout_tab_exercises">Exercises</string>
-    <string name="exercise_catalog_search">Search exercises</string>
-    <string name="exercise_catalog_all">All</string>
     <string name="exercise_catalog_hidden">Hidden</string>
     <string name="exercise_catalog_new">New exercise</string>
     <string name="exercise_catalog_hint">Tap to edit. Hold to select and delete.</string>

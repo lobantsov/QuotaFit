@@ -13,7 +13,7 @@ object WorkoutText {
         title: String?,
         exercises: List<SessionExercise>,
         blockName: (ExerciseCategory) -> String,
-        setLine: (exerciseName: String, set: WorkoutSetRecord) -> String
+        setLine: (exercise: SessionExercise, set: WorkoutSetRecord) -> String
     ): String {
         val parts = mutableListOf<String>()
         if (!title.isNullOrBlank()) parts += title
@@ -21,7 +21,7 @@ object WorkoutText {
         for ((category, blockExercises) in blocks) {
             val lines = mutableListOf(blockName(category) + ":")
             for (exercise in blockExercises) {
-                for (set in exercise.sets) lines += setLine(exercise.exerciseName, set)
+                for (set in exercise.sets) lines += setLine(exercise, set)
             }
             parts += lines.joinToString("\n")
         }

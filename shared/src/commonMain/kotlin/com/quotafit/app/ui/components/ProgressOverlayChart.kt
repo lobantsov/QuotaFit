@@ -39,7 +39,12 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.log10
 import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.roundToLong
+import com.quotafit.app.utils.DecimalText
 
 /** One line of a progress chart. A [label] puts it into the touch readout; [endLabel] prints its last value. */
 data class ChartSeries(
@@ -69,6 +74,25 @@ object ChartAxis {
         return (from..to step step).toList()
     }
 
+    /** Grid lines on round steps (1, 2 or 5 × 10ⁿ) around [values], about four intervals. */
+    fun valueTicks(values: List<Double>): List<Double> {
+        val low = values.minOrNull() ?: 0.0
+        val high = values.maxOrNull() ?: 0.0
+        val raw = max(high - low, 1.0) / 4
+        val magnitude = 10.0.pow(floor(log10(raw)))
+        val step = listOf(1.0, 2.0, 5.0, 10.0).first { it * magnitude >= raw * 0.999 } * magnitude
+        var from = floor(low / step).toLong()
+        var to = ceil(high / step).toLong()
+        if (from == to) { from--; to++ }
+        return (from..to).map { DecimalText.round(it * step, 6).toDouble() }
+    }
+
+    /** Decimals that grid labels of [ticks] need to stay distinct. */
+    fun decimals(ticks: List<Double>): Int {
+        val step = ticks.zipWithNext { a, b -> b - a }.minOrNull() ?: return 0
+        return (0..3).firstOrNull { abs(step * 10.0.pow(it) - (step * 10.0.pow(it)).roundToLong()) < 1e-6 } ?: 3
+    }
+
     /** First days of the months after [from] up to [to]. */
     fun monthTicks(from: LocalDate, to: LocalDate): List<LocalDate> {
         val ticks = mutableListOf<LocalDate>()
@@ -82,9 +106,18 @@ object ChartAxis {
         dates.minByOrNull { abs(it.toEpochDays().toDouble() - epochDay) }
 }
 
+/** Vertical axis of a progress chart: grid values, their labels and the stressed [baseline], if any. */
+class ChartScale(val ticks: List<Double>, val tickText: (Double) -> String, val baseline: Double? = null) {
+    companion object {
+        /** Whole percents of fractional values, with a 0 % baseline. */
+        fun percent(values: List<Double>) = ChartScale(ChartAxis.percentTicks(values).map { it / 100.0 },
+            { tick -> (tick * 100).roundToInt().let { (if (it > 0) "+" else "") + "$it%" } }, baseline = 0.0)
+    }
+}
+
 /** Where values land in a chart of [width] × [height] pixels. */
 private class ChartFrame(width: Float, height: Float, density: Density, private val firstDay: Double,
-    private val lastDay: Double, private val low: Int, private val high: Int, endLabels: Boolean) {
+    private val lastDay: Double, private val low: Double, private val high: Double, endLabels: Boolean) {
     val left = with(density) { 36.dp.toPx() }
     val right = width - with(density) { (if (endLabels) 50.dp else 10.dp).toPx() }
     val top = with(density) { 10.dp.toPx() }
@@ -94,13 +127,15 @@ private class ChartFrame(width: Float, height: Float, density: Density, private 
     fun x(date: LocalDate): Float =
         if (lastDay == firstDay) (left + right) / 2
         else left + ((date.toEpochDays() - firstDay) / span * (right - left)).toFloat()
-    fun y(value: Double): Float = top + ((high - value * 100) / (high - low) * (bottom - top)).toFloat()
+    fun y(value: Double): Float = top + ((high - value) / (high - low) * (bottom - top)).toFloat()
     fun dayAt(x: Float): Double = firstDay + (x - left) / (right - left) * span
 }
 
 /**
- * Lines of percent change over time with a 0 % baseline, dated x axis (months, or days for a short
- * span), dashed segments across breaks and a crosshair readout on tap or horizontal drag.
+ * Lines over time on a dated x axis (months, or days for a short span), with dashed segments across
+ * breaks and a crosshair readout on tap or horizontal drag. The y axis is percent change with a 0 %
+ * baseline unless another [scale] is given; the readout shows each line's last point with the same
+ * [readoutKey] as the touched date (its week by default).
  */
 @Composable
 fun ProgressOverlayChart(
@@ -112,21 +147,23 @@ fun ProgressOverlayChart(
     readoutTitle: @Composable (LocalDate) -> String,
     modifier: Modifier = Modifier,
     height: Dp = 220.dp,
-    background: Color = MaterialTheme.colorScheme.background
+    background: Color = MaterialTheme.colorScheme.background,
+    scale: ChartScale = remember(series) { ChartScale.percent(series.flatMap { it.points }.map { it.value }) },
+    readoutKey: (LocalDate) -> LocalDate = { DateUtils.startOfWeek(it) }
 ) {
-    val points = series.flatMap { it.points }
-    if (points.isEmpty()) return
-    val dates = points.map { it.date }.distinct().sorted()
-    val readable = series.filter { it.label != null }.flatMap { it.points }.map { it.date }.distinct().sorted()
+    // Recomposed on every crosshair move, so the dates are worked out once per data set.
+    val dates = remember(series) { series.flatMap { it.points }.map { it.date }.distinct().sorted() }
+    if (dates.isEmpty()) return
+    val readable = remember(series) { series.filter { it.label != null }.flatMap { it.points }.map { it.date }.distinct().sorted() }
     val firstDay = dates.first().toEpochDays().toDouble()
     val lastDay = dates.last().toEpochDays().toDouble()
-    val ticks = ChartAxis.percentTicks(points.map { it.value })
+    val ticks = scale.ticks
     val endLabels = series.any { it.endLabel }
     val xTicks = if (lastDay - firstDay < 40) dates.map { it to dayText(it) }
         else ChartAxis.monthTicks(dates.first(), dates.last()).map { it to monthText(it) }
     var selected by remember(series) { mutableStateOf<LocalDate?>(null) }
     var chartWidth by remember { mutableIntStateOf(0) }
-    val measurer = rememberTextMeasurer()
+    val measurer = rememberTextMeasurer(cacheSize = 32) // axis and end labels outnumber the default 8
     val axisStyle = TextStyle(fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     val endStyle = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
     val grid = NutritionColors.Border
@@ -149,11 +186,12 @@ fun ProgressOverlayChart(
             }) {
             val f = frame(size.width, size.height)
             for (tick in ticks) {
-                val y = f.y(tick / 100.0)
-                drawLine(if (tick == 0) baseline else grid, Offset(f.left, y), Offset(f.right, y),
-                    strokeWidth = (if (tick == 0) 1.2.dp else 0.8.dp).toPx(),
-                    pathEffect = if (tick == 0) null else PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())))
-                val text = measurer.measure((if (tick > 0) "+" else "") + "$tick%", axisStyle)
+                val y = f.y(tick)
+                val base = tick == scale.baseline
+                drawLine(if (base) baseline else grid, Offset(f.left, y), Offset(f.right, y),
+                    strokeWidth = (if (base) 1.2.dp else 0.8.dp).toPx(),
+                    pathEffect = if (base) null else PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())))
+                val text = measurer.measure(scale.tickText(tick), axisStyle)
                 drawText(text, topLeft = Offset(f.left - 6.dp.toPx() - text.size.width, y - text.size.height / 2))
             }
             for ((date, label) in xTicks) {
@@ -180,9 +218,9 @@ fun ProgressOverlayChart(
                 }
         }
         selected?.let { date ->
-            val week = DateUtils.startOfWeek(date)
+            val key = readoutKey(date)
             val rows = series.filter { it.label != null }
-                .mapNotNull { line -> line.points.lastOrNull { DateUtils.startOfWeek(it.date) == week }?.let { line to it } }
+                .mapNotNull { line -> line.points.lastOrNull { readoutKey(it.date) == key }?.let { line to it } }
                 .sortedByDescending { it.second.value }
             val x = frame(chartWidth.toFloat(), 0f).x(date)
             ChartReadout(readoutTitle(date), rows.map { (line, point) -> Triple(line, line.label!!, valueText(point.value)) },

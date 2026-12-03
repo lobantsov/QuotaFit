@@ -90,15 +90,6 @@ fun ConfirmSwipeDelete(
 ) {
     var confirming by remember { mutableStateOf(false) }
     SwipeRevealDelete(revealed, onRevealedChange, { confirming = true }, modifier, content = content)
-    if (confirming) AlertDialog(
-        onDismissRequest = { confirming = false },
-        title = { Text(stringResource(Res.string.action_delete)) },
-        text = { Text(stringResource(Res.string.delete_record_confirmation)) },
-        confirmButton = { TextButton(onClick = {
-            confirming = false
-            onRevealedChange(false)
-            onDelete()
-        }) { Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(Res.string.action_cancel)) } }
-    )
+    if (confirming) ConfirmDeleteDialog(stringResource(Res.string.delete_record_confirmation),
+        onConfirm = { onRevealedChange(false); onDelete() }, onDismiss = { confirming = false })
 }

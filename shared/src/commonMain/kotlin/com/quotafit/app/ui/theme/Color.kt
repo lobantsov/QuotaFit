@@ -20,3 +20,7 @@ val MuscleBack = Color(0xFFE76624)
 val MuscleLegs = Color(0xFF00A888)
 val MuscleShoulders = Color(0xFFD28E05)
 val MuscleArms = Color(0xFFE24D8B)
+
+// Body chart lines: weight keeps its purple, measurements reuse the calm chart hues.
+val BodyWeight = Color(0xFF7950FF)
+val MeasureWaist = Color(0xFF6F8F3A)

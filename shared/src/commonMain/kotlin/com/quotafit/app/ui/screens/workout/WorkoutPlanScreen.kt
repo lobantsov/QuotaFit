@@ -87,19 +87,7 @@ fun WorkoutPlanScreen(
             onConfirm = { ids -> viewModel.addExercises(ids); picking = false }
         )
     }
-    if (confirmFinish) {
-        AlertDialog(
-            onDismissRequest = { confirmFinish = false },
-            title = { Text(stringResource(Res.string.workout_finish_confirm_title)) },
-            text = { Text(stringResource(Res.string.workout_finish_confirm_text, totals.first, totals.second)) },
-            confirmButton = {
-                TextButton(onClick = { confirmFinish = false; viewModel.finish(onFinished) }) {
-                    Text(stringResource(Res.string.workout_finish))
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirmFinish = false }) { Text(stringResource(Res.string.action_cancel)) } }
-        )
-    }
+    if (confirmFinish) FinishWorkoutDialog(totals.first, totals.second, { viewModel.finish(onFinished) }) { confirmFinish = false }
 }
 
 @Composable

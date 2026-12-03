@@ -51,8 +51,6 @@
     <string name="workout_continue_short">Продовжити</string>
     <string name="workout_finish_short">Завершити</string>
     <string name="workout_tab_exercises">Вправи</string>
-    <string name="exercise_catalog_search">Пошук вправи</string>
-    <string name="exercise_catalog_all">Усі</string>
     <string name="exercise_catalog_hidden">Приховані</string>
     <string name="exercise_catalog_new">Нова вправа</string>
     <string name="exercise_catalog_hint">Торкніться, щоб змінити. Утримуйте, щоб вибрати й видалити.</string>

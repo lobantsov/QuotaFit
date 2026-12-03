@@ -33,7 +33,7 @@ import com.quotafit.app.domain.stats.WorkoutText
 import com.quotafit.app.domain.stats.parts
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.format.DateFormatting
-import com.quotafit.app.ui.navigation.LocalMainBarPadding
+import com.quotafit.app.ui.navigation.mainTabPagePadding
 import com.quotafit.app.ui.platform.rememberTextCopier
 import com.quotafit.app.ui.selection.MultiSelection
 import com.quotafit.app.ui.viewmodels.workout.*
@@ -45,7 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToLong
 
-private fun dayMonth(timestamp: Long) = DateFormatting.dayMonth(DateUtils.toLocalDate(timestamp))
+internal fun dayMonth(timestamp: Long) = DateFormatting.dayMonth(DateUtils.toLocalDate(timestamp))
 
 private fun volumeText(volume: Double) = formatWeight(volume.roundToLong().toDouble())
 
@@ -63,8 +63,7 @@ fun WorkoutsScreen(
     savedViewModel: NewWorkoutViewModel = koinViewModel(),
     activeViewModel: WorkoutDashboardViewModel = koinViewModel(),
     catalogViewModel: ExerciseCatalogViewModel = koinViewModel(),
-    progressViewModel: MuscleProgressViewModel = koinViewModel(),
-    onBack: (() -> Unit)? = null
+    progressViewModel: MuscleProgressViewModel = koinViewModel()
 ) {
     val pagerState = rememberPagerState(pageCount = { 4 })
     val scope = rememberCoroutineScope()
@@ -89,7 +88,7 @@ fun WorkoutsScreen(
                     SelectionTopBar(savedSelection.count, savedSelection::clear, savedViewModel::deleteSelectedSaved)
                 catalogSelection.active ->
                     SelectionTopBar(catalogSelection.count, catalogSelection::clear, catalogViewModel::deleteSelected)
-                else -> NutritionTopBar(stringResource(Res.string.workout_title), onBack = onBack)
+                else -> NutritionTopBar(stringResource(Res.string.workout_title))
             }
         },
     ) { padding ->
@@ -119,14 +118,12 @@ fun WorkoutsScreen(
 @Composable
 private fun HistoryPage(history: List<WorkoutHistoryItem>, selection: MultiSelection<Long>, onOpenSession: (Long) -> Unit,
     onCopy: (Long) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = pagePadding(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = mainTabPagePadding(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (history.isEmpty()) item {
-            Text(stringResource(Res.string.workout_history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 24.dp))
+            EmptyNote(stringResource(Res.string.workout_history_empty))
         } else {
             item {
-                Text(stringResource(Res.string.workout_history_hint), fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Caption(stringResource(Res.string.workout_history_hint))
             }
             item {
                 ListCard {
@@ -153,17 +150,12 @@ private fun HistoryRow(workout: WorkoutHistoryItem, selection: MultiSelection<Lo
         trailing = { if (!selection.active && workout.setCount > 0) CopyWorkoutButton(onCopy) })
 }
 
-/** Page padding that leaves room at the bottom for the floating tab icons. */
-@Composable
-private fun pagePadding() = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + LocalMainBarPadding.current)
-
 @Composable
 private fun TemplatesPage(viewModel: NewWorkoutViewModel, saved: List<SavedWorkout>, onStart: (Long) -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(pagePadding()),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(mainTabPagePadding()),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         viewModel.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
-        if (saved.isEmpty()) Text(stringResource(Res.string.workout_saved_empty),
-            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp))
+        if (saved.isEmpty()) EmptyNote(stringResource(Res.string.workout_saved_empty))
         else SavedWorkoutsSection(saved, viewModel.savedSelection, onStart)
     }
 }
@@ -177,7 +169,7 @@ private fun StatsPage(viewModel: WorkoutHistoryViewModel, progressViewModel: Mus
     val history by viewModel.history.collectAsState()
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    LazyColumn(Modifier.fillMaxSize(), list, contentPadding = pagePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), list, contentPadding = mainTabPagePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Group progress charts come first; totals for the chosen period follow below them.
         if (history.isNotEmpty()) item {
             MuscleProgressSection(progressViewModel, Modifier.padding(bottom = 12.dp))
@@ -191,8 +183,7 @@ private fun StatsPage(viewModel: WorkoutHistoryViewModel, progressViewModel: Mus
             }
         }
         if (groups.isEmpty()) item {
-            Text(stringResource(Res.string.workout_stats_empty), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 24.dp))
+            EmptyNote(stringResource(Res.string.workout_stats_empty))
         } else {
             item { SectionHeader(stringResource(Res.string.workout_stats_muscles)) }
             item {
@@ -300,21 +291,9 @@ fun WorkoutSessionHistoryScreen(onBack: () -> Unit, viewModel: WorkoutSessionHis
             }
         }
     }
-    if (confirmingDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmingDelete = false },
-            title = { Text(stringResource(Res.string.workout_delete)) },
-            text = { Text(stringResource(Res.string.workout_delete_confirmation)) },
-            confirmButton = {
-                TextButton(onClick = { confirmingDelete = false; viewModel.delete(onBack) }) {
-                    Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(Res.string.action_cancel)) }
-            }
-        )
-    }
+    if (confirmingDelete) ConfirmDeleteDialog(stringResource(Res.string.workout_delete_confirmation),
+        onConfirm = { viewModel.delete(onBack) }, onDismiss = { confirmingDelete = false },
+        title = stringResource(Res.string.workout_delete))
 }
 
 /** Small copy icon for a workout. */
@@ -344,11 +323,9 @@ private fun rememberWorkoutCopy(snackbar: SnackbarHostState): (List<SessionExerc
  * The workout as text, by muscle group: "Block:" then "Exercise: weight kg - reps" for every set.
  * A one-sided set gives a line per side: "Exercise (left leg): ..." and "Exercise (right leg): ...".
  */
-private suspend fun workoutText(exercises: List<SessionExercise>): String {
-    val blocks = exercises.map { it.category }.distinct().associateWith { getString(it.labelRes()) }
-    val lines = mutableMapOf<Pair<Long, Int>, String>()
-    for (exercise in exercises) for (set in exercise.sets) {
-        lines[exercise.exerciseLogId to set.setNumber] = set.parts().map { part ->
+private suspend fun workoutText(exercises: List<SessionExercise>): String =
+    WorkoutText.build(null, exercises, blockName = { getString(it.labelRes()) }) { exercise, set ->
+        set.parts().map { part ->
             val name = part.side?.let { "${exercise.exerciseName} (${getString(sideLabelRes(exercise.category, it)).lowercase()})" }
                 ?: exercise.exerciseName
             val reps = getPluralString(Res.plurals.workout_text_reps, part.reps, part.reps)
@@ -356,9 +333,7 @@ private suspend fun workoutText(exercises: List<SessionExercise>): String {
             else getString(Res.string.workout_text_set_no_weight, name, reps)
         }.joinToString("\n")
     }
-    return WorkoutText.build(null, exercises, blockName = { blocks.getValue(it) },
-        setLine = { _, set -> lines.getValue(set.exerciseLogId to set.setNumber) })
-}
+
 /** Progress of one exercise: best and last weight, a chart and every workout with it. */
 @Composable
 fun ExerciseProgressScreen(onBack: () -> Unit, viewModel: ExerciseProgressViewModel = koinViewModel()) {

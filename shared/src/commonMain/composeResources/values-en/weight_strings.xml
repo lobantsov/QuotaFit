@@ -39,4 +39,10 @@
     <string name="measurement_invalid">Measurements must be above 0 and at most 500 cm. Leave unused fields blank.</string>
     <string name="settings_weight_goal">Target weight (kg)</string>
     <string name="weight_goal_invalid">Enter a target weight above 0 and up to 1000 kg, or leave the field blank.</string>
+    <string name="body_chart_title">Trends</string>
+    <string name="body_chart_weight">Weight</string>
+    <string name="body_chart_description">Chart of weight and measurements by date</string>
+    <string name="body_chart_caption_relative">Several metrics: percent change from each one's first entry</string>
+    <string name="body_chart_empty">No entries yet for the selected metrics</string>
+    <string name="body_chart_missing">No entries yet: %1$s. Add measurements in a new entry to see them here.</string>
 </resources>

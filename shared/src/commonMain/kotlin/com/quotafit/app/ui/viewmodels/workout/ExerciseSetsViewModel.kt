@@ -84,26 +84,18 @@ class ExerciseSetsViewModel(
         }
     }
 
-    private var leftWeight by mutableStateOf("")
-    private var leftReps by mutableStateOf("")
-    private var rightWeight by mutableStateOf("")
-    private var rightReps by mutableStateOf("")
-    private var rightWeightChanged = false
-    private var rightRepsChanged = false
-
     /** Weight of the set (the left side of a one-sided set); the right side follows until it is changed. */
-    var weight: String
-        get() = leftWeight
-        set(value) { leftWeight = value; if (!rightWeightChanged) rightWeight = value }
-    var reps: String
-        get() = leftReps
-        set(value) { leftReps = value; if (!rightRepsChanged) rightReps = value }
+    var weight by mutableStateOf("")
+    var reps by mutableStateOf("")
+    /** Right side typed by the user; null while it still copies the left side. */
+    private var weightRightOverride by mutableStateOf<String?>(null)
+    private var repsRightOverride by mutableStateOf<String?>(null)
     var weightRight: String
-        get() = rightWeight
-        set(value) { rightWeight = value; rightWeightChanged = true }
+        get() = weightRightOverride ?: weight
+        set(value) { weightRightOverride = value }
     var repsRight: String
-        get() = rightReps
-        set(value) { rightReps = value; rightRepsChanged = true }
+        get() = repsRightOverride ?: reps
+        set(value) { repsRightOverride = value }
     var busy by mutableStateOf(false)
         private set
     var error by mutableStateOf<StringResource?>(null)
@@ -156,7 +148,7 @@ class ExerciseSetsViewModel(
                 logSetUseCase(exerciseLogId, parsedWeight, parsedReps, parsedWeightRight, parsedRepsRight)
                     .onSuccess {
                         weight = formatWeight(parsedWeight)
-                        rightRepsChanged = false
+                        repsRightOverride = null
                         reps = ""
                     }
                     .onFailure { error = it.workoutMessageRes() }

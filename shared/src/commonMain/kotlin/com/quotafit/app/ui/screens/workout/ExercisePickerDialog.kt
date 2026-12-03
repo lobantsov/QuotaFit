@@ -70,21 +70,12 @@ fun ExercisePickerDialog(
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding)) {
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(
-                        value = viewModel.query,
-                        onValueChange = { viewModel.query = it },
-                        placeholder = { Text(stringResource(Res.string.exercise_search)) },
-                        leadingIcon = { Icon(Icons.Default.Search, null) },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    CategoryFilter(viewModel.category) { viewModel.category = it }
+                    ExerciseSearchField(viewModel.query) { viewModel.query = it }
+                    CategoryFilter(viewModel.category, onSelect = { viewModel.category = it })
                     if (!creating) viewModel.error?.let {
                         Text(stringResource(it), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                     }
-                    if (exercises.isNotEmpty()) Text(stringResource(Res.string.selection_hint), fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (exercises.isNotEmpty()) Caption(stringResource(Res.string.selection_hint))
                 }
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp)) {
                     item {
@@ -128,8 +119,19 @@ fun ExercisePickerDialog(
     }
 }
 
+/** Search field of the exercise lists (picker and catalog). */
 @Composable
-private fun CategoryFilter(selected: ExerciseCategory?, onSelect: (ExerciseCategory?) -> Unit) {
+internal fun ExerciseSearchField(query: String, onQueryChange: (String) -> Unit) {
+    OutlinedTextField(query, onQueryChange, singleLine = true,
+        placeholder = { Text(stringResource(Res.string.exercise_search)) },
+        leadingIcon = { Icon(Icons.Default.Search, null) },
+        shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
+}
+
+/** Scrolling chips "All" and one per muscle group; [extra] chips follow at the end. */
+@Composable
+internal fun CategoryFilter(selected: ExerciseCategory?, onSelect: (ExerciseCategory?) -> Unit,
+    extra: @Composable RowScope.() -> Unit = {}) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(selected = selected == null, onClick = { onSelect(null) },
             label = { Text(stringResource(Res.string.exercise_filter_all)) })
@@ -137,6 +139,7 @@ private fun CategoryFilter(selected: ExerciseCategory?, onSelect: (ExerciseCateg
             FilterChip(selected = selected == category, onClick = { onSelect(category) },
                 label = { Text(stringResource(category.labelRes())) })
         }
+        extra()
     }
 }
 

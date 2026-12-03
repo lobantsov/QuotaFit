@@ -10,6 +10,8 @@ import com.quotafit.app.data.local.datastore.AppPreferencesRepository
 import com.quotafit.app.data.repository.WeightRepository
 import com.quotafit.app.domain.model.BodyMeasure
 import com.quotafit.app.domain.model.WeightEntry
+import com.quotafit.app.domain.stats.BodyMetric
+import com.quotafit.app.domain.stats.BodyProgress
 import com.quotafit.app.utils.InputValues
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
@@ -38,6 +40,11 @@ class WeightViewModel(
     val measurements = mutableStateMapOf<BodyMeasure, String>()
     var saving by mutableStateOf(false)
         private set
+    /** Lines picked for the body chart above the history. */
+    var chartMetrics by mutableStateOf(listOf(BodyMetric.WEIGHT))
+        private set
+
+    fun toggleChartMetric(metric: BodyMetric) { chartMetrics = BodyProgress.toggle(chartMetrics, metric) }
 
     fun edit(id: Long? = null) {
         if (saving) return

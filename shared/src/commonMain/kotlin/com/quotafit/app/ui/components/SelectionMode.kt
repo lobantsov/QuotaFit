@@ -60,21 +60,30 @@ fun SelectionTopBar(
         },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     )
-    if (confirming) {
-        AlertDialog(
-            onDismissRequest = { confirming = false },
-            title = { Text(stringResource(Res.string.action_delete)) },
-            text = { Text(confirmText ?: pluralStringResource(Res.plurals.selection_delete_confirmation, count, count)) },
-            confirmButton = {
-                TextButton(onClick = { confirming = false; onConfirmDelete() }) {
-                    Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirming = false }) { Text(stringResource(Res.string.action_cancel)) }
+    if (confirming) ConfirmDeleteDialog(
+        confirmText ?: pluralStringResource(Res.plurals.selection_delete_confirmation, count, count),
+        onConfirm = onConfirmDelete, onDismiss = { confirming = false })
+}
+
+/** Asks before deleting: [text] explains what goes, the red Delete button confirms. Both buttons close the dialog. */
+@Composable
+fun ConfirmDeleteDialog(
+    text: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    title: String = stringResource(Res.string.action_delete)
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(text) },
+        confirmButton = {
+            TextButton(onClick = { onDismiss(); onConfirm() }) {
+                Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
             }
-        )
-    }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } }
+    )
 }
 
 /**

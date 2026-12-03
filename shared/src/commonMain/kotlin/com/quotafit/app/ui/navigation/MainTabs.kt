@@ -49,6 +49,11 @@ enum class MainTab(val label: StringResource, val icon: ImageVector) {
 /** Space a tab's screen leaves at the bottom so its last items can scroll above the floating icons. */
 val LocalMainBarPadding = compositionLocalOf { 0.dp }
 
+/** Content padding of a tab page: 16 dp around, plus room for the floating icons at the bottom. */
+@Composable
+fun mainTabPagePadding(top: Dp = 16.dp): PaddingValues =
+    PaddingValues(start = 16.dp, end = 16.dp, top = top, bottom = 16.dp + LocalMainBarPadding.current)
+
 private val BarHeight = 64.dp
 private val BarMargin = 8.dp
 /** Dark, see-through glass of the capsule; the same in light and dark themes. */

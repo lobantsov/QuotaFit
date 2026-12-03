@@ -59,6 +59,15 @@ fun SectionHeader(title: String, caption: String? = null) {
     }
 }
 
+/** Small quiet hint under a heading or above a list. */
+@Composable
+fun Caption(text: String) = Text(text, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+/** Quiet text shown in place of an empty list. */
+@Composable
+fun EmptyNote(text: String) =
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp))
+
 /** Two-line text block used in list rows. */
 @Composable
 fun RowTitle(title: String, subtitle: String?, modifier: Modifier = Modifier) {
@@ -176,10 +185,6 @@ fun SetTableHeader() {
         action = {})
 }
 
-/** A logged set: plain values and a check mark; with [onEdit] the row opens editing and shows a pencil. */
-@Composable
-fun LoggedSetRow(number: Int, weight: String, reps: Int, onEdit: (() -> Unit)? = null) =
-    LoggedSetRow(number, weight, "$reps", onEdit)
 
 /** Weight and reps texts of a logged set; a one-sided set shows "L 20" over "R 22.5". */
 @Composable
@@ -190,7 +195,10 @@ fun loggedSetTexts(weight: Double, reps: Int, weightRight: Double?, repsRight: I
     return "$left ${formatWeight(weight)}\n$right ${formatWeight(weightRight)}" to "$left $reps\n$right $repsRight"
 }
 
-/** Same row with ready texts, e.g. both sides of a one-sided set on two lines. */
+/**
+ * A logged set: plain values and a check mark; with [onEdit] the row opens editing and shows a pencil.
+ * The texts may hold both sides of a one-sided set on two lines (see [loggedSetTexts]).
+ */
 @Composable
 fun LoggedSetRow(number: Int, weight: String, reps: String, onEdit: (() -> Unit)? = null) {
     SetTableRow(Modifier.heightIn(min = 48.dp).then(if (onEdit != null) Modifier.clickable(onClick = onEdit) else Modifier),
@@ -221,18 +229,30 @@ fun PlannedSetRow(number: Int) {
 @Composable
 fun CurrentSetRow(number: Int, weight: String, onWeight: (String) -> Unit, reps: String, onReps: (String) -> Unit,
     repsPlaceholder: String?, canLog: Boolean, onLog: () -> Unit) {
-    SetTableRow(Modifier.padding(vertical = 8.dp),
-        number = { Text("$number", color = MaterialTheme.colorScheme.onSurfaceVariant) },
-        weight = { CompactNumberField(weight, onWeight, stringResource(Res.string.workout_col_weight), decimal = true) },
-        reps = { CompactNumberField(reps, onReps, stringResource(Res.string.workout_col_reps),
+    SetInputRow(Modifier.padding(vertical = 8.dp), { Text("$number", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        null, weight, onWeight, reps, onReps, repsPlaceholder) { LogSetButton(number, canLog, onLog) }
+}
+
+/** Weight and reps fields of a set being entered; [side] (if any) prefixes the fields' descriptions. */
+@Composable
+private fun SetInputRow(modifier: Modifier, number: @Composable () -> Unit, side: String?,
+    weight: String, onWeight: (String) -> Unit, reps: String, onReps: (String) -> Unit, repsPlaceholder: String?,
+    action: @Composable () -> Unit) {
+    val prefix = side?.let { "$it: " }.orEmpty()
+    SetTableRow(modifier, number = number,
+        weight = { CompactNumberField(weight, onWeight, prefix + stringResource(Res.string.workout_col_weight), decimal = true) },
+        reps = { CompactNumberField(reps, onReps, prefix + stringResource(Res.string.workout_col_reps),
             placeholder = repsPlaceholder, highlighted = true) },
-        action = {
-            FilledIconButton(onClick = onLog, enabled = canLog, modifier = Modifier.size(44.dp), shape = ControlShape,
-                colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary)) {
-                Icon(Icons.Default.Check, stringResource(Res.string.workout_log_set, number))
-            }
-        })
+        action = action)
+}
+
+@Composable
+private fun LogSetButton(number: Int, canLog: Boolean, onLog: () -> Unit) {
+    FilledIconButton(onClick = onLog, enabled = canLog, modifier = Modifier.size(44.dp), shape = ControlShape,
+        colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary)) {
+        Icon(Icons.Default.Check, stringResource(Res.string.workout_log_set, number))
+    }
 }
 
 /**
@@ -247,25 +267,11 @@ fun OneSidedCurrentSetRows(number: Int, leftLabel: String, rightLabel: String,
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(leftLabel, fontSize = 12.sp, color = muted, modifier = Modifier.padding(start = 60.dp))
-        SetTableRow(Modifier.padding(vertical = 2.dp),
-            number = { Text("$number", color = muted) },
-            weight = { CompactNumberField(weight, onWeight, "$leftLabel: " + stringResource(Res.string.workout_col_weight), decimal = true) },
-            reps = { CompactNumberField(reps, onReps, "$leftLabel: " + stringResource(Res.string.workout_col_reps),
-                placeholder = repsPlaceholder, highlighted = true) },
-            action = {})
+        SetInputRow(Modifier.padding(vertical = 2.dp), { Text("$number", color = muted) },
+            leftLabel, weight, onWeight, reps, onReps, repsPlaceholder) {}
         Text(rightLabel, fontSize = 12.sp, color = muted, modifier = Modifier.padding(start = 60.dp, top = 4.dp))
-        SetTableRow(Modifier.padding(vertical = 2.dp),
-            number = {},
-            weight = { CompactNumberField(weightRight, onWeightRight, "$rightLabel: " + stringResource(Res.string.workout_col_weight), decimal = true) },
-            reps = { CompactNumberField(repsRight, onRepsRight, "$rightLabel: " + stringResource(Res.string.workout_col_reps),
-                placeholder = repsPlaceholder, highlighted = true) },
-            action = {
-                FilledIconButton(onClick = onLog, enabled = canLog, modifier = Modifier.size(44.dp), shape = ControlShape,
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary)) {
-                    Icon(Icons.Default.Check, stringResource(Res.string.workout_log_set, number))
-                }
-            })
+        SetInputRow(Modifier.padding(vertical = 2.dp), {},
+            rightLabel, weightRight, onWeightRight, repsRight, onRepsRight, repsPlaceholder) { LogSetButton(number, canLog, onLog) }
     }
 }
 

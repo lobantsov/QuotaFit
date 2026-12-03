@@ -14,6 +14,20 @@ class ChartAxisTest {
     }
 
     @Test
+    fun value_grid_uses_round_steps_around_the_data() {
+        assertEquals(listOf(128.0, 129.0, 130.0, 131.0, 132.0), ChartAxis.valueTicks(listOf(128.4, 131.2)))
+        assertEquals(listOf(40.0, 60.0, 80.0, 100.0, 120.0), ChartAxis.valueTicks(listOf(44.0, 118.0)))
+        assertEquals(listOf(79.5, 80.0, 80.5), ChartAxis.valueTicks(listOf(80.0)))
+    }
+
+    @Test
+    fun value_labels_show_as_many_decimals_as_the_step_needs() {
+        assertEquals(0, ChartAxis.decimals(listOf(128.0, 129.0)))
+        assertEquals(1, ChartAxis.decimals(listOf(79.5, 80.0, 80.5)))
+        assertEquals(2, ChartAxis.decimals(listOf(1.05, 1.1)))
+    }
+
+    @Test
     fun month_ticks_are_first_days_inside_the_range() {
         assertEquals(listOf(LocalDate(2026, 10, 1), LocalDate(2026, 11, 1)),
             ChartAxis.monthTicks(LocalDate(2026, 9, 7), LocalDate(2026, 11, 30)))

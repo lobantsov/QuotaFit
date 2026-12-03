@@ -3,7 +3,7 @@ package com.quotafit.app.ui.viewmodels.workout
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.quotafit.app.data.local.entity.WorkoutSessionEntity
+import com.quotafit.app.domain.model.isFinished
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.ui.selection.MultiSelection
 import kotlinx.coroutines.CancellationException
@@ -67,15 +67,13 @@ class WorkoutHistoryViewModel(
             try {
                 for (id in ids) {
                     val session = repository.getSessionById(id) ?: continue
-                    if (session.isFinished()) repository.deleteSession(session)
+                    if (session.isFinished) repository.deleteSession(session)
                 }
             } catch (e: CancellationException) { throw e
             } catch (_: Exception) { /* the list keeps showing what is still stored */ }
         }
     }
 }
-
-private fun WorkoutSessionEntity.isFinished() = !isTemplate && startTime != null && endTime != null
 
 data class WorkoutSessionHistory(val workout: WorkoutHistoryItem, val exercises: List<SessionExercise>)
 
@@ -98,7 +96,7 @@ class WorkoutSessionHistoryViewModel(
         viewModelScope.launch {
             try {
                 val session = repository.getSessionById(sessionId)
-                if (session != null && session.isFinished()) repository.deleteSession(session)
+                if (session != null && session.isFinished) repository.deleteSession(session)
                 onDeleted()
             } catch (e: CancellationException) { throw e
             } catch (_: Exception) { /* the workout stays and the screen stays open */ }

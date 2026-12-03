@@ -24,3 +24,7 @@ internal fun <T> workoutFailure(error: WorkoutError): Result<T> = Result.failure
 /** A real workout that has started and is not finished yet. */
 internal val WorkoutSessionEntity.isInProgress: Boolean
     get() = !isTemplate && startTime != null && endTime == null
+
+/** A real workout that has started and ended. */
+internal val WorkoutSessionEntity.isFinished: Boolean
+    get() = !isTemplate && startTime != null && endTime != null

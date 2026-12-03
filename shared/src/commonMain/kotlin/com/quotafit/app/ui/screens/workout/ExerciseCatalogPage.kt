@@ -4,14 +4,10 @@ import com.quotafit.shared.resources.*
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,7 +19,7 @@ import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.ui.components.*
-import com.quotafit.app.ui.navigation.LocalMainBarPadding
+import com.quotafit.app.ui.navigation.mainTabPagePadding
 import com.quotafit.app.ui.viewmodels.workout.ExerciseCatalogViewModel
 import com.quotafit.app.ui.viewmodels.workout.formatWeight
 import com.quotafit.app.ui.viewmodels.workout.labelRes
@@ -43,22 +39,11 @@ internal fun ExerciseCatalogPage(viewModel: ExerciseCatalogViewModel) {
     LaunchedEffect(groups) { selection.retain(groups.flatMap { g -> g.second.map { it.id } }) }
 
     LazyColumn(Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + LocalMainBarPadding.current),
+        contentPadding = mainTabPagePadding(top = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { ExerciseSearchField(query) { query = it; viewModel.query = it } }
         item {
-            OutlinedTextField(query, { query = it; viewModel.query = it }, singleLine = true,
-                placeholder = { Text(stringResource(Res.string.exercise_catalog_search)) },
-                leadingIcon = { Icon(Icons.Default.Search, null) },
-                shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
-        }
-        item {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = category == null, onClick = { viewModel.selectCategory(null) },
-                    label = { Text(stringResource(Res.string.exercise_catalog_all)) })
-                ExerciseCategory.entries.forEach {
-                    FilterChip(selected = category == it, onClick = { viewModel.selectCategory(it) },
-                        label = { Text(stringResource(it.labelRes())) })
-                }
+            CategoryFilter(category, viewModel::selectCategory) {
                 FilterChip(selected = showHidden, onClick = viewModel::toggleArchived,
                     label = { Text(stringResource(Res.string.exercise_catalog_hidden)) })
             }
@@ -71,11 +56,9 @@ internal fun ExerciseCatalogPage(viewModel: ExerciseCatalogViewModel) {
             item { Text(stringResource(note), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         if (groups.isEmpty()) item {
-            Text(stringResource(if (showHidden) Res.string.exercise_catalog_hidden_empty else Res.string.exercise_catalog_empty),
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp))
+            EmptyNote(stringResource(if (showHidden) Res.string.exercise_catalog_hidden_empty else Res.string.exercise_catalog_empty))
         } else item {
-            Text(stringResource(if (showHidden) Res.string.exercise_catalog_hidden_hint else Res.string.exercise_catalog_hint),
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Caption(stringResource(if (showHidden) Res.string.exercise_catalog_hidden_hint else Res.string.exercise_catalog_hint))
         }
         groups.forEach { (group, exercises) ->
             item(key = "header-${group.name}") { SectionHeader(stringResource(group.labelRes())) }
