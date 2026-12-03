@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.sp
 import com.quotafit.app.domain.model.WeightEntry
 import com.quotafit.app.domain.stats.BodyMetric
 import com.quotafit.app.domain.stats.BodyProgress
+import com.quotafit.app.ui.screens.workout.dayMonthDots
 import com.quotafit.app.ui.components.*
 import com.quotafit.app.ui.format.DateFormatting
 import com.quotafit.app.ui.theme.*
@@ -49,8 +50,6 @@ private fun BodyMetric.label(): String =
 @Composable
 private fun BodyMetric.unit(): String =
     stringResource(if (measure == null) Res.string.weight_kg else Res.string.measure_cm)
-
-private val dayMonthDots = LocalDate.Format { day(); char('.'); monthNumber() }
 
 /**
  * Weight and measurements over time above the history list: one metric in its own units, or

@@ -3,6 +3,7 @@ package com.quotafit.app.data.local.dao
 import com.quotafit.app.data.local.RoomTest
 import com.quotafit.app.data.local.entity.ProductEntity
 import com.quotafit.app.data.local.entity.MealLogEntity
+import com.quotafit.app.data.local.entity.withProductSnapshot
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -35,6 +36,24 @@ class ProductDaoTest : RoomTest() {
         dao.deleteMealLog(end)
         assertNull(dao.getMealLogById(end))
         assertNotNull(dao.getMealLogById(start))
+    }
+
+    @Test
+    fun `macros keep decimals`() = runBlocking {
+        val dao = database.productDao()
+        val id = dao.insert(ProductEntity(name = "Oats", calories = 367.35, proteins = 12.37, fats = 6.15, carbohydrates = 59.52))
+        val stored = dao.getProductById(id)!!
+        assertEquals(367.35, stored.calories, 0.0)
+        assertEquals(12.37, stored.proteins, 0.0)
+        assertEquals(6.15, stored.fats, 0.0)
+        assertEquals(59.52, stored.carbohydrates, 0.0)
+        val log = MealLogEntity(timestamp = 1, weightGrams = 125.0, productId = id).withProductSnapshot(stored)
+        val saved = dao.getMealLogById(database.mealLogDao().insert(log))!!
+        assertEquals(125.0, saved.weightGrams, 0.0)
+        assertEquals(367.35 * 1.25, saved.customCalories!!, 1e-9)
+        assertEquals(12.37 * 1.25, saved.customProteins!!, 1e-9)
+        assertEquals(6.15 * 1.25, saved.customFats!!, 1e-9)
+        assertEquals(59.52 * 1.25, saved.customCarbohydrates!!, 1e-9)
     }
 
     @Test

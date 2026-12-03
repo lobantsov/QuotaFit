@@ -10,6 +10,14 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.quotafit.app.domain.stats.ExerciseStats
 import com.quotafit.app.domain.stats.MuscleGroupStats
+import com.quotafit.app.domain.stats.MuscleProgress
+import com.quotafit.app.domain.stats.ProgressPeriod
+import com.quotafit.app.domain.stats.ProgressPoint
+import com.quotafit.app.utils.DateUtils
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.minus
 import com.quotafit.app.domain.stats.SessionExercise
 import com.quotafit.app.domain.stats.StatsPeriod
 import com.quotafit.app.domain.stats.WorkoutHistoryItem
@@ -106,29 +114,45 @@ class WorkoutSessionHistoryViewModel(
 
 enum class ProgressMetric { WEIGHT, VOLUME, REPS }
 
-/** Progress of one exercise across all finished workouts. */
+/** Progress of one exercise across all finished workouts; the chart shows the chosen [period]. */
 class ExerciseProgressViewModel(
     repository: WorkoutRepository,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val clock: Clock,
+    private val zone: TimeZone = TimeZone.currentSystemDefault()
 ) : ViewModel() {
     private val exerciseId: Long = savedStateHandle["exerciseId"] ?: -1L
     private val _metric = MutableStateFlow(ProgressMetric.WEIGHT)
     val metric: StateFlow<ProgressMetric> = _metric.asStateFlow()
+    private val _period = MutableStateFlow(ProgressPeriod.QUARTER)
+    val period: StateFlow<ProgressPeriod> = _period.asStateFlow()
 
     val stats: StateFlow<ExerciseStats?> = repository.getFinishedSetRecords()
         .map { sets -> WorkoutStatistics.exercises(sets.filter { it.exerciseId == exerciseId }).firstOrNull() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** Values for the chart, oldest workout first. */
-    val chartValues: StateFlow<List<Double>> = combine(stats, _metric) { stats, metric ->
-        stats?.points.orEmpty().map { point ->
-            when (metric) {
-                ProgressMetric.WEIGHT -> point.maxWeight
-                ProgressMetric.VOLUME -> point.volume
-                ProgressMetric.REPS -> point.reps.toDouble()
-            }
+    /**
+     * One point per training day in the period, oldest first: the heaviest weight, or the day's volume or
+     * reps. A gap of more than [MuscleProgress.GAP_DAYS] days is drawn dashed, as on the group chart.
+     */
+    val chartPoints: StateFlow<List<ProgressPoint>> = combine(stats, _metric, _period) { stats, metric, period ->
+        val from = DateUtils.today(clock, zone).minus(period.days, DateTimeUnit.DAY)
+        val days = stats?.points.orEmpty().groupBy { DateUtils.toLocalDate(it.date, zone) }.filterKeys { it >= from }
+            .map { (date, points) ->
+                date to when (metric) {
+                    ProgressMetric.WEIGHT -> points.maxOf { it.maxWeight }
+                    ProgressMetric.VOLUME -> points.sumOf { it.volume }
+                    ProgressMetric.REPS -> points.sumOf { it.reps }.toDouble()
+                }
+            }.sortedBy { it.first }
+        days.mapIndexed { i, (date, value) ->
+            ProgressPoint(date, value, i > 0 && days[i - 1].first.daysUntil(date) > MuscleProgress.GAP_DAYS)
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    fun selectPeriod(value: ProgressPeriod) {
+        _period.value = value
+    }
 
     fun selectMetric(metric: ProgressMetric) {
         _metric.value = metric

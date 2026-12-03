@@ -227,7 +227,10 @@ fun AppNavigation(
             AddFoodScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToCreateFood = { id -> navController.navigate(CreateFood(id)) },
-                onNavigateToSetPortion = { id -> navController.navigate(SetPortion(id)) },
+                onNavigateToSetPortion = { id ->
+                    val current = viewModel.selectedProducts.value[id] ?: 0.0
+                    navController.navigate(SetPortion(id, (current * 100.0).toString()))
+                },
                 onNavigateToLogMeal = { navController.navigate(LogMeal(route.date, route.time)) },
                 onNavigateToQuickAdd = { navController.navigate(QuickAddMacro(date = route.date)) },
                 onNavigateToDishManagement = { navController.navigate(DishManagement()) },

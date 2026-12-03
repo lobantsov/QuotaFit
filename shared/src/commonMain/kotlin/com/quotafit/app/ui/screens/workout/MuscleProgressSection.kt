@@ -60,14 +60,15 @@ fun ExerciseRole.labelRes(): StringResource = when (this) {
     ExerciseRole.ACCESSORY -> Res.string.exercise_role_accessory
 }
 
-private fun ProgressPeriod.labelRes(): StringResource = when (this) {
+internal fun ProgressPeriod.labelRes(): StringResource = when (this) {
     ProgressPeriod.MONTH -> Res.string.progress_period_month
     ProgressPeriod.QUARTER -> Res.string.progress_period_quarter
     ProgressPeriod.HALF_YEAR -> Res.string.progress_period_half_year
     ProgressPeriod.YEAR -> Res.string.progress_period_year
 }
 
-private val dayMonthDots = LocalDate.Format { day(); char('.'); monthNumber() }
+/** Day and month as on chart axes: 02.12. */
+internal val dayMonthDots = LocalDate.Format { day(); char('.'); monthNumber() }
 
 private fun ProgressScope.labelRes(): StringResource = when (this) {
     ProgressScope.GROUPS -> Res.string.progress_scope_groups

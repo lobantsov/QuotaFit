@@ -5,6 +5,7 @@ import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import com.quotafit.app.data.local.entity.WorkoutSetRecord
 import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.repository.WorkoutRepository
+import com.quotafit.app.domain.stats.ProgressPeriod
 import com.quotafit.app.domain.stats.StatsPeriod
 import com.quotafit.app.utils.MainDispatcherRule
 import io.mockk.coEvery
@@ -14,6 +15,8 @@ import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
@@ -79,15 +82,22 @@ class WorkoutHistoryViewModelsTest {
 
     @Test
     fun `exercise progress shows every workout of that exercise and switches the chart metric`() = runTest {
-        val vm = ExerciseProgressViewModel(repository, SavedStateHandle(mapOf("exerciseId" to 1L)))
+        val vm = ExerciseProgressViewModel(repository, SavedStateHandle(mapOf("exerciseId" to 1L)), clock, TimeZone.UTC)
 
         val stats = vm.stats.value!!
         assertEquals("Squat", stats.name)
-        assertEquals(listOf(85.0, 90.0), vm.chartValues.value)
+        assertEquals(ProgressPeriod.QUARTER, vm.period.value)
+        assertEquals(listOf(85.0, 90.0), vm.chartPoints.value.map { it.value })
+        assertEquals(listOf(LocalDate(1970, 1, 21), LocalDate(1970, 4, 6)), vm.chartPoints.value.map { it.date })
+        // 75 days between the two workouts: the line is dashed there.
+        assertTrue(vm.chartPoints.value.last().gapBefore)
         vm.selectMetric(ProgressMetric.VOLUME)
-        assertEquals(listOf(80.0 * 8 + 85.0 * 6, 450.0), vm.chartValues.value)
+        assertEquals(listOf(80.0 * 8 + 85.0 * 6, 450.0), vm.chartPoints.value.map { it.value })
         vm.selectMetric(ProgressMetric.REPS)
-        assertEquals(listOf(14.0, 5.0), vm.chartValues.value)
+        assertEquals(listOf(14.0, 5.0), vm.chartPoints.value.map { it.value })
+        // The last month holds only the recent workout.
+        vm.selectPeriod(ProgressPeriod.MONTH)
+        assertEquals(listOf(5.0), vm.chartPoints.value.map { it.value })
     }
 
     @Test
@@ -133,8 +143,8 @@ class WorkoutHistoryViewModelsTest {
 
     @Test
     fun `unknown exercise has no progress`() = runTest {
-        val vm = ExerciseProgressViewModel(repository, SavedStateHandle(mapOf("exerciseId" to 99L)))
+        val vm = ExerciseProgressViewModel(repository, SavedStateHandle(mapOf("exerciseId" to 99L)), clock, TimeZone.UTC)
         assertNull(vm.stats.value)
-        assertTrue(vm.chartValues.value.isEmpty())
+        assertTrue(vm.chartPoints.value.isEmpty())
     }
 }

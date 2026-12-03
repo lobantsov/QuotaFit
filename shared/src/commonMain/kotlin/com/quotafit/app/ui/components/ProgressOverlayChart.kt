@@ -3,8 +3,10 @@ package com.quotafit.app.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -101,6 +103,20 @@ object ChartAxis {
         return ticks
     }
 
+    /**
+     * Which of the labels centered at [centers] (left to right, [widths] wide) to draw so that none touch:
+     * each is kept if it stays [gap] clear of the one kept before it; the last one always stays.
+     */
+    fun spacedLabels(centers: List<Float>, widths: List<Float>, gap: Float): List<Int> {
+        if (centers.isEmpty()) return emptyList()
+        fun clear(a: Int, b: Int) = centers[b] - widths[b] / 2 >= centers[a] + widths[a] / 2 + gap
+        val kept = mutableListOf<Int>()
+        for (i in centers.indices) if (kept.isEmpty() || clear(kept.last(), i)) kept += i
+        val last = centers.lastIndex
+        if (kept.last() != last) { while (kept.isNotEmpty() && !clear(kept.last(), last)) kept.removeAt(kept.lastIndex); kept += last }
+        return kept
+    }
+
     /** The date closest to an epoch day (fractional for a touch between days). */
     fun nearest(dates: List<LocalDate>, epochDay: Double): LocalDate? =
         dates.minByOrNull { abs(it.toEpochDays().toDouble() - epochDay) }
@@ -175,13 +191,21 @@ fun ProgressOverlayChart(
 
     Box(modifier.fillMaxWidth().height(height).onSizeChanged { chartWidth = it.width }) {
         Canvas(Modifier.matchParentSize().semantics { contentDescription = description }
-            .pointerInput(readable) {
-                detectTapGestures { selected = ChartAxis.nearest(readable, frame(size.width.toFloat(), size.height.toFloat()).dayAt(it.x)) }
-            }
-            .pointerInput(readable) {
-                detectHorizontalDragGestures { change, _ ->
-                    change.consume()
-                    selected = ChartAxis.nearest(readable, frame(size.width.toFloat(), size.height.toFloat()).dayAt(change.position.x))
+            // Keyed by the lines: the handler must write to this data set's selection, not an earlier one.
+            .pointerInput(series) {
+                fun select(x: Float) {
+                    selected = ChartAxis.nearest(readable, frame(size.width.toFloat(), size.height.toFloat()).dayAt(x))
+                }
+                // The crosshair appears on touch down and then follows a sideways drag; an upward or
+                // downward move still scrolls the page.
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    select(down.position.x)
+                    val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+                    if (drag != null) {
+                        select(drag.position.x)
+                        horizontalDrag(drag.id) { it.consume(); select(it.position.x) }
+                    }
                 }
             }) {
             val f = frame(size.width, size.height)
@@ -194,9 +218,10 @@ fun ProgressOverlayChart(
                 val text = measurer.measure(scale.tickText(tick), axisStyle)
                 drawText(text, topLeft = Offset(f.left - 6.dp.toPx() - text.size.width, y - text.size.height / 2))
             }
-            for ((date, label) in xTicks) {
-                val text = measurer.measure(label, axisStyle)
-                drawText(text, topLeft = Offset(f.x(date) - text.size.width / 2, size.height - text.size.height))
+            val labels = xTicks.map { (date, label) -> f.x(date) to measurer.measure(label, axisStyle) }
+            for (i in ChartAxis.spacedLabels(labels.map { it.first }, labels.map { it.second.size.width.toFloat() }, 6.dp.toPx())) {
+                val (x, text) = labels[i]
+                drawText(text, topLeft = Offset(x - text.size.width / 2, size.height - text.size.height))
             }
             selected?.let { drawLine(crosshair, Offset(f.x(it), f.top), Offset(f.x(it), f.bottom), strokeWidth = 1.dp.toPx()) }
             val dash = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx()))

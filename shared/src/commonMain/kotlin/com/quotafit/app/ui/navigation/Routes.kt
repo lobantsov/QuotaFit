@@ -23,7 +23,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class SetIngredientPortion(val productId: Long, val weight: String = "0")
 @Serializable data class LogMeal(val date: Long = -1L, val time: String? = null)
 @Serializable data class CreateFood(val productId: Long = -1L)
-@Serializable data class SetPortion(val productId: Long)
+@Serializable data class SetPortion(val productId: Long, val weight: String = "0")
 @Serializable data object EditTarget
 @Serializable data object Water
 @Serializable data class AddWater(val date: Long, val logId: Long = -1L)

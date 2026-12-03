@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import com.quotafit.app.domain.model.SavedWorkout
 import com.quotafit.app.domain.stats.ExerciseStats
 import com.quotafit.app.domain.stats.MuscleGroupStats
+import com.quotafit.app.domain.stats.ProgressPeriod
+import com.quotafit.app.domain.stats.ProgressPoint
 import com.quotafit.app.domain.stats.StatsPeriod
 import com.quotafit.app.domain.stats.SessionExercise
 import com.quotafit.app.domain.stats.WorkoutHistoryItem
@@ -38,6 +40,7 @@ import com.quotafit.app.ui.platform.rememberTextCopier
 import com.quotafit.app.ui.selection.MultiSelection
 import com.quotafit.app.ui.viewmodels.workout.*
 import com.quotafit.app.utils.DateUtils
+import com.quotafit.app.utils.NutritionFormat
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
@@ -337,12 +340,32 @@ private suspend fun workoutText(exercises: List<SessionExercise>): String =
         }.joinToString("\n")
     }
 
+/** One exercise's values on dated axes, in kilograms or reps, like the group charts. */
+@Composable
+private fun ExerciseChart(points: List<ProgressPoint>, metric: ProgressMetric) {
+    val separator = currentDecimalSeparator()
+    val unit = if (metric == ProgressMetric.REPS) "" else " " + stringResource(Res.string.weight_kg)
+    val ticks = remember(points) { ChartAxis.valueTicks(points.map { it.value }) }
+    val decimals = ChartAxis.decimals(ticks)
+    ProgressOverlayChart(listOf(ChartSeries(stringResource(metric.labelRes()), MaterialTheme.colorScheme.primary, points,
+            marker = MarkerShape.CIRCLE)),
+        stringResource(Res.string.workout_progress_chart_description, stringResource(metric.labelRes())),
+        valueText = { NutritionFormat.editable(it, 2, separator) + unit },
+        dayText = { dayMonthDots.format(it) },
+        monthText = { DateFormatting.shortMonth(it) },
+        readoutTitle = { dayMonthDots.format(it) },
+        background = MaterialTheme.colorScheme.surface,
+        scale = ChartScale(ticks, { NutritionFormat.fixed(it, decimals, separator) }),
+        readoutKey = { it })
+}
+
 /** Progress of one exercise: best and last weight, a chart and every workout with it. */
 @Composable
 fun ExerciseProgressScreen(onBack: () -> Unit, viewModel: ExerciseProgressViewModel = koinViewModel()) {
     val stats by viewModel.stats.collectAsState()
     val metric by viewModel.metric.collectAsState()
-    val values by viewModel.chartValues.collectAsState()
+    val points by viewModel.chartPoints.collectAsState()
+    val period by viewModel.period.collectAsState()
     Scaffold(topBar = { NutritionTopBar(stats?.name.orEmpty(), onBack = onBack) }) { padding ->
         val current = stats ?: return@Scaffold
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -359,16 +382,11 @@ fun ExerciseProgressScreen(onBack: () -> Unit, viewModel: ExerciseProgressViewMo
                 StatBlock(stringResource(Res.string.workout_progress_sessions), "${current.sessionCount}")
             }
             NutritionCard {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ProgressMetric.entries.forEach {
-                        FilterChip(selected = metric == it, onClick = { viewModel.selectMetric(it) },
-                            label = { Text(stringResource(it.labelRes())) })
-                    }
-                }
-                if (values.size < 2) Text(stringResource(Res.string.workout_progress_chart_hint), fontSize = 13.sp,
+                SegmentedSelector(ProgressPeriod.entries, period, { stringResource(it.labelRes()) }, viewModel::selectPeriod)
+                ChipFlow(ProgressMetric.entries, { it == metric }, { stringResource(it.labelRes()) }, viewModel::selectMetric)
+                if (points.size < 2) Text(stringResource(Res.string.workout_progress_chart_hint), fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else ProgressLineChart(values, stringResource(Res.string.workout_progress_chart_description,
-                    stringResource(metric.labelRes())))
+                else ExerciseChart(points, metric)
             }
             SectionHeader(stringResource(Res.string.workout_progress_history))
             ListCard {

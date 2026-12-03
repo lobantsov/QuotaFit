@@ -1,12 +1,15 @@
 package com.quotafit.app.ui.screens.food
 
-import com.quotafit.app.utils.NutritionFormat
 
 import androidx.compose.ui.graphics.Color
 
 import com.quotafit.shared.resources.*
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import kotlin.math.roundToInt
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -53,6 +56,7 @@ fun SetPortionScreen(
     val currentFats = macroText(product.fats * viewModel.servings)
     val currentProtein = macroText(product.proteins * viewModel.servings)
     val grams = stringResource(Res.string.nutrition_grams)
+    val focusManager = LocalFocusManager.current
 
     val totalMacros = product.carbohydrates + product.fats + product.proteins
     val carbsWeight = if (totalMacros > 0) (product.carbohydrates / totalMacros).toFloat() else 0f
@@ -108,18 +112,27 @@ fun SetPortionScreen(
 
                         Spacer(modifier = Modifier.height(24.dp))
 
+                        var fieldFocused by remember { mutableStateOf(false) }
                         QuotaFitTextField(
                             value = viewModel.servingsInputText,
                             onValueChange = { viewModel.onTextChanged(it) },
                             label = stringResource(Res.string.servings_amount),
-                            keyboardType = KeyboardType.Decimal
+                            keyboardType = KeyboardType.Decimal,
+                            onDone = { focusManager.clearFocus() },
+                            modifier = Modifier.onFocusChanged { state ->
+                                if (fieldFocused && !state.isFocused) viewModel.onInputFinished()
+                                fieldFocused = state.isFocused
+                            }
                         )
 
                         Spacer(modifier = Modifier.height(24.dp))
 
                         RulerPortionPicker(
                             currentValue = viewModel.servings,
-                            onValueChange = { viewModel.onSliderChanged(it.toFloat()) }
+                            onValueChange = {
+                                focusManager.clearFocus()
+                                viewModel.onSliderChanged(it)
+                            }
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
@@ -193,8 +206,11 @@ fun SetPortionScreen(
 
             QuotaFitPrimaryButton(
                 text = stringResource(Res.string.save_portion),
-                onClick = { onConfirmSelection(product.id, viewModel.servings) },
-                enabled = viewModel.servingsInputText.replace(',', '.').toDoubleOrNull()?.let { it.isFinite() && it > 0 } == true,
+                onClick = {
+                    viewModel.onInputFinished()
+                    onConfirmSelection(product.id, viewModel.servings)
+                },
+                enabled = viewModel.canSave,
                 modifier = Modifier.padding(vertical = 24.dp)
             )
         }
@@ -206,13 +222,23 @@ fun RulerPortionPicker(
     currentValue: Double,
     onValueChange: (Double) -> Unit
 ) {
-    val maxStep = 200
     val itemWidth = 15.dp
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val itemWidthPx = with(density) { itemWidth.toPx() }
+    val itemWidthPx = with(density) { itemWidth.roundToPx().toFloat() }
 
     val listState = rememberLazyListState()
     val flingBehavior = rememberSnapFlingBehavior(lazyListState = listState)
+    val latestValue by rememberUpdatedState(currentValue)
+    val latestOnChange by rememberUpdatedState(onValueChange)
+    val dragged by listState.interactionSource.collectIsDraggedAsState()
+    // Only a scroll the user started may change the value; scrolls that follow the text field must not.
+    var userScroll by remember { mutableStateOf(false) }
+
+    suspend fun showValue(value: Double, animate: Boolean) {
+        val (index, fraction) = PortionRuler.positionOf(value)
+        val offset = (fraction * itemWidthPx).roundToInt()
+        if (animate) listState.animateScrollToItem(index, offset) else listState.scrollToItem(index, offset)
+    }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -220,47 +246,48 @@ fun RulerPortionPicker(
             .height(70.dp),
         contentAlignment = Alignment.Center
     ) {
-        val centerPadding = maxWidth / 2
+        val sidePadding = with(density) {
+            PortionRuler.sidePadding(maxWidth.toPx(), itemWidthPx).coerceAtLeast(0f).toDp()
+        }
 
-        LaunchedEffect(Unit) {
-            val initialIndex = (currentValue * 10).toInt().coerceIn(0, maxStep)
-            listState.scrollToItem(initialIndex)
+        LaunchedEffect(Unit) { showValue(latestValue, animate = false) }
+
+        fun valueUnderMarker(): Double? {
+            val info = listState.layoutInfo
+            val center = (info.viewportStartOffset + info.viewportEndOffset) / 2
+            return PortionRuler.valueNearest(info.visibleItemsInfo.map { it.index to it.offset + it.size / 2 }, center)
+        }
+
+        LaunchedEffect(dragged) { if (dragged) userScroll = true }
+
+        // While the finger (or the fling after it) moves the ruler, the value follows every tick.
+        LaunchedEffect(userScroll) {
+            if (!userScroll) return@LaunchedEffect
+            snapshotFlow { valueUnderMarker() }
+                .collect { value -> if (value != null && value != latestValue) latestOnChange(value) }
         }
 
         LaunchedEffect(listState.isScrollInProgress) {
-            if (!listState.isScrollInProgress) {
-                val firstVisible = listState.firstVisibleItemIndex
-                val offset = listState.firstVisibleItemScrollOffset
-                val virtualIndex = firstVisible + (offset / itemWidthPx)
-                val roundedIndex = Math.round(virtualIndex).toInt().coerceIn(0, maxStep)
-                
-                val calculatedValue = roundedIndex / 10.0
-                val rounded = NutritionFormat.fixed(calculatedValue, 1, '.').toDouble()
-                if (rounded != currentValue) {
-                    onValueChange(rounded)
-                }
-                listState.animateScrollToItem(roundedIndex)
+            if (!listState.isScrollInProgress && userScroll) {
+                userScroll = false
+                val picked = valueUnderMarker() ?: return@LaunchedEffect
+                if (picked != latestValue) latestOnChange(picked) else showValue(picked, animate = true)
             }
         }
 
         LaunchedEffect(currentValue) {
-            if (!listState.isScrollInProgress) {
-                val targetIndex = (currentValue * 10).toInt().coerceIn(0, maxStep)
-                if (listState.firstVisibleItemIndex != targetIndex || listState.firstVisibleItemScrollOffset != 0) {
-                    listState.animateScrollToItem(targetIndex)
-                }
-            }
+            if (!userScroll && !listState.isScrollInProgress) showValue(currentValue, animate = true)
         }
 
         LazyRow(
             state = listState,
             flingBehavior = flingBehavior,
-            contentPadding = PaddingValues(horizontal = centerPadding),
+            contentPadding = PaddingValues(horizontal = sidePadding),
             modifier = Modifier.fillMaxWidth()
         ) {
-            items(maxStep + 1) { index ->
-                val isMajor = index % 10 == 0
-                val isHalf = index % 5 == 0
+            items(PortionRuler.MAX_INDEX + 1) { index ->
+                val isMajor = index % PortionRuler.STEPS_PER_SERVING == 0
+                val isHalf = index % (PortionRuler.STEPS_PER_SERVING / 2) == 0
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -275,10 +302,12 @@ fun RulerPortionPicker(
                     if (isMajor) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = (index / 10).toString(),
+                            text = (index / PortionRuler.STEPS_PER_SERVING).toString(),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            softWrap = false,
+                            modifier = Modifier.wrapContentWidth(unbounded = true)
                         )
                     }
                 }

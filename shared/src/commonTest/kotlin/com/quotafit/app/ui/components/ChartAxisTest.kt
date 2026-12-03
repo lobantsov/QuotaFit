@@ -40,4 +40,13 @@ class ChartAxisTest {
         assertEquals(LocalDate(2026, 11, 8), ChartAxis.nearest(dates, LocalDate(2026, 11, 10).toEpochDays().toDouble()))
         assertEquals(LocalDate(2026, 11, 15), ChartAxis.nearest(dates, 1e9))
     }
+
+    @Test
+    fun crowded_labels_are_skipped_but_the_last_stays() {
+        // Centers 0, 10, 40, 45, 90 with labels 20 wide and a gap of 4: 10 and 45 would overlap a kept one.
+        assertEquals(listOf(0, 2, 4), ChartAxis.spacedLabels(listOf(0f, 10f, 40f, 45f, 90f), List(5) { 20f }, 4f))
+        // The last label wins over the one before it.
+        assertEquals(listOf(0, 2), ChartAxis.spacedLabels(listOf(0f, 40f, 50f), List(3) { 20f }, 4f))
+        assertEquals(emptyList(), ChartAxis.spacedLabels(emptyList(), emptyList(), 4f))
+    }
 }

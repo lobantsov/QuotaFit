@@ -1,5 +1,6 @@
 package com.quotafit.app.ui.screens.food
 
+import com.quotafit.app.utils.PortionInput
 import com.quotafit.app.utils.NutritionFormat
 
 import com.quotafit.shared.resources.*
@@ -176,7 +177,7 @@ fun LogMealScreen(
                                             text = stringResource(Res.string.food_item_summary,
                                                 kcalText(viewModel.nutritionForSelection(prod, servings).customCalories ?: 0.0),
                                                 stringResource(Res.string.calories_suffix),
-                                                NutritionFormat.fixed(servings, 1),
+                                                PortionInput.text(servings),
                                                 stringResource(Res.string.serving_suffix)
                                             ),
                                             fontSize = 12.sp,
@@ -190,7 +191,7 @@ fun LogMealScreen(
                                     ) {
                                         FilledIconButton(
                                             onClick = {
-                                                if (servings > 0.1) viewModel.selectProduct(id, servings - 0.1)
+                                                if (servings > 0.1) viewModel.selectProduct(id, PortionInput.exact(servings - 0.1))
                                                 else viewModel.deselectProduct(id)
                                             },
                                             modifier = Modifier.size(32.dp),
@@ -207,7 +208,7 @@ fun LogMealScreen(
                                         }
 
                                         FilledIconButton(
-                                            onClick = { viewModel.selectProduct(id, servings + 0.1) },
+                                            onClick = { viewModel.selectProduct(id, PortionInput.exact(servings + 0.1)) },
                                             modifier = Modifier.size(32.dp),
                                             colors = IconButtonDefaults.filledIconButtonColors(
                                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,

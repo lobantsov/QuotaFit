@@ -9,11 +9,13 @@ import androidx.lifecycle.viewModelScope
 import com.quotafit.app.domain.repository.ProductRepository
 import com.quotafit.app.data.local.entity.ProductEntity
 import kotlinx.coroutines.launch
-import com.quotafit.app.utils.NutritionFormat
+import com.quotafit.app.utils.PortionInput
+import com.quotafit.app.utils.decimalSeparator
 
 class SetPortionViewModel(
     private val productRepository: ProductRepository,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val separator: Char = decimalSeparator()
 ) : ViewModel() {
 
     val productId: Long = savedStateHandle["productId"] ?: -1L
@@ -22,9 +24,16 @@ class SetPortionViewModel(
         private set
 
     private val initialServings = savedStateHandle.get<String>("weight")?.toDoubleOrNull()
-        ?.takeIf { it.isFinite() && it > 0 }?.div(100.0) ?: 1.0
+        ?.takeIf { it.isFinite() && it > 0 }?.div(100.0)?.coerceAtMost(PortionInput.MAX_SERVINGS)
+        ?.let(PortionInput::exact) ?: 1.0
+
+    /** Last valid number of servings; the text below may be mid-edit. */
     var servings by mutableStateOf(initialServings)
-    var servingsInputText by mutableStateOf(NutritionFormat.fixed(initialServings, 2, '.'))
+        private set
+    var servingsInputText by mutableStateOf(PortionInput.format(initialServings, separator))
+        private set
+
+    val canSave: Boolean get() = PortionInput.canSave(servingsInputText)
 
     init {
         viewModelScope.launch {
@@ -32,17 +41,21 @@ class SetPortionViewModel(
         }
     }
 
-    fun onSliderChanged(newValue: Float) {
-        val rounded = NutritionFormat.fixed(newValue.toDouble(), 2, '.').toDouble()
-        servings = rounded.coerceIn(0.0, 1000.0)
-        servingsInputText = NutritionFormat.fixed(servings, 2, '.')
+    fun onSliderChanged(newValue: Double) {
+        servings = newValue.coerceIn(0.0, PortionInput.MAX_SERVINGS)
+        servingsInputText = PortionInput.format(servings, separator)
     }
 
+    /** Keeps the text exactly as typed; invalid edits are ignored. */
     fun onTextChanged(newValue: String) {
-        servingsInputText = newValue
-        val parsed = newValue.replace(',', '.').toDoubleOrNull()
-        if (parsed != null && parsed.isFinite() && parsed >= 0) {
-            servings = parsed.coerceIn(0.0, 1000.0)
-        }
+        val accepted = PortionInput.accept(newValue) ?: return
+        servingsInputText = accepted
+        PortionInput.parse(accepted)?.let { servings = it }
+    }
+
+    /** Called when the field loses focus or the keyboard is closed. */
+    fun onInputFinished() {
+        PortionInput.parse(servingsInputText)?.let { servings = it }
+        servingsInputText = PortionInput.format(servings, separator)
     }
 }
