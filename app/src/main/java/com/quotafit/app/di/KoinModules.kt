@@ -40,6 +40,7 @@ import com.quotafit.app.domain.usecase.LogSetUseCase
 import com.quotafit.app.domain.usecase.QuickAddWaterUseCase
 import com.quotafit.app.domain.usecase.StartWorkoutSessionUseCase
 import com.quotafit.app.domain.usecase.SaveWorkoutPlanUseCase
+import com.quotafit.app.domain.usecase.ImportWorkoutUseCase
 import com.quotafit.app.domain.usecase.StartSavedWorkoutUseCase
 import com.quotafit.app.utils.DebugDbInitializer
 import com.quotafit.app.widget.NutritionWidgetSource
@@ -69,6 +70,7 @@ val databaseModule = module {
     single { get<AppDatabase>().workoutSessionDao() }
     single { get<AppDatabase>().exerciseLogDao() }
     single { get<AppDatabase>().setLogDao() }
+    single { get<AppDatabase>().workoutImportDao() }
     single { AppPreferencesRepository(appPreferencesStore(androidContext())) } binds arrayOf(WaterVolumeSettings::class, NutritionTargetsSettings::class)
 }
 
@@ -77,7 +79,7 @@ val repositoryModule = module {
     single<WaterRepository> { WaterRepositoryImpl(get()) }
     single<ProductRepository> { ProductRepositoryImpl(get()) }
     single<DishRepository> { DishRepositoryImpl(get(), get(), get()) }
-    single<WorkoutRepository> { WorkoutRepositoryImpl(get(), get(), get(), get()) }
+    single<WorkoutRepository> { WorkoutRepositoryImpl(get(), get(), get(), get(), get()) }
     single { WeightRepository(get(), get()) }
     single { DatabaseBackupManager(androidContext(), get(), get()) }
     single<DataBackupRepository> { DataBackupRepositoryImpl(androidContext(), get()) }
@@ -105,6 +107,7 @@ val useCaseModule = module {
     factory { QuickAddWaterUseCase(get(), get()) }
     factory { StartWorkoutSessionUseCase(get(), get()) }
     factory { SaveWorkoutPlanUseCase(get()) }
+    factory { ImportWorkoutUseCase(get()) }
     factory { StartSavedWorkoutUseCase(get(), get()) }
     factory { ImportSamsungProductsUseCase(get()) }
 }

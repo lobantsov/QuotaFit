@@ -7,6 +7,7 @@ import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.data.local.entity.ExerciseLogEntity
 import com.quotafit.app.data.local.entity.ExerciseLogWithSets
 import com.quotafit.app.data.local.entity.SetLogEntity
+import com.quotafit.app.data.local.entity.PlannedSetEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
@@ -347,6 +348,21 @@ class WorkoutViewModelsTest {
 
         coVerify { repository.deleteSet(set) }
         assertTrue(done)
+    }
+
+    @Test
+    fun `planned weight and reps fill each next set`() = runTest {
+        val third = PlannedSetEntity(1, 11, 3, 80.0, 6, isWarmup = true)
+        exerciseFlow.value = plan.value[0].copy(plan = listOf(third, PlannedSetEntity(2, 11, 4, 85.0, 5)))
+        coEvery { repository.addSet(11, 80.0, 6) } returns 3
+        val vm = sets()
+        assertEquals(third, vm.state.value!!.plannedFor(3))
+        assertEquals("80" to "6", vm.weight to vm.reps)
+
+        vm.logSet()
+        val current = exerciseFlow.value!!
+        exerciseFlow.value = current.copy(sets = current.sets + SetLogEntity(3, 11, 3, 80.0, 6))
+        assertEquals("85" to "5", vm.weight to vm.reps)
     }
 
     @Test

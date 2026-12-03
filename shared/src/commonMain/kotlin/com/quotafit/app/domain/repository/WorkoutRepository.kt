@@ -65,6 +65,12 @@ interface WorkoutRepository {
     /** Deletes the set; later sets of the exercise move up one number. */
     suspend fun deleteSet(set: SetLogEntity)
 
+    /**
+     * Saves an imported plan as a new planned workout with its new exercises and planned sets, all or
+     * nothing; throws [com.quotafit.app.domain.model.WorkoutException] if a new exercise's name is taken.
+     */
+    suspend fun importWorkout(plan: com.quotafit.app.domain.workoutimport.ImportPlan): Long
+
     /** Every set of finished workouts, newest workout first, for history and statistics. */
     fun getFinishedSetRecords(): Flow<List<WorkoutSetRecord>>
 }

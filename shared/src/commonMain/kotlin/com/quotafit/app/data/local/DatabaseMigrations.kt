@@ -133,9 +133,21 @@ object DatabaseMigrations {
         }
     }
 
+    /** Sets planned ahead with weight and reps (imported workout plans). */
+    val MIGRATION_13_14 = object : Migration(13, 14) {
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("CREATE TABLE IF NOT EXISTS `planned_sets` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`exerciseLogId` INTEGER NOT NULL, `setNumber` INTEGER NOT NULL, `weight` REAL NOT NULL, `reps` INTEGER NOT NULL, " +
+                "`weightRight` REAL, `repsRight` INTEGER, `isWarmup` INTEGER NOT NULL DEFAULT 0, " +
+                "FOREIGN KEY(`exerciseLogId`) REFERENCES `exercise_logs`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+            connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_planned_sets_exerciseLogId_setNumber` " +
+                "ON `planned_sets` (`exerciseLogId`, `setNumber`)")
+        }
+    }
+
     /** Oldest schema that can still be upgraded in place; older files are rejected, never wiped. */
     const val MIN_SUPPORTED_VERSION = 3
 
     /** Every upgrade step, in order. A release that bumps the schema must append its step here. */
-    val ALL: Array<Migration> = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+    val ALL: Array<Migration> = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
 }

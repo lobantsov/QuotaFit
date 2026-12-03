@@ -79,7 +79,12 @@ object CsvTablesExporter {
             "JOIN workout_sessions s ON s.id = l.sessionId JOIN exercises e ON e.id = l.exerciseId", listOf(
             text("workout", "s.name"), dateTime("workout_start", "s.startTime"), text("exercise", "e.name"),
             number("set_number", "x.setNumber"), number("weight_kg", "x.weight"), number("reps", "x.reps"),
-            Column("completed", "x.isCompleted", Kind.YES_NO)), "s.startTime, s.id, l.id, x.setNumber")
+            Column("completed", "x.isCompleted", Kind.YES_NO)), "s.startTime, s.id, l.id, x.setNumber"),
+        Table("planned_sets", "planned_sets p JOIN exercise_logs l ON l.id = p.exerciseLogId " +
+            "JOIN workout_sessions s ON s.id = l.sessionId JOIN exercises e ON e.id = l.exerciseId", listOf(
+            text("workout", "s.name"), text("exercise", "e.name"), number("set_number", "p.setNumber"),
+            number("weight_kg", "p.weight"), number("reps", "p.reps"), number("weight_right_kg", "p.weightRight"),
+            number("reps_right", "p.repsRight"), Column("warmup", "p.isWarmup", Kind.YES_NO)), "s.id, l.position, l.id, p.setNumber")
     )
 
     /** Calls [write] with a file name and UTF-8 CSV bytes (with BOM so spreadsheets read Cyrillic) per table. */
@@ -102,7 +107,8 @@ object CsvTablesExporter {
     private fun format(cursor: Cursor, index: Int, kind: Kind, zone: TimeZone): String {
         if (cursor.isNull(index)) return ""
         return when (kind) {
-            Kind.TEXT -> cursor.getString(index)
+            // A spreadsheet runs text starting with these as a formula; a leading quote keeps it text.
+            Kind.TEXT -> cursor.getString(index).let { if (it.firstOrNull() in FORMULA_STARTS) "'$it" else it }
             Kind.NUMBER -> BigDecimal.valueOf(cursor.getDouble(index)).setScale(2, RoundingMode.HALF_UP)
                 .stripTrailingZeros().toPlainString()
             Kind.DATE_TIME -> DateUtils.local(cursor.getLong(index), zone).let {
@@ -112,6 +118,8 @@ object CsvTablesExporter {
             Kind.YES_NO -> if (cursor.getInt(index) != 0) "yes" else "no"
         }
     }
+
+    private val FORMULA_STARTS = setOf('=', '+', '-', '@', '\t', '\r')
 
     private fun escape(value: String): String =
         if (value.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + value.replace("\"", "\"\"") + "\""

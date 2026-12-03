@@ -21,6 +21,7 @@ import com.quotafit.app.ui.viewmodels.workout.ExercisePickerViewModel
 import com.quotafit.app.ui.viewmodels.workout.ExerciseCatalogViewModel
 import com.quotafit.app.ui.viewmodels.workout.ExerciseSetsViewModel
 import com.quotafit.app.ui.viewmodels.workout.NewWorkoutViewModel
+import com.quotafit.app.ui.viewmodels.workout.WorkoutImportViewModel
 import com.quotafit.app.ui.viewmodels.workout.WorkoutDashboardViewModel
 import com.quotafit.app.ui.viewmodels.workout.WorkoutHistoryViewModel
 import com.quotafit.app.ui.viewmodels.workout.WorkoutSessionHistoryViewModel
@@ -53,6 +54,7 @@ val viewModelModule = module {
     viewModel { ExerciseCatalogViewModel(get(), get(), get()) }
     viewModel { ExerciseSetsViewModel(get(), get(), get(), get(), get()) }
     viewModel { NewWorkoutViewModel(get(), get(), get(), get()) }
+    viewModel { WorkoutImportViewModel(get(), get()) }
     viewModel { WorkoutDashboardViewModel(get(), get()) }
     viewModel { WorkoutHistoryViewModel(get(), get()) }
     viewModel { WorkoutSessionHistoryViewModel(get(), get()) }

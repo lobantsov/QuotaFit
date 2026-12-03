@@ -46,6 +46,30 @@ class CsvTablesExporterTest : RoomTest() {
     }
 
     @Test
+    fun `planned sets show workout and exercise`() {
+        val db = database.openHelper.writableDatabase
+        db.execSQL("INSERT INTO exercises (id, name, category, equipment) VALUES (3, 'Lunge', 'LEGS', 'DUMBBELL')")
+        db.execSQL("INSERT INTO workout_sessions (id, name, isTemplate) VALUES (5, 'Legs', 0)")
+        db.execSQL("INSERT INTO exercise_logs (id, sessionId, exerciseId, plannedSets) VALUES (9, 5, 3, 2)")
+        db.execSQL("INSERT INTO planned_sets (exerciseLogId, setNumber, weight, reps, isWarmup) VALUES (9, 1, 10, 12, 1)")
+        db.execSQL("INSERT INTO planned_sets (exerciseLogId, setNumber, weight, reps, weightRight, repsRight) VALUES (9, 2, 12.5, 10, 15, 9)")
+        val rows = export().getValue("planned_sets.csv")
+        assertEquals("workout,exercise,set_number,weight_kg,reps,weight_right_kg,reps_right,warmup", rows[0])
+        assertEquals("Legs,Lunge,1,10,12,,,yes", rows[1])
+        assertEquals("Legs,Lunge,2,12.5,10,15,9,no", rows[2])
+    }
+
+    @Test
+    fun `text that a spreadsheet would run as a formula is kept as text`() {
+        val db = database.openHelper.writableDatabase
+        listOf("=1+2", "+SUM(A1)", "-2+3", "@cmd").forEach { name ->
+            db.execSQL("INSERT INTO exercises (name, category, equipment) VALUES (?, 'OTHER', 'OTHER')", arrayOf(name))
+        }
+        val names = export().getValue("exercises.csv").drop(1).map { it.substringBefore(",OTHER") }
+        assertEquals(listOf("'+SUM(A1)", "'-2+3", "'=1+2", "'@cmd"), names)
+    }
+
+    @Test
     fun `sets show workout and exercise`() {
         val db = database.openHelper.writableDatabase
         db.execSQL("INSERT INTO exercises (id, name, category, equipment) VALUES (3, 'Squat', 'LEGS', 'BARBELL')")

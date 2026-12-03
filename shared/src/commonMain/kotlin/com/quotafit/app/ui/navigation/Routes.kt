@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object Settings
 @Serializable data object WeightHistory
 @Serializable data object WorkoutNew
+@Serializable data object WorkoutImport
 @Serializable data class WorkoutPlan(val sessionId: Long)
 @Serializable data class WorkoutExercise(val exerciseLogId: Long)
 @Serializable data class WorkoutHistorySession(val sessionId: Long)

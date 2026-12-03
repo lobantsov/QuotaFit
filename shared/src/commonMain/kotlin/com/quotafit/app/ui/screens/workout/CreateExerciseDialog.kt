@@ -49,7 +49,8 @@ data class ExerciseDraft(
 /**
  * Form for a catalog exercise: a new one, or [initial] (with its [initialMuscles]) to change. After the
  * group the person picks the muscle it trains; it cannot be saved without one. [usage] is how many
- * workouts use it; [onRestore] is shown for a hidden exercise.
+ * workouts use it; [onRestore] is shown for a hidden exercise. A new exercise can start from [initialName]
+ * and [initialOneSided].
  */
 @Composable
 fun CreateExerciseDialog(
@@ -61,13 +62,15 @@ fun CreateExerciseDialog(
     initial: ExerciseEntity? = null,
     usage: Int = 0,
     onRestore: (() -> Unit)? = null,
-    initialMuscles: List<MuscleTarget> = emptyList()
+    initialMuscles: List<MuscleTarget> = emptyList(),
+    initialName: String = "",
+    initialOneSided: Boolean = false
 ) {
-    var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
+    var name by rememberSaveable { mutableStateOf(initial?.name ?: initialName) }
     var category by rememberSaveable { mutableStateOf(initial?.let { ExerciseCategory.from(it.category) } ?: initialCategory) }
     var equipment by rememberSaveable { mutableStateOf(initial?.let { Equipment.from(it.equipment) } ?: Equipment.BARBELL) }
     var workingWeight by rememberSaveable { mutableStateOf(initial?.workingWeight?.let(::formatWeight).orEmpty()) }
-    var oneSided by rememberSaveable { mutableStateOf(initial?.isUnilateral ?: false) }
+    var oneSided by rememberSaveable { mutableStateOf(initial?.isUnilateral ?: initialOneSided) }
     var role by rememberSaveable { mutableStateOf(ExerciseRole.from(initial?.role)) }
     var bodyweight by rememberSaveable { mutableStateOf(initial?.isBodyweight ?: false) }
     var muscles by rememberSaveable(stateSaver = MuscleTargetsSaver) { mutableStateOf(initialMuscles) }

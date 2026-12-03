@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_import_open">Import from text</string>
+    <string name="workout_import_title">Import workout</string>
+    <string name="workout_import_intro">Copy the plan request template, get a plan with it and paste the reply text below. Nothing is saved until you review the plan and confirm it.</string>
+    <string name="workout_import_copy_template">Copy request template</string>
+    <string name="workout_import_template_copied">Request template copied</string>
+    <string name="workout_import_text_label">Plan text</string>
+    <string name="workout_import_paste">Paste</string>
+    <string name="workout_import_clear">Clear</string>
+    <string name="workout_import_read">Recognize</string>
+    <string name="workout_import_error_empty">Paste the plan text</string>
+    <string name="workout_import_error_too_long">The text is too long: up to %1$d characters</string>
+    <string name="workout_import_error_not_json">No plan found in the text. Check that the whole reply was copied.</string>
+    <string name="workout_import_error_too_deep">The text has an unusual structure and could not be read</string>
+    <string name="workout_import_error_wrong_format">The text does not follow the request template format</string>
+    <string name="workout_import_error_version">The plan uses a newer format version. Update the app.</string>
+    <string name="workout_import_error_no_exercises">The plan has no exercises</string>
+    <string name="workout_import_error_too_many_exercises">Too many exercises: up to %1$d</string>
+    <string name="workout_import_error_too_many_sets">Too many sets in one exercise: up to %1$d</string>
+    <string name="workout_import_review_title">Review plan</string>
+    <string name="workout_import_summary">Exercises: %1$d · sets: %2$d</string>
+    <string name="workout_import_decimal_fixed">Numbers with a comma were read as decimals. Check the weights.</string>
+    <string name="workout_import_fix_hint">Fix what is marked in red to save</string>
+    <string name="workout_import_matched">In the catalog</string>
+    <string name="workout_import_similar">Similar to a catalog exercise, check it</string>
+    <string name="workout_import_unknown">Not in the catalog: choose an exercise or create a new one</string>
+    <string name="workout_import_new_exercise">New exercise: %1$s</string>
+    <string name="workout_import_maybe">Maybe:</string>
+    <string name="workout_import_choose">Choose from catalog</string>
+    <string name="workout_import_create">Create new</string>
+    <string name="workout_import_change">Change</string>
+    <string name="workout_import_remove_exercise">Remove exercise %1$s</string>
+    <string name="workout_import_no_sets">No sets</string>
+    <string name="workout_import_set_invalid">Invalid value</string>
+    <string name="workout_import_set_suspicious">Unusual value, check it</string>
+    <string name="workout_import_set_title">Set %1$d</string>
+    <string name="workout_import_set_error">Weight from 0 to %1$d kg, reps from 1 to %2$d</string>
+    <string name="workout_import_back_to_text">Edit text</string>
+    <string name="workout_import_save">Save workout</string>
+    <string name="workout_set_warmup">warm-up</string>
+    <string name="workout_set_warmup_now">This is a warm-up set</string>
+</resources>

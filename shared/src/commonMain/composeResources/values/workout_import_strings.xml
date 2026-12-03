@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_import_open">Імпортувати з тексту</string>
+    <string name="workout_import_title">Імпорт тренування</string>
+    <string name="workout_import_intro">Скопіюйте шаблон запиту для генерації плану, отримайте за ним план і вставте текст відповіді нижче. Нічого не збережеться, доки ви не перевірите план і не підтвердите.</string>
+    <string name="workout_import_copy_template">Скопіювати шаблон запиту</string>
+    <string name="workout_import_template_copied">Шаблон запиту скопійовано</string>
+    <string name="workout_import_text_label">Текст плану</string>
+    <string name="workout_import_paste">Вставити</string>
+    <string name="workout_import_clear">Очистити</string>
+    <string name="workout_import_read">Розпізнати</string>
+    <string name="workout_import_error_empty">Вставте текст плану</string>
+    <string name="workout_import_error_too_long">Текст задовгий: до %1$d символів</string>
+    <string name="workout_import_error_not_json">У тексті не знайдено плану. Перевірте, що відповідь скопійовано повністю.</string>
+    <string name="workout_import_error_too_deep">Текст має незвичну будову, його не вдалося прочитати</string>
+    <string name="workout_import_error_wrong_format">Текст не відповідає формату шаблону запиту</string>
+    <string name="workout_import_error_version">План складено для новішої версії формату. Оновіть застосунок.</string>
+    <string name="workout_import_error_no_exercises">У плані немає вправ</string>
+    <string name="workout_import_error_too_many_exercises">Забагато вправ: до %1$d</string>
+    <string name="workout_import_error_too_many_sets">Забагато підходів в одній вправі: до %1$d</string>
+    <string name="workout_import_review_title">Перевірка плану</string>
+    <string name="workout_import_summary">Вправ: %1$d · підходів: %2$d</string>
+    <string name="workout_import_decimal_fixed">Числа з комою прочитано як десяткові дроби. Перевірте вагу.</string>
+    <string name="workout_import_fix_hint">Виправте позначене червоним, щоб зберегти</string>
+    <string name="workout_import_matched">У каталозі</string>
+    <string name="workout_import_similar">Схоже на вправу з каталогу, перевірте</string>
+    <string name="workout_import_unknown">Немає в каталозі: виберіть вправу або створіть нову</string>
+    <string name="workout_import_new_exercise">Нова вправа: %1$s</string>
+    <string name="workout_import_maybe">Може, це:</string>
+    <string name="workout_import_choose">Вибрати з каталогу</string>
+    <string name="workout_import_create">Створити нову</string>
+    <string name="workout_import_change">Змінити</string>
+    <string name="workout_import_remove_exercise">Прибрати вправу %1$s</string>
+    <string name="workout_import_no_sets">Немає підходів</string>
+    <string name="workout_import_set_invalid">Неправильне значення</string>
+    <string name="workout_import_set_suspicious">Незвичне значення, перевірте</string>
+    <string name="workout_import_set_title">Підхід %1$d</string>
+    <string name="workout_import_set_error">Вага від 0 до %1$d кг, повтори від 1 до %2$d</string>
+    <string name="workout_import_back_to_text">Змінити текст</string>
+    <string name="workout_import_save">Зберегти тренування</string>
+    <string name="workout_set_warmup">розминка</string>
+    <string name="workout_set_warmup_now">Це розминковий підхід</string>
+</resources>

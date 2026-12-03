@@ -54,6 +54,17 @@ class WorkoutUseCasesTest {
     }
 
     @Test
+    fun `exercise names are cleaned and limited like imported ones`() = runTest {
+        coEvery { repository.findExerciseByName(any()) } returns null
+        val create = CreateExerciseUseCase(repository)
+        assertEquals(WorkoutError.INVALID_NAME, create("x".repeat(101), ExerciseCategory.LEGS, Equipment.DUMBBELL, muscles = quads).error())
+        assertEquals(WorkoutError.INVALID_WEIGHT,
+            create("Lunge", ExerciseCategory.LEGS, Equipment.DUMBBELL, workingWeight = 1e300, muscles = quads).error())
+        create(" Walking​ ‮lunge ", ExerciseCategory.LEGS, Equipment.DUMBBELL, muscles = quads).getOrThrow()
+        coVerify { repository.addExercise(ExerciseEntity(name = "Walking lunge", category = "LEGS", equipment = "DUMBBELL")) }
+    }
+
+    @Test
     fun `exercise can be marked one-sided`() = runTest {
         coEvery { repository.findExerciseByName(any()) } returns null
         CreateExerciseUseCase(repository)("Lunge", ExerciseCategory.LEGS, Equipment.DUMBBELL, oneSided = true, muscles = quads)

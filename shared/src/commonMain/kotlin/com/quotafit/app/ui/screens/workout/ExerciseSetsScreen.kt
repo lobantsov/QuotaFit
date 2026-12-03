@@ -5,10 +5,8 @@ import com.quotafit.shared.resources.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.domain.model.Side
 import com.quotafit.app.ui.viewmodels.workout.sideLabelRes
-import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -78,9 +76,14 @@ fun ExerciseSetsScreen(
                             repsPlaceholder = repsPlaceholder,
                             canLog = viewModel.canLog, onLog = viewModel::logSet
                         )
+                        if (current.plannedFor(current.nextSetNumber)?.isWarmup == true) {
+                            Caption(stringResource(Res.string.workout_set_warmup_now))
+                        }
                         for (number in current.nextSetNumber + 1..current.nextSetNumber + current.plannedSets - current.sets.size - 1) {
                             ListDivider()
-                            PlannedSetRow(number)
+                            val planned = current.plannedFor(number)
+                            val texts = planned?.let { loggedSetTexts(it.weight, it.reps, it.weightRight, it.repsRight) }
+                            PlannedSetRow(number, texts?.first ?: "—", texts?.second ?: "—", planned?.isWarmup == true)
                         }
                     }
                     ListDivider()
@@ -107,8 +110,10 @@ fun ExerciseSetsScreen(
     val editing = state?.sets?.firstOrNull { it.id == editingId }
     if (editing != null) {
         EditSetDialog(
-            set = editing,
-            error = viewModel.editError,
+            key = editing.id,
+            title = stringResource(Res.string.workout_set_edit_title, editing.setNumber),
+            weight = editing.weight, reps = editing.reps, weightRight = editing.weightRight, repsRight = editing.repsRight,
+            error = viewModel.editError?.let { stringResource(it) },
             sideLabels = state?.takeIf { editing.weightRight != null }?.let {
                 stringResource(sideLabelRes(it.category, Side.LEFT)) to stringResource(sideLabelRes(it.category, Side.RIGHT))
             },
@@ -121,33 +126,41 @@ fun ExerciseSetsScreen(
     }
 }
 
-/** Corrects weight and reps of a logged set, or deletes it after a second tap on "Delete". */
+/**
+ * Corrects weight and reps of a set, or deletes it after a second tap on "Delete". [key] identifies the set
+ * so typed values survive rotation; empty values start as empty fields. With [sideLabels] both sides are shown.
+ */
 @Composable
-private fun EditSetDialog(
-    set: SetLogEntity,
-    error: StringResource?,
+internal fun EditSetDialog(
+    key: Any,
+    title: String,
+    weight: Double?,
+    reps: Int?,
+    weightRight: Double?,
+    repsRight: Int?,
+    error: String?,
     sideLabels: Pair<String, String>?,
     onSave: (weight: String, reps: String, weightRight: String?, repsRight: String?) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    var weight by rememberSaveable(set.id) { mutableStateOf(formatWeight(set.weight)) }
-    var reps by rememberSaveable(set.id) { mutableStateOf(set.reps.toString()) }
-    var weightRight by rememberSaveable(set.id) { mutableStateOf(set.weightRight?.let(::formatWeight).orEmpty()) }
-    var repsRight by rememberSaveable(set.id) { mutableStateOf(set.repsRight?.toString().orEmpty()) }
-    var confirmingDelete by rememberSaveable(set.id) { mutableStateOf(false) }
+    var weightText by rememberSaveable(key) { mutableStateOf(weight?.let(::formatWeight).orEmpty()) }
+    var repsText by rememberSaveable(key) { mutableStateOf(reps?.toString().orEmpty()) }
+    var weightRightText by rememberSaveable(key) { mutableStateOf(weightRight?.let(::formatWeight).orEmpty()) }
+    var repsRightText by rememberSaveable(key) { mutableStateOf(repsRight?.toString().orEmpty()) }
+    var confirmingDelete by rememberSaveable(key) { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.workout_set_edit_title, set.setNumber)) },
+        title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (confirmingDelete) Text(stringResource(Res.string.workout_set_delete_confirmation))
-                else if (sideLabels == null) SetFields(null, weight, { weight = it }, reps, { reps = it })
+                else if (sideLabels == null) SetFields(null, weightText, { weightText = it }, repsText, { repsText = it })
                 else {
-                    SetFields(sideLabels.first, weight, { weight = it }, reps, { reps = it })
-                    SetFields(sideLabels.second, weightRight, { weightRight = it }, repsRight, { repsRight = it })
+                    SetFields(sideLabels.first, weightText, { weightText = it }, repsText, { repsText = it })
+                    SetFields(sideLabels.second, weightRightText, { weightRightText = it }, repsRightText, { repsRightText = it })
                 }
-                error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
             }
         },
         confirmButton = {
@@ -155,7 +168,7 @@ private fun EditSetDialog(
                 Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
             }
             else TextButton(onClick = {
-                onSave(weight, reps, weightRight.takeIf { sideLabels != null }, repsRight.takeIf { sideLabels != null })
+                onSave(weightText, repsText, weightRightText.takeIf { sideLabels != null }, repsRightText.takeIf { sideLabels != null })
             }) { Text(stringResource(Res.string.action_save)) }
         },
         dismissButton = {

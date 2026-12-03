@@ -41,6 +41,7 @@ import com.quotafit.app.ui.screens.weight.WeightScreen
 import com.quotafit.app.ui.screens.workout.ExerciseProgressScreen
 import com.quotafit.app.ui.screens.workout.ExerciseSetsScreen
 import com.quotafit.app.ui.screens.workout.NewWorkoutScreen
+import com.quotafit.app.ui.screens.workout.WorkoutImportScreen
 import com.quotafit.app.ui.screens.workout.WorkoutDashboardCard
 import com.quotafit.app.ui.screens.workout.WorkoutsScreen
 import com.quotafit.app.ui.screens.workout.WorkoutSessionHistoryScreen
@@ -154,8 +155,14 @@ fun AppNavigation(
                     navController.navigate(WorkoutPlan(id)) { popUpTo<WorkoutNew> { inclusive = true } }
                 },
                 running = running,
-                onFinishRunning = activeViewModel::finishActive
+                onFinishRunning = activeViewModel::finishActive,
+                onImport = { navController.navigate(WorkoutImport) }
             )
+        }
+
+        composable<WorkoutImport> {
+            // The imported workout is saved for later and shows up in the saved workouts on the previous screen.
+            WorkoutImportScreen(onBack = { navController.popBackStack() }, onSaved = { navController.popBackStack() })
         }
 
         composable<WorkoutPlan> {

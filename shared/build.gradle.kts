@@ -31,6 +31,7 @@ kotlin {
             api(libs.kotlinx.datetime)
             api(libs.androidx.room.runtime.kmp)
             api(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serialization.json)
             api(libs.androidx.datastore.preferences.core)
             api(libs.cmp.runtime)
             api(libs.cmp.foundation)

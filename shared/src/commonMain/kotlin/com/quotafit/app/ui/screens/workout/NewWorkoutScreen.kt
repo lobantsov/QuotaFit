@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,7 +36,8 @@ fun NewWorkoutScreen(
     onStarted: (Long) -> Unit,
     viewModel: NewWorkoutViewModel = koinViewModel(),
     running: ActiveWorkoutSummary? = null,
-    onFinishRunning: () -> Unit = {}
+    onFinishRunning: () -> Unit = {},
+    onImport: () -> Unit = {}
 ) {
     // Only one workout runs at a time: while one does, it is shown on top and starting is off.
     val canStart = viewModel.canStart && running == null
@@ -115,6 +117,7 @@ fun NewWorkoutScreen(
                     }
                 }
                 QuotaOutlinedButton(stringResource(Res.string.workout_add_exercise), { picking = true }, icon = Icons.Default.Add)
+                QuotaOutlinedButton(stringResource(Res.string.workout_import_open), onImport, icon = Icons.Default.ContentPaste)
             }
         }
     }

@@ -2,6 +2,7 @@ package com.quotafit.app.data.local
 
 import androidx.room.Room
 import com.quotafit.app.data.local.entity.*
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -75,7 +76,7 @@ class DatabaseMigrationTest : RoomTest() {
             val migrated = Room.databaseBuilder(context, AppDatabase::class.java, name)
                 .addMigrations(DatabaseMigrations.MIGRATION_6_7, DatabaseMigrations.MIGRATION_7_8, DatabaseMigrations.MIGRATION_8_9,
                     DatabaseMigrations.MIGRATION_9_10, DatabaseMigrations.MIGRATION_10_11,
-                    DatabaseMigrations.MIGRATION_11_12, DatabaseMigrations.MIGRATION_12_13)
+                    DatabaseMigrations.MIGRATION_11_12, DatabaseMigrations.MIGRATION_12_13, DatabaseMigrations.MIGRATION_13_14)
                 .allowMainThreadQueries().build()
             try {
                 assertEquals(3, migrated.exerciseLogDao().getExerciseLogById(1)!!.plannedSets)
@@ -113,13 +114,40 @@ class DatabaseMigrationTest : RoomTest() {
                 sql.version = 12
             } finally { old.close() }
             val migrated = Room.databaseBuilder(context, AppDatabase::class.java, name)
-                .addMigrations(DatabaseMigrations.MIGRATION_12_13).allowMainThreadQueries().build()
+                .addMigrations(DatabaseMigrations.MIGRATION_12_13, DatabaseMigrations.MIGRATION_13_14).allowMainThreadQueries().build()
             try {
                 val dao = migrated.exerciseDao()
                 assertEquals(listOf(ExerciseMuscleEntity(1, "TRICEPS", "PRIMARY")), dao.getMuscles(1))
                 assertEquals(listOf("CHEST:PRIMARY", "FRONT_DELTS:SECONDARY", "TRICEPS:SECONDARY"),
                     dao.getMuscles(2).map { "${it.muscle}:${it.involvement}" }.sorted())
                 assertTrue(dao.getMuscles(3).isEmpty())
+            } finally { migrated.close() }
+        } finally { context.deleteDatabase(name) }
+    }
+
+    @Test
+    fun `version 13 to 14 adds planned sets`() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val name = "m14-${UUID.randomUUID()}.db"
+        try {
+            val old = Room.databaseBuilder(context, AppDatabase::class.java, name).allowMainThreadQueries().build()
+            try {
+                val sql = old.openHelper.writableDatabase
+                sql.execSQL("DROP TABLE planned_sets")
+                sql.execSQL("INSERT INTO exercises (id, name, category, equipment) VALUES (1, 'Squat', 'LEGS', 'BARBELL')")
+                sql.execSQL("INSERT INTO workout_sessions (id, name, isTemplate) VALUES (5, 'Legs', 0)")
+                sql.execSQL("INSERT INTO exercise_logs (id, sessionId, exerciseId, plannedSets) VALUES (9, 5, 1, 3)")
+                sql.version = 13
+            } finally { old.close() }
+            val migrated = Room.databaseBuilder(context, AppDatabase::class.java, name)
+                .addMigrations(DatabaseMigrations.MIGRATION_13_14).allowMainThreadQueries().build()
+            try {
+                val sql = migrated.openHelper.writableDatabase
+                sql.execSQL("INSERT INTO planned_sets (exerciseLogId, setNumber, weight, reps) VALUES (9, 1, 60.0, 8)")
+                val item = migrated.exerciseLogDao().getSessionExercises(5).first().single()
+                assertEquals(3, item.log.plannedSets)
+                assertEquals(60.0, item.plan.single().weight, 0.0)
+                assertFalse(item.plan.single().isWarmup)
             } finally { migrated.close() }
         } finally { context.deleteDatabase(name) }
     }

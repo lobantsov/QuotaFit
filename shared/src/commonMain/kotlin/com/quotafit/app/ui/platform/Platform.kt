@@ -13,3 +13,7 @@ expect fun screenHeight(): Dp
 /** Puts plain text on the system clipboard. */
 @Composable
 expect fun rememberTextCopier(): (String) -> Unit
+
+/** Reads plain text from the system clipboard; call it only when the person asks to paste. Null when there is none. */
+@Composable
+expect fun rememberTextPaster(): () -> String?

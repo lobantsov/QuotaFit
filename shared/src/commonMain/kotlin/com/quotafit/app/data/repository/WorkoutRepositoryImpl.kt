@@ -3,6 +3,11 @@ package com.quotafit.app.data.repository
 import com.quotafit.app.data.local.dao.ExerciseDao
 import com.quotafit.app.data.local.dao.ExerciseLogDao
 import com.quotafit.app.data.local.dao.SetLogDao
+import com.quotafit.app.data.local.dao.ImportRows
+import com.quotafit.app.data.local.dao.WorkoutImportDao
+import com.quotafit.app.data.local.entity.ExerciseMuscleEntity
+import com.quotafit.app.data.local.entity.PlannedSetEntity
+import com.quotafit.app.domain.workoutimport.ImportPlan
 import com.quotafit.app.data.local.dao.WorkoutSessionDao
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.data.local.entity.ExerciseLogEntity
@@ -23,7 +28,8 @@ class WorkoutRepositoryImpl(
     private val exerciseDao: ExerciseDao,
     private val sessionDao: WorkoutSessionDao,
     private val exerciseLogDao: ExerciseLogDao,
-    private val setLogDao: SetLogDao
+    private val setLogDao: SetLogDao,
+    private val importDao: WorkoutImportDao
 ) : WorkoutRepository {
 
     override fun getExercises(): Flow<List<ExerciseEntity>> = exerciseDao.getAllExercises()
@@ -102,6 +108,23 @@ class WorkoutRepositoryImpl(
     override suspend fun updateSet(set: SetLogEntity) = setLogDao.update(set)
 
     override suspend fun deleteSet(set: SetLogEntity) = setLogDao.deleteAndRenumber(set)
+
+    override suspend fun importWorkout(plan: ImportPlan): Long =
+        importDao.importWorkout(WorkoutSessionEntity(name = plan.name), plan.exercises.map { exercise ->
+            val new = exercise.newExercise
+            ImportRows(
+                existingId = exercise.existingId,
+                newExercise = new?.let {
+                    ExerciseEntity(name = it.name, category = it.category.name, equipment = it.equipment.name,
+                        isUnilateral = it.oneSided, role = it.role.name, isBodyweight = it.bodyweight)
+                },
+                muscles = new?.muscles.orEmpty().distinctBy { it.muscle }.map { it.toEntity(0) },
+                plan = exercise.sets.map {
+                    PlannedSetEntity(exerciseLogId = 0, setNumber = 0, weight = it.weight, reps = it.reps,
+                        weightRight = it.weightRight, repsRight = it.repsRight, isWarmup = it.warmup)
+                }
+            )
+        })
 
     override fun getFinishedSetRecords(): Flow<List<WorkoutSetRecord>> = setLogDao.getFinishedSetRecords()
 }

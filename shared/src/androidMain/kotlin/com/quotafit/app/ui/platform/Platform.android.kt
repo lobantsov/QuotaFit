@@ -31,3 +31,15 @@ actual fun rememberTextCopier(): (String) -> Unit {
         }
     }
 }
+
+@Composable
+// Only the plain text of the clip is read: a clip that points at a file or content link is never opened.
+actual fun rememberTextPaster(): () -> String? {
+    val context = LocalContext.current
+    return remember(context) {
+        {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
+        }
+    }
+}

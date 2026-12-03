@@ -9,8 +9,10 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.quotafit.app.data.local.entity.PlannedSetEntity
 import com.quotafit.app.data.local.entity.SetLogEntity
 import com.quotafit.app.domain.model.ExerciseCategory
+import com.quotafit.app.domain.model.InputBounds
 import com.quotafit.app.domain.model.WorkoutLimits
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.usecase.ChangePlannedSetsUseCase
@@ -32,9 +34,13 @@ data class ExerciseSetsState(
     val workingWeight: Double? = null,
     /** One arm, leg or side at a time: each set has a left and a right part. */
     val oneSided: Boolean = false,
-    val category: ExerciseCategory = ExerciseCategory.OTHER
+    val category: ExerciseCategory = ExerciseCategory.OTHER,
+    /** Sets planned ahead with weight and reps (an imported plan); empty otherwise. */
+    val plan: List<PlannedSetEntity> = emptyList()
 ) {
     val nextSetNumber get() = (sets.maxOfOrNull { it.setNumber } ?: 0) + 1
+
+    fun plannedFor(setNumber: Int): PlannedSetEntity? = plan.firstOrNull { it.setNumber == setNumber }
 }
 
 class ExerciseSetsViewModel(
@@ -57,13 +63,13 @@ class ExerciseSetsViewModel(
     /** Saves new weight and reps of a logged set; [onDone] runs only when it was saved. */
     fun updateSet(set: SetLogEntity, weightText: String, repsText: String, weightRightText: String? = null,
         repsRightText: String? = null, onDone: () -> Unit) {
-        val parsedWeight = parseWeight(weightText)?.takeIf { it.isFinite() && it >= 0 }
+        val parsedWeight = parseWeight(weightText)?.takeIf(InputBounds::isValidWeight)
         if (parsedWeight == null) { editError = Res.string.workout_error_weight; return }
-        val parsedReps = repsText.trim().toIntOrNull()?.takeIf { it > 0 }
+        val parsedReps = repsText.trim().toIntOrNull()?.takeIf(InputBounds::isValidReps)
         if (parsedReps == null) { editError = Res.string.workout_error_reps; return }
-        val weightRight = weightRightText?.let { parseWeight(it)?.takeIf { w -> w.isFinite() && w >= 0 }
+        val weightRight = weightRightText?.let { parseWeight(it)?.takeIf(InputBounds::isValidWeight)
             ?: run { editError = Res.string.workout_error_weight; return } }
-        val repsRight = repsRightText?.let { it.trim().toIntOrNull()?.takeIf { r -> r > 0 }
+        val repsRight = repsRightText?.let { it.trim().toIntOrNull()?.takeIf(InputBounds::isValidReps)
             ?: run { editError = Res.string.workout_error_reps; return } }
         editError = null
         runEdit(onDone) { editSet.update(set, parsedWeight, parsedReps, weightRight, repsRight) }
@@ -100,7 +106,8 @@ class ExerciseSetsViewModel(
         private set
     var error by mutableStateOf<StringResource?>(null)
         private set
-    private var weightPrefilled = false
+    /** Set number the fields were last filled for. */
+    private var prefilledFor: Int? = null
 
     private val lastTime = flow {
         val exerciseId = repository.getExerciseLogById(exerciseLogId)?.exerciseId
@@ -112,21 +119,33 @@ class ExerciseSetsViewModel(
     ) { item, last ->
         item?.let {
             ExerciseSetsState(it.exercise.name, it.sortedSets, it.log.plannedSets, last, it.exercise.workingWeight,
-                oneSided = it.exercise.isUnilateral, category = ExerciseCategory.from(it.exercise.category))
+                oneSided = it.exercise.isUnilateral, category = ExerciseCategory.from(it.exercise.category), plan = it.sortedPlan)
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
         viewModelScope.launch {
             state.collect { current ->
-                if (current != null && !weightPrefilled) {
-                    weightPrefilled = true
+                if (current == null || current.nextSetNumber == prefilledFor) return@collect
+                val first = prefilledFor == null
+                prefilledFor = current.nextSetNumber
+                val planned = current.plannedFor(current.nextSetNumber)
+                if (planned != null) fillFrom(planned)
+                else if (first) {
                     val suggestion = current.sets.lastOrNull()?.weight ?: current.workingWeight ?: current.lastTime?.weight
                     if (suggestion != null && weight.isEmpty()) weight = formatWeight(suggestion)
                     current.sets.lastOrNull()?.weightRight?.let { if (it != current.sets.last().weight) weightRight = formatWeight(it) }
                 }
             }
         }
+    }
+
+    /** The next set starts from its planned values; a right side equal to the left keeps following it. */
+    private fun fillFrom(planned: PlannedSetEntity) {
+        weight = formatWeight(planned.weight)
+        reps = planned.reps.toString()
+        weightRightOverride = planned.weightRight?.takeIf { it != planned.weight }?.let(::formatWeight)
+        repsRightOverride = planned.repsRight?.takeIf { it != planned.reps }?.toString()
     }
 
     val canLog get() = !busy && state.value != null && weight.isNotBlank() && reps.isNotBlank() &&

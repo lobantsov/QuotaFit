@@ -4,6 +4,7 @@ import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.domain.model.Equipment
 import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.model.ExerciseRole
+import com.quotafit.app.domain.model.InputBounds
 import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.app.domain.model.MuscleTargets
 import com.quotafit.app.domain.model.WorkoutError
@@ -27,11 +28,9 @@ class CreateExerciseUseCase(
         bodyweight: Boolean = false,
         muscles: List<MuscleTarget> = emptyList()
     ): Result<Long> {
-        val trimmed = name.trim()
-        if (trimmed.isEmpty()) return workoutFailure(WorkoutError.INVALID_NAME)
-        if (workingWeight != null && (!workingWeight.isFinite() || workingWeight < 0)) {
-            return workoutFailure(WorkoutError.INVALID_WEIGHT)
-        }
+        val trimmed = InputBounds.cleanName(name)
+        if (!InputBounds.isValidName(trimmed)) return workoutFailure(WorkoutError.INVALID_NAME)
+        if (workingWeight != null && !InputBounds.isValidWeight(workingWeight)) return workoutFailure(WorkoutError.INVALID_WEIGHT)
         if (!MuscleTargets.hasMainMuscle(muscles, category)) return workoutFailure(WorkoutError.NO_MUSCLE)
         if (repository.findExerciseByName(trimmed) != null) return workoutFailure(WorkoutError.DUPLICATE_NAME)
         val id = repository.addExercise(

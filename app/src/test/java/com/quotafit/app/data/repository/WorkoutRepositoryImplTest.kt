@@ -39,7 +39,7 @@ class WorkoutRepositoryImplTest {
         sessionDao = mockk(relaxed = true)
         exerciseLogDao = mockk(relaxed = true)
         setLogDao = mockk(relaxed = true)
-        repository = WorkoutRepositoryImpl(exerciseDao, sessionDao, exerciseLogDao, setLogDao)
+        repository = WorkoutRepositoryImpl(exerciseDao, sessionDao, exerciseLogDao, setLogDao, mockk(relaxed = true))
     }
 
     @Test

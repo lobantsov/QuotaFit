@@ -2,6 +2,7 @@ package com.quotafit.app.domain.usecase
 
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.domain.model.ExerciseCategory
+import com.quotafit.app.domain.model.InputBounds
 import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.app.domain.model.MuscleTargets
 import com.quotafit.app.domain.model.WorkoutError
@@ -17,10 +18,10 @@ class UpdateExerciseUseCase(
     private val repository: WorkoutRepository
 ) {
     suspend operator fun invoke(exercise: ExerciseEntity, muscles: List<MuscleTarget>? = null): Result<Unit> {
-        val name = exercise.name.trim()
-        if (name.isEmpty()) return workoutFailure(WorkoutError.INVALID_NAME)
+        val name = InputBounds.cleanName(exercise.name)
+        if (!InputBounds.isValidName(name)) return workoutFailure(WorkoutError.INVALID_NAME)
         val weight = exercise.workingWeight
-        if (weight != null && (!weight.isFinite() || weight < 0)) return workoutFailure(WorkoutError.INVALID_WEIGHT)
+        if (weight != null && !InputBounds.isValidWeight(weight)) return workoutFailure(WorkoutError.INVALID_WEIGHT)
         if (muscles != null && !MuscleTargets.hasMainMuscle(muscles, ExerciseCategory.from(exercise.category))) {
             return workoutFailure(WorkoutError.NO_MUSCLE)
         }

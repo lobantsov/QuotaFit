@@ -214,15 +214,18 @@ fun LoggedSetRow(number: Int, weight: String, reps: String, onEdit: (() -> Unit)
         })
 }
 
-/** A planned set that is not done yet, shown greyed out. */
+/** A planned set that is not done yet, shown greyed out, with the weight and reps to aim for when known. */
 @Composable
-fun PlannedSetRow(number: Int) {
+fun PlannedSetRow(number: Int, weight: String = "—", reps: String = "—", warmup: Boolean = false) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
     SetTableRow(Modifier.heightIn(min = 48.dp),
         number = { Text("$number", color = muted) },
-        weight = { Text("—", color = muted) },
-        reps = { Text("—", color = muted) },
-        action = { Text(stringResource(Res.string.workout_set_planned), color = muted, fontSize = 12.sp) })
+        weight = { Text(weight, color = muted) },
+        reps = { Text(reps, color = muted) },
+        action = {
+            Text(stringResource(if (warmup) Res.string.workout_set_warmup else Res.string.workout_set_planned),
+                color = muted, fontSize = 12.sp)
+        })
 }
 
 /** The set being entered now: two fields and a button that logs it. */

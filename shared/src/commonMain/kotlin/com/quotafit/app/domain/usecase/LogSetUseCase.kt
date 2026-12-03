@@ -1,5 +1,6 @@
 package com.quotafit.app.domain.usecase
 
+import com.quotafit.app.domain.model.InputBounds
 import com.quotafit.app.domain.model.WorkoutError
 import com.quotafit.app.domain.model.isInProgress
 import com.quotafit.app.domain.model.workoutFailure
@@ -25,9 +26,10 @@ class LogSetUseCase(
 
 /** What is wrong with a set's numbers, or null; the right side is checked when there is one. */
 internal fun validateSet(weight: Double, reps: Int, weightRight: Double?, repsRight: Int?): WorkoutError? {
-    fun badWeight(w: Double) = !w.isFinite() || w < 0
-    if (badWeight(weight) || (weightRight != null && badWeight(weightRight))) return WorkoutError.INVALID_WEIGHT
-    if (reps <= 0 || (repsRight != null && repsRight <= 0)) return WorkoutError.INVALID_REPS
+    if (!InputBounds.isValidWeight(weight) || (weightRight != null && !InputBounds.isValidWeight(weightRight))) {
+        return WorkoutError.INVALID_WEIGHT
+    }
+    if (!InputBounds.isValidReps(reps) || (repsRight != null && !InputBounds.isValidReps(repsRight))) return WorkoutError.INVALID_REPS
     if ((weightRight == null) != (repsRight == null)) return WorkoutError.INVALID_REPS
     return null
 }
