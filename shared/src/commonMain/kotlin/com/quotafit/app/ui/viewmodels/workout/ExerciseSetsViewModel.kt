@@ -36,11 +36,16 @@ data class ExerciseSetsState(
     val oneSided: Boolean = false,
     val category: ExerciseCategory = ExerciseCategory.OTHER,
     /** Sets planned ahead with weight and reps (an imported plan); empty otherwise. */
-    val plan: List<PlannedSetEntity> = emptyList()
+    val plan: List<PlannedSetEntity> = emptyList(),
+    /** Rest between sets in seconds: this workout's, else the exercise's; null when neither is set. */
+    val restSeconds: Int? = null
 ) {
     val nextSetNumber get() = (sets.maxOfOrNull { it.setNumber } ?: 0) + 1
 
     fun plannedFor(setNumber: Int): PlannedSetEntity? = plan.firstOrNull { it.setNumber == setNumber }
+
+    /** Rest after the latest set (after the first one before any is done): the plan's for that set, else [restSeconds]. */
+    val restNow: Int? get() = plannedFor(maxOf(1, sets.maxOfOrNull { it.setNumber } ?: 0))?.restSeconds ?: restSeconds
 }
 
 class ExerciseSetsViewModel(
@@ -119,7 +124,8 @@ class ExerciseSetsViewModel(
     ) { item, last ->
         item?.let {
             ExerciseSetsState(it.exercise.name, it.sortedSets, it.log.plannedSets, last, it.exercise.workingWeight,
-                oneSided = it.exercise.isUnilateral, category = ExerciseCategory.from(it.exercise.category), plan = it.sortedPlan)
+                oneSided = it.exercise.isUnilateral, category = ExerciseCategory.from(it.exercise.category), plan = it.sortedPlan,
+                restSeconds = it.log.restSeconds ?: it.exercise.restSeconds)
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 

@@ -100,7 +100,8 @@ class KoinModulesTest {
         DataBackupViewModel::class, SamsungProductsImportViewModel::class, SettingsViewModel::class,
         EditTargetViewModel::class, AddWaterViewModel::class, WaterViewModel::class, WeightViewModel::class,
         ExercisePickerViewModel::class, ExerciseSetsViewModel::class, NewWorkoutViewModel::class,
-        WorkoutDashboardViewModel::class, WorkoutPlanViewModel::class, MuscleProgressViewModel::class
+        WorkoutDashboardViewModel::class, WorkoutPlanViewModel::class, MuscleProgressViewModel::class,
+        com.quotafit.app.ui.viewmodels.workout.SavedWorkoutPreviewViewModel::class
     )
 
     @Test

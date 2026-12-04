@@ -26,5 +26,7 @@ data class PlannedSetEntity(
     /** Right side of a one-sided exercise; [weight] and [reps] are then the left side. */
     val weightRight: Double? = null,
     val repsRight: Int? = null,
-    @ColumnInfo(defaultValue = "0") val isWarmup: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isWarmup: Boolean = false,
+    /** Rest after this set, in seconds; null uses the exercise's rest. */
+    val restSeconds: Int? = null
 )

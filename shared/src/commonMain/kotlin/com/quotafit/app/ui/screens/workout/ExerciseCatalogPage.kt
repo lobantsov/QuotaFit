@@ -1,5 +1,6 @@
 package com.quotafit.app.ui.screens.workout
 
+import com.quotafit.app.domain.model.RestTime
 import com.quotafit.app.domain.model.Involvement
 import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.shared.resources.*
@@ -83,7 +84,7 @@ internal fun ExerciseCatalogPage(viewModel: ExerciseCatalogViewModel) {
             onDismiss = { creating = false },
             onCreate = { draft ->
                 viewModel.save(null, draft.name, draft.category, draft.equipment, draft.workingWeight, draft.oneSided,
-                    draft.role, draft.bodyweight, draft.muscles) { creating = false }
+                    draft.role, draft.bodyweight, draft.muscles, draft.restSeconds) { creating = false }
             })
     }
     val editing = groups.flatMap { it.second }.firstOrNull { it.id == editingId }
@@ -92,7 +93,7 @@ internal fun ExerciseCatalogPage(viewModel: ExerciseCatalogViewModel) {
             onDismiss = { editingId = null },
             onCreate = { draft ->
                 viewModel.save(editing, draft.name, draft.category, draft.equipment, draft.workingWeight, draft.oneSided,
-                    draft.role, draft.bodyweight, draft.muscles) { editingId = null }
+                    draft.role, draft.bodyweight, draft.muscles, draft.restSeconds) { editingId = null }
             },
             initial = editing,
             usage = usage[editing.id] ?: 0,
@@ -109,6 +110,7 @@ private fun CatalogRow(exercise: ExerciseEntity, muscles: List<MuscleTarget>, wo
         if (main.isNotEmpty()) add(main.map { stringResource(it.muscle.labelRes()) }.joinToString(", "))
         add(stringResource(Equipment.from(exercise.equipment).labelRes()))
         exercise.workingWeight?.let { add(stringResource(Res.string.workout_weight_kg, formatWeight(it))) }
+        exercise.restSeconds?.let { add(stringResource(Res.string.exercise_rest_value, RestTime.format(it))) }
         if (exercise.isUnilateral) add(stringResource(Res.string.exercise_one_sided_short))
         if (workouts > 0) add(stringResource(Res.string.exercise_usage, workouts))
     }.joinToString(" · ")

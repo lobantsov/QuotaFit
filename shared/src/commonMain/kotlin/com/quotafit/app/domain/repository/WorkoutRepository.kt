@@ -4,6 +4,7 @@ import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.data.local.entity.ExerciseLogEntity
 import com.quotafit.app.data.local.entity.ExerciseLogWithSets
 import com.quotafit.app.data.local.entity.SetLogEntity
+import com.quotafit.app.data.local.entity.PlannedSetEntity
 import com.quotafit.app.data.local.entity.WorkoutSessionEntity
 import com.quotafit.app.data.local.entity.WorkoutSetRecord
 import com.quotafit.app.domain.model.MuscleTarget
@@ -54,6 +55,13 @@ interface WorkoutRepository {
     ): Long
     suspend fun updatePlannedSets(exerciseLogId: Long, plannedSets: Int)
     suspend fun removeExerciseFromSession(exerciseLogId: Long)
+    /** Rest between sets for one exercise of a workout; null falls back to the exercise's own rest. */
+    suspend fun updateExerciseRest(exerciseLogId: Long, restSeconds: Int?)
+    suspend fun updatePlannedSet(set: PlannedSetEntity)
+    /** Adds a planned set after the last one, with its values; the exercise's set count follows. */
+    suspend fun addPlannedSet(exerciseLogId: Long)
+    /** Deletes a planned set; later ones move up a number and the exercise's set count follows. */
+    suspend fun deletePlannedSet(set: PlannedSetEntity)
     /** Puts the exercises of one workout in the given order, first id first. */
     suspend fun reorderSessionExercises(exerciseLogIds: List<Long>)
 

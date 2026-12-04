@@ -23,7 +23,7 @@ class WorkoutRequestTemplateTest {
         assertTrue(WorkoutImportFormat.ID in text)
         assertTrue("\"version\": ${WorkoutImportFormat.VERSION}" in text)
         listOf("\"exercises\"", "\"sets\"", "\"weight\"", "\"reps\"", "\"warmup\"", "\"oneSided\"",
-            "\"weightRight\"", "\"repsRight\"", "\"new\"", "\"group\"", "\"muscle\"").forEach {
+            "\"weightRight\"", "\"repsRight\"", "\"new\"", "\"group\"", "\"muscle\"", "\"rest\"").forEach {
             assertTrue(it in text, "missing $it")
         }
         Muscle.entries.forEach { assertTrue(it.name in text, "missing ${it.name}") }
@@ -38,6 +38,8 @@ class WorkoutRequestTemplateTest {
         assertTrue(workout.exercises.isNotEmpty())
         assertTrue(workout.exercises.all { e -> e.sets.isNotEmpty() && e.sets.all { it.weight != null && it.reps != null } })
         assertTrue(workout.exercises.any { it.oneSided })
+        assertTrue(workout.exercises.all { it.restSeconds != null })
+        assertTrue(workout.exercises.any { e -> e.sets.any { it.restSeconds != null } })
         assertTrue(workout.exercises.any { it.isNew && it.group != null && it.muscle != null })
     }
 

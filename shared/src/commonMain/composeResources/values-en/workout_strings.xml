@@ -75,7 +75,7 @@
     <string name="workout_error_duplicate_exercise">An exercise with this name already exists.</string>
     <string name="workout_error_not_found">Entry not found. Go back to the plan.</string>
     <string name="workout_saved_title">Templates and planned</string>
-    <string name="workout_saved_hint">Tap to start. Hold to select and delete.</string>
+    <string name="workout_saved_hint">Tap to preview. Hold to select and delete.</string>
     <string name="workout_saved_template">Template · exercises: %1$d · sets: %2$d</string>
     <string name="workout_saved_planned">Planned · exercises: %1$d · sets: %2$d</string>
     <string name="workout_new_plan">New plan</string>
@@ -94,4 +94,22 @@
     <string name="side_left">Left side</string>
     <string name="side_right">Right side</string>
     <string name="side_left_short">L</string>
-    <string name="side_right_short">R</string></resources>
+    <string name="side_right_short">R</string>    <string name="workout_preview_start">Start</string>
+    <string name="workout_preview_running">Finish the running workout first.</string>
+    <string name="workout_preview_sets_only">Sets: %1$d · working weight %2$s kg</string>
+    <string name="workout_preview_sets_count">Sets: %1$d</string>
+    <string name="exercise_rest_label">Rest between sets</string>
+    <string name="exercise_rest_hint">Seconds (90) or minutes:seconds (1:30)</string>
+    <string name="exercise_rest_value">rest %1$s</string>
+    <string name="workout_rest_label">Rest</string>
+    <string name="workout_error_rest">Rest: from 0 to 60:00 (seconds or m:ss)</string>
+    <string name="workout_preview_rename">Rename</string>
+    <string name="workout_preview_delete">Delete workout</string>
+    <string name="workout_preview_delete_title">Delete workout?</string>
+    <string name="workout_preview_delete_text">"%1$s" will be deleted with its planned sets.</string>
+    <string name="workout_preview_add_set">Add a set: %1$s</string>
+    <string name="workout_preview_add_set_short">Add set</string>
+    <string name="workout_set_rest_label">Rest after this set</string>
+    <string name="workout_set_rest_hint">Empty: same as the exercise. Seconds (90) or m:ss (1:30)</string>
+    <string name="workout_set_rest_after">rest after: %1$s</string>
+</resources>

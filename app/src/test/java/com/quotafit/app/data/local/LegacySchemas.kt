@@ -6,6 +6,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 object LegacySchemas {
     /** Version 7 had no exercises.workingWeight column. */
     fun downgradeToVersion7(sql: SupportSQLiteDatabase) {
+        // Planned sets came in version 14.
+        sql.execSQL("DROP TABLE IF EXISTS planned_sets")
         sql.execSQL("DROP TABLE set_logs")
         sql.execSQL("DROP TABLE exercise_logs")
         sql.execSQL("DROP TABLE exercises")

@@ -95,13 +95,13 @@ class ExerciseCatalogViewModel(
      */
     fun save(existing: ExerciseEntity?, name: String, category: ExerciseCategory, equipment: Equipment,
         workingWeight: Double?, oneSided: Boolean, role: ExerciseRole? = null, bodyweight: Boolean? = null,
-        muscles: List<MuscleTarget>? = null, onDone: () -> Unit) {
+        muscles: List<MuscleTarget>? = null, restSeconds: Int? = null, onDone: () -> Unit) {
         run(onDone) {
             if (existing == null) createExercise(name, category, equipment, workingWeight, oneSided,
-                role ?: ExerciseRole.MAIN, bodyweight ?: (equipment == Equipment.BODYWEIGHT), muscles.orEmpty()).map { }
+                role ?: ExerciseRole.MAIN, bodyweight ?: (equipment == Equipment.BODYWEIGHT), muscles.orEmpty(), restSeconds).map { }
             else updateExercise(existing.copy(name = name, category = category.name, equipment = equipment.name,
                 workingWeight = workingWeight, isUnilateral = oneSided, role = role?.name ?: existing.role,
-                isBodyweight = bodyweight ?: existing.isBodyweight), muscles)
+                isBodyweight = bodyweight ?: existing.isBodyweight, restSeconds = restSeconds), muscles)
         }
     }
 

@@ -58,6 +58,21 @@ class WorkoutImportDaoTest : RoomTest() {
     }
 
     @Test
+    fun `rest goes with the planned exercise and a new exercise keeps it`() = runBlocking {
+        val squat = database.exerciseDao().insert(ExerciseEntity(name = "Squat", category = "LEGS", equipment = "BARBELL", restSeconds = 180))
+        val id = repository.importWorkout(ImportPlan("Day", listOf(
+            ImportPlanExercise(existingId = squat, sets = listOf(PlannedSet(80.0, 8, restSeconds = 200)), restSeconds = 120),
+            ImportPlanExercise(newExercise = lunge(), sets = listOf(PlannedSet(10.0, 10)), restSeconds = 60)
+        )))
+        val items = database.exerciseLogDao().getSessionExercises(id).first()
+        assertEquals(listOf(120, 60), items.map { it.log.restSeconds })
+        assertEquals(200, items[0].plan.single().restSeconds)
+        // The catalog exercise is not changed by an import; the new one starts with the imported rest.
+        assertEquals(180, database.exerciseDao().getExerciseById(squat)!!.restSeconds)
+        assertEquals(60, items[1].exercise.restSeconds)
+    }
+
+    @Test
     fun `a new exercise named twice is created once`() = runBlocking {
         val id = repository.importWorkout(ImportPlan("Day", listOf(
             ImportPlanExercise(newExercise = lunge(), sets = listOf(PlannedSet(10.0, 10))),
@@ -91,5 +106,29 @@ class WorkoutImportDaoTest : RoomTest() {
             ImportPlanExercise(newExercise = lunge(), sets = listOf(PlannedSet(10.0, 10))))))
         database.workoutSessionDao().delete(database.workoutSessionDao().getSessionById(id)!!)
         assertEquals(0, count("planned_sets"))
+    }
+
+    @Test
+    fun `planned sets are added, removed and renumbered`() = runBlocking {
+        val squat = database.exerciseDao().insert(ExerciseEntity(name = "Squat", category = "LEGS", equipment = "BARBELL"))
+        val id = repository.importWorkout(ImportPlan("Day", listOf(ImportPlanExercise(existingId = squat,
+            sets = listOf(PlannedSet(40.0, 10), PlannedSet(60.0, 8), PlannedSet(80.0, 6))))))
+        suspend fun item() = database.exerciseLogDao().getSessionExercises(id).first().single()
+
+        repository.deletePlannedSet(item().sortedPlan.first())
+        assertEquals(listOf(1 to 60.0, 2 to 80.0), item().sortedPlan.map { it.setNumber to it.weight })
+        assertEquals(2, item().log.plannedSets)
+
+        repository.addPlannedSet(item().log.id)
+        assertEquals(listOf(1 to 60.0, 2 to 80.0, 3 to 80.0), item().sortedPlan.map { it.setNumber to it.weight })
+        assertEquals(3, item().log.plannedSets)
+
+        repository.updatePlannedSet(item().sortedPlan.last().copy(weight = 85.0, reps = 5))
+        assertEquals(85.0 to 5, item().sortedPlan.last().let { it.weight to it.reps })
+
+        repository.updateExerciseRest(item().log.id, 120)
+        assertEquals(120, item().log.restSeconds)
+        repository.updateExerciseRest(item().log.id, null)
+        assertNull(item().log.restSeconds)
     }
 }

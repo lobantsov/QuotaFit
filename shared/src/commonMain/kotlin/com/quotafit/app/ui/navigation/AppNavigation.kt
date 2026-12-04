@@ -41,6 +41,7 @@ import com.quotafit.app.ui.screens.weight.WeightScreen
 import com.quotafit.app.ui.screens.workout.ExerciseProgressScreen
 import com.quotafit.app.ui.screens.workout.ExerciseSetsScreen
 import com.quotafit.app.ui.screens.workout.NewWorkoutScreen
+import com.quotafit.app.ui.screens.workout.SavedWorkoutPreviewScreen
 import com.quotafit.app.ui.screens.workout.WorkoutImportScreen
 import com.quotafit.app.ui.screens.workout.WorkoutDashboardCard
 import com.quotafit.app.ui.screens.workout.WorkoutsScreen
@@ -127,7 +128,8 @@ fun AppNavigation(
                         onOpenSession = { id -> navController.navigate(WorkoutHistorySession(id)) },
                         onOpenExercise = { id -> navController.navigate(WorkoutExerciseProgress(id)) },
                         onNewWorkout = { navController.navigate(WorkoutNew) },
-                        onOpenWorkout = { id -> navController.navigate(WorkoutPlan(id)) }
+                        onOpenWorkout = { id -> navController.navigate(WorkoutPlan(id)) },
+                        onOpenSaved = { id -> navController.navigate(WorkoutPreview(id)) }
                     )
                     MainTab.FOOD -> FoodDetailScreen(
                         initialDateMillis = foodDate,
@@ -156,7 +158,20 @@ fun AppNavigation(
                 },
                 running = running,
                 onFinishRunning = activeViewModel::finishActive,
-                onImport = { navController.navigate(WorkoutImport) }
+                onImport = { navController.navigate(WorkoutImport) },
+                onOpenSaved = { id -> navController.navigate(WorkoutPreview(id)) }
+            )
+        }
+
+        composable<WorkoutPreview> {
+            SavedWorkoutPreviewScreen(
+                onBack = { navController.popBackStack() },
+                onStarted = { id ->
+                    // The running workout replaces the preview and, when it was opened from there, the new workout screen.
+                    navController.popBackStack()
+                    navController.popBackStack<WorkoutNew>(inclusive = true)
+                    navController.navigate(WorkoutPlan(id))
+                }
             )
         }
 

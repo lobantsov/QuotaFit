@@ -56,7 +56,7 @@ class ExistingDatabaseTest {
     @Test
     fun schemaIdentityIsUnchanged() {
         // Schema 9 added exercise_logs.position (MIGRATION_8_9); 8.json stays as the last released file.
-        assertEquals(14, AppDatabase.VERSION)
+        assertEquals(16, AppDatabase.VERSION)
         assertEquals(8, schema.getInt("version"))
         assertEquals("ec571e4fccb52c298c62a217a0f97d6d", schema.getString("identityHash"))
     }

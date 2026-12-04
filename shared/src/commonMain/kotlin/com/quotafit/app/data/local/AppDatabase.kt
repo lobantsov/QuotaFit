@@ -41,7 +41,7 @@ import com.quotafit.app.data.local.entity.*
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     companion object {
-        const val VERSION = 14
+        const val VERSION = 16
     }
 
     abstract fun weightLogDao(): com.quotafit.app.data.local.dao.WeightLogDao

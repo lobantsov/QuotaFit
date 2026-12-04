@@ -1,5 +1,9 @@
 package com.quotafit.app.ui.screens.workout
 
+import com.quotafit.app.domain.model.RestTime
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import com.quotafit.shared.resources.*
 
 import androidx.compose.foundation.layout.*
@@ -46,6 +50,7 @@ fun ExerciseSetsScreen(
                     StatBlock(stringResource(Res.string.workout_last_time),
                         stringResource(Res.string.workout_set_value, formatWeight(it.weight), it.reps))
                 }
+                current.restNow?.let { StatBlock(stringResource(Res.string.workout_rest_label), RestTime.format(it)) }
             }
             NutritionCard {
                 Column {
@@ -117,7 +122,7 @@ fun ExerciseSetsScreen(
             sideLabels = state?.takeIf { editing.weightRight != null }?.let {
                 stringResource(sideLabelRes(it.category, Side.LEFT)) to stringResource(sideLabelRes(it.category, Side.RIGHT))
             },
-            onSave = { weight, reps, weightRight, repsRight ->
+            onSave = { weight, reps, weightRight, repsRight, _ ->
                 viewModel.updateSet(editing, weight, reps, weightRight, repsRight) { editingId = null }
             },
             onDelete = { viewModel.deleteSet(editing) { editingId = null } },
@@ -140,10 +145,13 @@ internal fun EditSetDialog(
     repsRight: Int?,
     error: String?,
     sideLabels: Pair<String, String>?,
-    onSave: (weight: String, reps: String, weightRight: String?, repsRight: String?) -> Unit,
+    onSave: (weight: String, reps: String, weightRight: String?, repsRight: String?, rest: String?) -> Unit,
     onDelete: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    withRest: Boolean = false,
+    rest: Int? = null
 ) {
+    var restText by rememberSaveable(key) { mutableStateOf(rest?.let(RestTime::format).orEmpty()) }
     var weightText by rememberSaveable(key) { mutableStateOf(weight?.let(::formatWeight).orEmpty()) }
     var repsText by rememberSaveable(key) { mutableStateOf(reps?.toString().orEmpty()) }
     var weightRightText by rememberSaveable(key) { mutableStateOf(weightRight?.let(::formatWeight).orEmpty()) }
@@ -160,6 +168,13 @@ internal fun EditSetDialog(
                     SetFields(sideLabels.first, weightText, { weightText = it }, repsText, { repsText = it })
                     SetFields(sideLabels.second, weightRightText, { weightRightText = it }, repsRightText, { repsRightText = it })
                 }
+                if (!confirmingDelete && withRest) {
+                    OutlinedTextField(restText, { restText = it.take(5) }, singleLine = true, placeholder = { Text("1:30") },
+                        label = { Text(stringResource(Res.string.workout_set_rest_label)) },
+                        supportingText = { Text(stringResource(Res.string.workout_set_rest_hint)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
+                }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
             }
         },
@@ -168,7 +183,8 @@ internal fun EditSetDialog(
                 Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
             }
             else TextButton(onClick = {
-                onSave(weightText, repsText, weightRightText.takeIf { sideLabels != null }, repsRightText.takeIf { sideLabels != null })
+                onSave(weightText, repsText, weightRightText.takeIf { sideLabels != null }, repsRightText.takeIf { sideLabels != null },
+                    restText.takeIf { withRest })
             }) { Text(stringResource(Res.string.action_save)) }
         },
         dismissButton = {

@@ -5,6 +5,7 @@ import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.model.InputBounds
 import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.app.domain.model.MuscleTargets
+import com.quotafit.app.domain.model.RestTime
 import com.quotafit.app.domain.model.WorkoutError
 import com.quotafit.app.domain.model.workoutFailure
 import com.quotafit.app.domain.repository.WorkoutRepository
@@ -22,6 +23,7 @@ class UpdateExerciseUseCase(
         if (!InputBounds.isValidName(name)) return workoutFailure(WorkoutError.INVALID_NAME)
         val weight = exercise.workingWeight
         if (weight != null && !InputBounds.isValidWeight(weight)) return workoutFailure(WorkoutError.INVALID_WEIGHT)
+        exercise.restSeconds?.let { if (!RestTime.isValid(it)) return workoutFailure(WorkoutError.INVALID_REST) }
         if (muscles != null && !MuscleTargets.hasMainMuscle(muscles, ExerciseCategory.from(exercise.category))) {
             return workoutFailure(WorkoutError.NO_MUSCLE)
         }

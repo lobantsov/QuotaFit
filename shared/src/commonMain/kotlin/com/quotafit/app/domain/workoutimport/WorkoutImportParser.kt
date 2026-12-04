@@ -3,6 +3,7 @@ package com.quotafit.app.domain.workoutimport
 import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.model.InputBounds
 import com.quotafit.app.domain.model.Muscle
+import com.quotafit.app.domain.model.RestTime
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -94,7 +95,8 @@ object WorkoutImportParser {
                 oneSided = flag(exercise["oneSided"]),
                 isNew = flag(exercise["new"]),
                 group = group,
-                muscle = muscle?.takeIf { group != null && it.group == group }
+                muscle = muscle?.takeIf { group != null && it.group == group },
+                restSeconds = rest(exercise["rest"])
             )
         }
         return ImportParseResult.Success(ImportedWorkout(text(root["name"])?.let(InputBounds::fitName).orEmpty(), exercises), fixedDecimalComma)
@@ -110,7 +112,8 @@ object WorkoutImportParser {
             weightRight = weightRight,
             repsRight = repsRight,
             warmup = flag(set["warmup"]),
-            rightInvalid = (written("weightRight") && weightRight == null) || (written("repsRight") && repsRight == null)
+            rightInvalid = (written("weightRight") && weightRight == null) || (written("repsRight") && repsRight == null),
+            restSeconds = rest(set["rest"])
         )
     }
 
@@ -125,6 +128,13 @@ object WorkoutImportParser {
         val value = primitive.content.trim().replace(',', '.')
         if (value.length > WorkoutImportLimits.MAX_NUMBER_TEXT) return null
         return value.toDoubleOrNull()?.takeIf { it.isFinite() }
+    }
+
+    /** Seconds written as a whole number or as text ("90" or "1:30"); null for anything else. */
+    private fun rest(element: JsonElement?): Int? {
+        val primitive = element as? JsonPrimitive ?: return null
+        if (primitive is JsonNull || (!primitive.isString && primitive.booleanOrNull != null)) return null
+        return primitive.content.takeIf { it.length <= WorkoutImportLimits.MAX_NUMBER_TEXT }?.let(RestTime::parse)
     }
 
     private fun weight(element: JsonElement?): Double? = number(element)?.takeIf(InputBounds::isValidWeight)?.let { it + 0.0 }

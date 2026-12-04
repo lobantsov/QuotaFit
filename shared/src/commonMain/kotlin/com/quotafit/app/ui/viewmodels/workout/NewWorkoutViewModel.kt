@@ -14,7 +14,6 @@ import com.quotafit.app.domain.model.WorkoutLimits
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.usecase.StartWorkoutSessionUseCase
 import com.quotafit.app.domain.usecase.SaveWorkoutPlanUseCase
-import com.quotafit.app.domain.usecase.StartSavedWorkoutUseCase
 import com.quotafit.app.domain.model.SavedWorkout
 import com.quotafit.app.ui.selection.MultiSelection
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,8 +34,7 @@ data class PlanItem(
 class NewWorkoutViewModel(
     private val repository: WorkoutRepository,
     private val startWorkout: StartWorkoutSessionUseCase,
-    private val savePlan: SaveWorkoutPlanUseCase,
-    private val startSavedWorkout: StartSavedWorkoutUseCase
+    private val savePlan: SaveWorkoutPlanUseCase
 ) : ViewModel() {
     /** Templates and planned workouts the person can start instead of building a new plan. */
     val saved: StateFlow<List<SavedWorkout>> = repository.getSavedWorkouts()
@@ -95,11 +93,6 @@ class NewWorkoutViewModel(
     fun save(asTemplate: Boolean, onSaved: () -> Unit) {
         if (!canStart) return
         run { savePlan(name, plan, asTemplate).onSuccess { onSaved() } }
-    }
-
-    fun startSaved(sessionId: Long, onStarted: (Long) -> Unit) {
-        if (busy) return
-        run { startSavedWorkout(sessionId).onSuccess(onStarted) }
     }
 
     fun deleteSelectedSaved() {

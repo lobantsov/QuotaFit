@@ -109,6 +109,7 @@ val useCaseModule = module {
     factory { SaveWorkoutPlanUseCase(get()) }
     factory { ImportWorkoutUseCase(get()) }
     factory { StartSavedWorkoutUseCase(get(), get()) }
+    factory { com.quotafit.app.domain.usecase.EditSavedWorkoutUseCase(get(), get()) }
     factory { ImportSamsungProductsUseCase(get()) }
 }
 

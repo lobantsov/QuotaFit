@@ -102,24 +102,91 @@ class WorkoutScreensTest {
             com.quotafit.app.domain.model.SavedWorkout(8, "П'ятниця: ноги", false, 3, 10),
             com.quotafit.app.domain.model.SavedWorkout(7, "Спина та біцепс", true, 4, 14)))
         every { vm.savedSelection } returns com.quotafit.app.ui.selection.MultiSelection()
-        var opened = -1L
+        var previewed = -1L
         var closed = false
-        every { vm.startSaved(any(), any()) } answers { secondArg<(Long) -> Unit>()(firstArg()) }
         every { vm.save(any(), any()) } answers { secondArg<() -> Unit>()() }
         compose.setContent { QuotaFitTheme(themePreference = "Light") {
-            NewWorkoutScreen({ closed = true }, { opened = it }, vm)
+            NewWorkoutScreen({ closed = true }, { fail("A tap must only open the preview") }, vm, onOpenSaved = { previewed = it })
         } }
         export("5_saved_workouts")
 
         compose.onNodeWithText(text(Res.string.workout_saved_planned, 3, 10)).assertIsDisplayed()
         compose.onNodeWithText(text(Res.string.workout_saved_template, 4, 14)).assertIsDisplayed()
         compose.onNodeWithText("Спина та біцепс").performClick()
-        assertEquals(7L, opened)
+        assertEquals(7L, previewed)
         compose.onNodeWithText(text(Res.string.workout_save_template)).performClick()
         verify { vm.save(true, any()) }
         assertTrue(closed)
         compose.onNodeWithText(text(Res.string.workout_save_planned)).performClick()
         verify { vm.save(false, any()) }
+    }
+
+    @Test
+    fun `saved workout preview shows exercises and sets and starts only on its button`() {
+        val vm = mockk<SavedWorkoutPreviewViewModel>(relaxed = true)
+        every { vm.preview } returns MutableStateFlow(SavedWorkoutPreview("П'ятниця: ноги", false, listOf(
+            PreviewExercise("Присід зі штангою", ExerciseCategory.LEGS, 2, 80.0, false, listOf(
+                com.quotafit.app.data.local.entity.PlannedSetEntity(1, 11, 1, 40.0, 10, isWarmup = true),
+                com.quotafit.app.data.local.entity.PlannedSetEntity(2, 11, 2, 80.0, 8, restSeconds = 180)), logId = 11),
+            PreviewExercise("Жим ногами", ExerciseCategory.LEGS, 3, 120.0, false, emptyList(), logId = 12))))
+        every { vm.running } returns MutableStateFlow(false)
+        every { vm.busy } returns false
+        every { vm.error } returns null
+        every { vm.editError } returns null
+        every { vm.exerciseIds } returns setOf(1L, 2L)
+        var started = -1L
+        every { vm.start(any()) } answers { firstArg<(Long) -> Unit>()(8) }
+        compose.setContent { QuotaFitTheme(themePreference = "Light") { SavedWorkoutPreviewScreen({}, { started = it }, vm) } }
+        export("6_saved_workout_preview")
+
+        compose.onNodeWithText("П'ятниця: ноги").assertIsDisplayed()
+        compose.onNodeWithText("Присід зі штангою").assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.workout_set_warmup)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.workout_preview_sets_only, 3, "120")).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.workout_set_rest_after, "3:00")).assertIsDisplayed()
+        compose.onNodeWithText("Присід зі штангою").performClick()
+        assertEquals(-1L, started)
+        compose.onNodeWithText(text(Res.string.workout_preview_start)).performClick()
+        assertEquals(8L, started)
+
+        compose.onNodeWithContentDescription(text(Res.string.workout_more_sets, "Жим ногами")).performClick()
+        verify { vm.changeSets(12, 1) }
+        compose.onNodeWithContentDescription(text(Res.string.workout_preview_add_set, "Присід зі штангою")).performClick()
+        verify { vm.addPlannedSet(11) }
+        compose.onNodeWithContentDescription(text(Res.string.workout_remove_exercise, "Жим ногами")).performClick()
+        verify { vm.removeExercise(12) }
+        compose.onNodeWithContentDescription(text(Res.string.workout_preview_delete)).performClick()
+        compose.onNodeWithText(text(Res.string.action_delete)).performClick()
+        verify { vm.delete(any()) }
+    }
+
+    @Test
+    fun `saved workout preview cannot start while another workout runs`() {
+        val vm = mockk<SavedWorkoutPreviewViewModel>(relaxed = true)
+        every { vm.preview } returns MutableStateFlow(SavedWorkoutPreview("Спина", true,
+            listOf(PreviewExercise("Тяга", ExerciseCategory.BACK, 3, null, false, emptyList()))))
+        every { vm.running } returns MutableStateFlow(true)
+        every { vm.busy } returns false
+        every { vm.error } returns null
+        compose.setContent { QuotaFitTheme(themePreference = "Light") { SavedWorkoutPreviewScreen({}, {}, vm) } }
+
+        compose.onNodeWithText(text(Res.string.workout_preview_running)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.workout_preview_start)).assertIsNotEnabled()
+    }
+
+    @Test
+    fun `exercise screen shows the rest between sets`() {
+        val vm = mockk<ExerciseSetsViewModel>(relaxed = true)
+        every { vm.state } returns MutableStateFlow(ExerciseSetsState("Присід", emptyList(), 3, null, restSeconds = 90))
+        // No planned rest per set here, so the exercise's rest is shown.
+        every { vm.weight } returns ""
+        every { vm.reps } returns ""
+        every { vm.error } returns null
+        every { vm.editError } returns null
+        compose.setContent { QuotaFitTheme(themePreference = "Light") { ExerciseSetsScreen({}, vm) } }
+
+        compose.onNodeWithText(text(Res.string.workout_rest_label)).assertIsDisplayed()
+        compose.onNodeWithText("1:30").assertIsDisplayed()
     }
 
     @Test

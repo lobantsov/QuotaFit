@@ -93,6 +93,15 @@ class WorkoutRepositoryImpl(
     override suspend fun addExerciseToSession(sessionId: Long, exerciseId: Long, plannedSets: Int): Long =
         exerciseLogDao.insertLast(ExerciseLogEntity(sessionId = sessionId, exerciseId = exerciseId, plannedSets = plannedSets))
 
+    override suspend fun updateExerciseRest(exerciseLogId: Long, restSeconds: Int?) =
+        exerciseLogDao.updateRest(exerciseLogId, restSeconds)
+
+    override suspend fun updatePlannedSet(set: PlannedSetEntity) = exerciseLogDao.updatePlannedSet(set)
+
+    override suspend fun addPlannedSet(exerciseLogId: Long) { exerciseLogDao.appendPlannedSet(exerciseLogId) }
+
+    override suspend fun deletePlannedSet(set: PlannedSetEntity) = exerciseLogDao.deletePlannedSet(set)
+
     override suspend fun reorderSessionExercises(exerciseLogIds: List<Long>) = exerciseLogDao.reorder(exerciseLogIds)
 
     override suspend fun updatePlannedSets(exerciseLogId: Long, plannedSets: Int) =
@@ -116,13 +125,15 @@ class WorkoutRepositoryImpl(
                 existingId = exercise.existingId,
                 newExercise = new?.let {
                     ExerciseEntity(name = it.name, category = it.category.name, equipment = it.equipment.name,
-                        isUnilateral = it.oneSided, role = it.role.name, isBodyweight = it.bodyweight)
+                        isUnilateral = it.oneSided, role = it.role.name, isBodyweight = it.bodyweight,
+                        restSeconds = it.restSeconds ?: exercise.restSeconds)
                 },
                 muscles = new?.muscles.orEmpty().distinctBy { it.muscle }.map { it.toEntity(0) },
                 plan = exercise.sets.map {
                     PlannedSetEntity(exerciseLogId = 0, setNumber = 0, weight = it.weight, reps = it.reps,
-                        weightRight = it.weightRight, repsRight = it.repsRight, isWarmup = it.warmup)
-                }
+                        weightRight = it.weightRight, repsRight = it.repsRight, isWarmup = it.warmup, restSeconds = it.restSeconds)
+                },
+                restSeconds = exercise.restSeconds
             )
         })
 

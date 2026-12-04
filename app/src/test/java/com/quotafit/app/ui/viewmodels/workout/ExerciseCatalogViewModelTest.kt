@@ -101,6 +101,18 @@ class ExerciseCatalogViewModelTest {
     }
 
     @Test
+    fun `rest between sets is saved with the exercise`() = runTest {
+        coEvery { repository.findExerciseByName(any()) } returns null
+        val vm = vm()
+
+        vm.save(null, "Lunge", ExerciseCategory.LEGS, Equipment.DUMBBELL, null, oneSided = false, muscles = quads,
+            restSeconds = 75) {}
+        coVerify { repository.addExercise(ExerciseEntity(name = "Lunge", category = "LEGS", equipment = "DUMBBELL", restSeconds = 75)) }
+        vm.save(squat, "Squat", ExerciseCategory.LEGS, Equipment.BARBELL, null, oneSided = false, restSeconds = 180) {}
+        coVerify { repository.updateExercise(squat.copy(restSeconds = 180)) }
+    }
+
+    @Test
     fun `role and bodyweight are saved with the exercise`() = runTest {
         coEvery { repository.findExerciseByName(any()) } returns null
         val vm = vm()

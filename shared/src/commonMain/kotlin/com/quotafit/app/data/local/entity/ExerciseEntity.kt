@@ -19,5 +19,7 @@ data class ExerciseEntity(
     /** [com.quotafit.app.domain.model.ExerciseRole] by name: how much it counts for its muscle group's progress. */
     @ColumnInfo(defaultValue = "MAIN") val role: String = "MAIN",
     /** Body weight is lifted too (pull-ups, dips); the logged weight is what is added. */
-    @ColumnInfo(defaultValue = "0") val isBodyweight: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isBodyweight: Boolean = false,
+    /** Rest between sets in seconds; null when the person has not set one. */
+    val restSeconds: Int? = null
 )

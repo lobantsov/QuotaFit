@@ -63,7 +63,7 @@ class WorkoutViewModelsTest {
     // New workout
 
     private fun newWorkout() = NewWorkoutViewModel(repository, StartWorkoutSessionUseCase(repository),
-        SaveWorkoutPlanUseCase(repository), StartSavedWorkoutUseCase(repository))
+        SaveWorkoutPlanUseCase(repository))
 
     @Test
     fun `plan collects picked exercises once with default sets and set count stays in limits`() = runTest {
@@ -131,29 +131,20 @@ class WorkoutViewModelsTest {
     }
 
     @Test
-    fun `saved workouts are listed and one of them starts`() = runTest {
+    fun `saved workouts are listed`() = runTest {
         val saved = listOf(SavedWorkout(8, "Friday", false, 2, 7), SavedWorkout(7, "Push", true, 3, 10))
         every { repository.getSavedWorkouts() } returns flowOf(saved)
-        coEvery { repository.getSessionById(8) } returns WorkoutSessionEntity(8, "Friday")
         val vm = newWorkout()
 
         assertEquals(saved, vm.saved.value)
-        var opened: Long? = null
-        vm.startSaved(8) { opened = it }
-
-        assertEquals(8L, opened)
-        coVerify { repository.updateSession(match { it.id == 8L && it.startTime != null }) }
     }
 
     @Test
-    fun `saved workout does not start while another runs and selected ones are deleted`() = runTest {
+    fun `selected saved workouts are deleted but never a running one`() = runTest {
         every { repository.getActiveSession() } returns flowOf(active)
         val friday = WorkoutSessionEntity(8, "Friday")
         coEvery { repository.getSessionById(8) } returns friday
         val vm = newWorkout()
-
-        vm.startSaved(8) { fail("Must not open a second workout") }
-        assertEquals(Res.string.workout_error_active_exists, vm.error)
 
         vm.savedSelection.onLongPress(8)
         vm.savedSelection.onTap(5)
@@ -308,6 +299,31 @@ class WorkoutViewModelsTest {
 
         coVerify { repository.addSet(11, 21.0, 10, 22.5, 10) }
         assertEquals("", vm.repsRight)
+    }
+
+    @Test
+    fun `rest comes from the plan, else from the exercise`() = runTest {
+        exerciseFlow.value = plan.value[0].copy(exercise = squat.copy(restSeconds = 180))
+        val vm = sets()
+        assertEquals(180, vm.state.value!!.restSeconds)
+        exerciseFlow.value = plan.value[0].copy(exercise = squat.copy(restSeconds = 180),
+            log = plan.value[0].log.copy(restSeconds = 120))
+        assertEquals(120, vm.state.value!!.restSeconds)
+        exerciseFlow.value = plan.value[0]
+        assertNull(vm.state.value!!.restSeconds)
+    }
+
+    @Test
+    fun `rest shown is the one after the latest set when the plan sets it`() = runTest {
+        val base = plan.value[0].copy(exercise = squat.copy(restSeconds = 90), sets = emptyList(), plan = listOf(
+            PlannedSetEntity(1, 11, 1, 60.0, 8, restSeconds = 180), PlannedSetEntity(2, 11, 2, 60.0, 8)))
+        exerciseFlow.value = base
+        val vm = sets()
+        assertEquals(180, vm.state.value!!.restNow)
+        exerciseFlow.value = base.copy(sets = listOf(SetLogEntity(1, 11, 1, 60.0, 8)))
+        assertEquals(180, vm.state.value!!.restNow)
+        exerciseFlow.value = base.copy(sets = listOf(SetLogEntity(1, 11, 1, 60.0, 8), SetLogEntity(2, 11, 2, 60.0, 8)))
+        assertEquals(90, vm.state.value!!.restNow)
     }
 
     @Test

@@ -145,9 +145,24 @@ object DatabaseMigrations {
         }
     }
 
+    /** Rest between sets: the exercise's own, and one a planned workout may set for its exercise. */
+    val MIGRATION_14_15 = object : Migration(14, 15) {
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("ALTER TABLE exercises ADD COLUMN restSeconds INTEGER")
+            connection.execSQL("ALTER TABLE exercise_logs ADD COLUMN restSeconds INTEGER")
+        }
+    }
+
+    /** Rest can differ after each planned set. */
+    val MIGRATION_15_16 = object : Migration(15, 16) {
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("ALTER TABLE planned_sets ADD COLUMN restSeconds INTEGER")
+        }
+    }
+
     /** Oldest schema that can still be upgraded in place; older files are rejected, never wiped. */
     const val MIN_SUPPORTED_VERSION = 3
 
     /** Every upgrade step, in order. A release that bumps the schema must append its step here. */
-    val ALL: Array<Migration> = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
+    val ALL: Array<Migration> = arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16)
 }

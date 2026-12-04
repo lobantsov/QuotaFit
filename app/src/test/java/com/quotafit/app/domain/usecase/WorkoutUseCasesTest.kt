@@ -319,6 +319,23 @@ class WorkoutUseCasesTest {
             create("Row", ExerciseCategory.BACK, Equipment.BARBELL, workingWeight = -1.0).error())
     }
 
+    @Test
+    fun `exercise keeps an optional rest between sets within bounds`() = runTest {
+        coEvery { repository.findExerciseByName(any()) } returns null
+        coEvery { repository.addExercise(any()) } returns 32
+        val create = CreateExerciseUseCase(repository)
+
+        create("Deadlift", ExerciseCategory.BACK, Equipment.BARBELL, muscles = lats, restSeconds = 150).getOrThrow()
+        coVerify { repository.addExercise(ExerciseEntity(name = "Deadlift", category = "BACK", equipment = "BARBELL", restSeconds = 150)) }
+        assertEquals(WorkoutError.INVALID_REST, create("Row", ExerciseCategory.BACK, Equipment.BARBELL, muscles = lats, restSeconds = -1).error())
+        assertEquals(WorkoutError.INVALID_REST, create("Row", ExerciseCategory.BACK, Equipment.BARBELL, muscles = lats, restSeconds = 3601).error())
+
+        val update = UpdateExerciseUseCase(repository)
+        assertEquals(WorkoutError.INVALID_REST, update(squat.copy(restSeconds = 5000)).error())
+        update(squat.copy(restSeconds = 90)).getOrThrow()
+        coVerify { repository.updateExercise(squat.copy(restSeconds = 90)) }
+    }
+
     // Saved plans: templates and planned workouts
 
     @Test

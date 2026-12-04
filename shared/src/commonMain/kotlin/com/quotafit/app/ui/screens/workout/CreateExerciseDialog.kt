@@ -24,6 +24,9 @@ import com.quotafit.app.domain.model.Involvement
 import com.quotafit.app.domain.model.Muscle
 import com.quotafit.app.domain.model.MuscleTarget
 import com.quotafit.app.domain.model.MuscleTargets
+import com.quotafit.app.domain.model.RestTime
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import com.quotafit.app.domain.model.muscles
 import com.quotafit.app.ui.components.ChipFlow
 import com.quotafit.app.ui.components.CompactNumberField
@@ -43,7 +46,9 @@ data class ExerciseDraft(
     val oneSided: Boolean,
     val role: ExerciseRole,
     val bodyweight: Boolean,
-    val muscles: List<MuscleTarget>
+    val muscles: List<MuscleTarget>,
+    /** Rest between sets in seconds; null when left empty. */
+    val restSeconds: Int? = null
 )
 
 /**
@@ -64,12 +69,15 @@ fun CreateExerciseDialog(
     onRestore: (() -> Unit)? = null,
     initialMuscles: List<MuscleTarget> = emptyList(),
     initialName: String = "",
-    initialOneSided: Boolean = false
+    initialOneSided: Boolean = false,
+    initialRestSeconds: Int? = null
 ) {
     var name by rememberSaveable { mutableStateOf(initial?.name ?: initialName) }
     var category by rememberSaveable { mutableStateOf(initial?.let { ExerciseCategory.from(it.category) } ?: initialCategory) }
     var equipment by rememberSaveable { mutableStateOf(initial?.let { Equipment.from(it.equipment) } ?: Equipment.BARBELL) }
     var workingWeight by rememberSaveable { mutableStateOf(initial?.workingWeight?.let(::formatWeight).orEmpty()) }
+    var rest by rememberSaveable { mutableStateOf((initial?.restSeconds ?: initialRestSeconds)?.let(RestTime::format).orEmpty()) }
+    val restValid = rest.isBlank() || RestTime.parse(rest) != null
     var oneSided by rememberSaveable { mutableStateOf(initial?.isUnilateral ?: initialOneSided) }
     var role by rememberSaveable { mutableStateOf(ExerciseRole.from(initial?.role)) }
     var bodyweight by rememberSaveable { mutableStateOf(initial?.isBodyweight ?: false) }
@@ -88,6 +96,11 @@ fun CreateExerciseDialog(
                 CompactNumberField(workingWeight, { workingWeight = it },
                     stringResource(Res.string.exercise_working_weight_label), Modifier.fillMaxWidth(),
                     placeholder = stringResource(Res.string.exercise_working_weight_label), decimal = true)
+                OutlinedTextField(rest, { rest = it.take(5) }, label = { Text(stringResource(Res.string.exercise_rest_label)) },
+                    placeholder = { Text("1:30") }, singleLine = true, isError = !restValid,
+                    supportingText = { Text(stringResource(if (restValid) Res.string.exercise_rest_hint else Res.string.workout_error_rest)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
                 Text(stringResource(Res.string.exercise_category_label), fontSize = 13.sp)
                 ChipFlow(ExerciseCategory.entries, { it == category }, { stringResource(it.labelRes()) }, {
                     category = it
@@ -110,8 +123,8 @@ fun CreateExerciseDialog(
         },
         confirmButton = {
             TextButton(onClick = { onCreate(ExerciseDraft(name, category, equipment, parseWeight(workingWeight), oneSided, role,
-                bodyweight, muscles)) },
-                enabled = !busy && name.isNotBlank() && hasMuscle) {
+                bodyweight, muscles, RestTime.parse(rest))) },
+                enabled = !busy && name.isNotBlank() && hasMuscle && restValid) {
                 Text(stringResource(if (initial == null) Res.string.exercise_create_action else Res.string.action_save))
             }
         },

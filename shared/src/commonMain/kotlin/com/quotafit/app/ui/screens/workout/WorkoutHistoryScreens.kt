@@ -66,7 +66,8 @@ fun WorkoutsScreen(
     savedViewModel: NewWorkoutViewModel = koinViewModel(),
     activeViewModel: WorkoutDashboardViewModel = koinViewModel(),
     catalogViewModel: ExerciseCatalogViewModel = koinViewModel(),
-    progressViewModel: MuscleProgressViewModel = koinViewModel()
+    progressViewModel: MuscleProgressViewModel = koinViewModel(),
+    onOpenSaved: (Long) -> Unit = {}
 ) {
     val pagerState = rememberPagerState(pageCount = { 4 })
     val scope = rememberCoroutineScope()
@@ -110,7 +111,7 @@ fun WorkoutsScreen(
                 when (page) {
                     0 -> HistoryPage(history, historySelection, onOpenSession) { id -> copyWorkout(viewModel.exercisesOf(id)) }
                     1 -> StatsPage(viewModel, progressViewModel, onOpenExercise)
-                    2 -> TemplatesPage(savedViewModel, saved) { id -> savedViewModel.startSaved(id, onOpenWorkout) }
+                    2 -> TemplatesPage(savedViewModel, saved, onOpenSaved)
                     else -> ExerciseCatalogPage(catalogViewModel)
                 }
             }
@@ -154,12 +155,12 @@ private fun HistoryRow(workout: WorkoutHistoryItem, selection: MultiSelection<Lo
 }
 
 @Composable
-private fun TemplatesPage(viewModel: NewWorkoutViewModel, saved: List<SavedWorkout>, onStart: (Long) -> Unit) {
+private fun TemplatesPage(viewModel: NewWorkoutViewModel, saved: List<SavedWorkout>, onOpen: (Long) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(mainTabPagePadding()),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         viewModel.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
         if (saved.isEmpty()) EmptyNote(stringResource(Res.string.workout_saved_empty))
-        else SavedWorkoutsSection(saved, viewModel.savedSelection, onStart)
+        else SavedWorkoutsSection(saved, viewModel.savedSelection, onOpen)
     }
 }
 

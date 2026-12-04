@@ -19,6 +19,6 @@ object ImportReview {
     /** The set to save, or null while it has an invalid value. */
     fun plannedSet(set: ImportedSet): PlannedSet? {
         if (issue(set) == SetIssue.INVALID) return null
-        return PlannedSet(set.weight!!, set.reps!!, set.weightRight, set.repsRight, set.warmup)
+        return PlannedSet(set.weight!!, set.reps!!, set.weightRight, set.repsRight, set.warmup, set.restSeconds)
     }
 }

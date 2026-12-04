@@ -112,7 +112,8 @@ class WorkoutImportViewModelTest {
         assertFalse(vm.canSave)
         assertFalse(vm.updateSet(3, 0, "abc", "10", null, null))
         assertFalse(vm.updateSet(3, 0, "1001", "10", null, null))
-        assertTrue(vm.updateSet(3, 0, "10", "10", "12,5", "9"))
+        assertFalse(vm.updateSet(3, 0, "10", "10", "12,5", "9", rest = "abc"))
+        assertTrue(vm.updateSet(3, 0, "10", "10", "12,5", "9", rest = "45"))
         assertTrue(vm.canSave)
 
         vm.rename("  ")
@@ -126,7 +127,7 @@ class WorkoutImportViewModelTest {
             ImportPlanExercise(existingId = 1, sets = listOf(PlannedSet(60.0, 8), PlannedSet(80.0, 6))),
             ImportPlanExercise(existingId = 2, sets = listOf(PlannedSet(400.0, 8))),
             ImportPlanExercise(existingId = 3, sets = listOf(PlannedSet(12.0, 10, 12.0, 10))),
-            ImportPlanExercise(newExercise = lunge, sets = listOf(PlannedSet(10.0, 10, 12.5, 9)))
+            ImportPlanExercise(newExercise = lunge, sets = listOf(PlannedSet(10.0, 10, 12.5, 9, restSeconds = 45)))
         ))) }
         assertEquals("", vm.text)
     }
@@ -143,6 +144,27 @@ class WorkoutImportViewModelTest {
         assertTrue(vm.canSave)
         vm.removeSet(2, 0)
         assertFalse(vm.canSave)
+    }
+
+    @Test
+    fun `rest is read per exercise, can be corrected and is saved with the plan`() = runTest {
+        val vm = viewModel()
+        vm.updateText("""{"name": "День", "exercises": [
+            {"name": "Присідання зі штангою", "rest": 150, "sets": [{"weight": 60, "reps": 8}]},
+            {"name": "Тяга штанги в нахилі", "sets": [{"weight": 50, "reps": 10}]}]}""")
+        vm.read()
+        assertEquals(listOf(150, null), vm.review!!.exercises.map { it.restSeconds })
+
+        assertFalse(vm.updateRest(1, "abc"))
+        assertFalse(vm.updateRest(1, "7200"))
+        assertTrue(vm.updateRest(1, "1:30"))
+        assertTrue(vm.updateRest(0, ""))
+        assertEquals(listOf(null, 90), vm.review!!.exercises.map { it.restSeconds })
+
+        vm.save {}
+        coVerify { repository.importWorkout(ImportPlan("День", listOf(
+            ImportPlanExercise(existingId = 1, sets = listOf(PlannedSet(60.0, 8))),
+            ImportPlanExercise(existingId = 2, sets = listOf(PlannedSet(50.0, 10)), restSeconds = 90)))) }
     }
 
     @Test

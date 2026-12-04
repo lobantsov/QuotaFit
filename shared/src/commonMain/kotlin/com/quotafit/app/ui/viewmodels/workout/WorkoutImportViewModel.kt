@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.quotafit.app.data.local.entity.ExerciseEntity
 import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.model.InputBounds
+import com.quotafit.app.domain.model.RestTime
 import com.quotafit.app.domain.model.WorkoutLimits
 import com.quotafit.app.domain.repository.WorkoutRepository
 import com.quotafit.app.domain.usecase.ImportWorkoutUseCase
@@ -44,7 +45,14 @@ sealed interface ExerciseChoice {
     data object Unresolved : ExerciseChoice
 }
 
-data class ReviewExercise(val imported: ImportedExercise, val match: ExerciseMatch, val choice: ExerciseChoice, val sets: List<ImportedSet>) {
+data class ReviewExercise(
+    val imported: ImportedExercise,
+    val match: ExerciseMatch,
+    val choice: ExerciseChoice,
+    val sets: List<ImportedSet>,
+    /** Rest between sets in seconds for this workout; null when none. */
+    val restSeconds: Int? = imported.restSeconds
+) {
     val oneSided: Boolean = when (choice) {
         is ExerciseChoice.Catalog -> choice.exercise.isUnilateral
         is ExerciseChoice.Create -> choice.exercise.oneSided
@@ -162,19 +170,29 @@ class WorkoutImportViewModel(
     }
 
     /** Replaces a set's values typed by the person; false (and nothing changes) when one is not valid. */
-    fun updateSet(index: Int, setIndex: Int, weight: String, reps: String, weightRight: String?, repsRight: String?): Boolean {
+    fun updateSet(index: Int, setIndex: Int, weight: String, reps: String, weightRight: String?, repsRight: String?,
+        rest: String? = null): Boolean {
         fun weightOf(text: String) = parseWeight(text)?.takeIf(InputBounds::isValidWeight)
         fun repsOf(text: String) = text.trim().toIntOrNull()?.takeIf(InputBounds::isValidReps)
         val left = weightOf(weight) ?: return false
         val leftReps = repsOf(reps) ?: return false
         val right = weightRight?.let { weightOf(it) ?: return false }
         val rightReps = repsRight?.let { repsOf(it) ?: return false }
+        val restSeconds = if (rest.isNullOrBlank()) null else RestTime.parse(rest) ?: return false
         updateExercise(index) { exercise ->
             exercise.copy(sets = exercise.sets.mapIndexed { i, set ->
-                if (i == setIndex) set.copy(weight = left, reps = leftReps, weightRight = right, repsRight = rightReps, rightInvalid = false)
+                if (i == setIndex) set.copy(weight = left, reps = leftReps, weightRight = right, repsRight = rightReps, rightInvalid = false,
+                    restSeconds = restSeconds)
                 else set
             })
         }
+        return true
+    }
+
+    /** Sets the rest typed by the person ("90" or "1:30", empty for none); false when it is not a valid time. */
+    fun updateRest(index: Int, text: String): Boolean {
+        val rest = if (text.isBlank()) null else RestTime.parse(text) ?: return false
+        updateExercise(index) { it.copy(restSeconds = rest) }
         return true
     }
 
@@ -190,8 +208,10 @@ class WorkoutImportViewModel(
         val plan = ImportPlan(state.name, state.exercises.map { exercise ->
             val sets = exercise.sets.mapNotNull(ImportReview::plannedSet)
             when (val choice = exercise.choice) {
-                is ExerciseChoice.Catalog -> ImportPlanExercise(existingId = choice.exercise.id, sets = sets)
-                is ExerciseChoice.Create -> ImportPlanExercise(newExercise = choice.exercise, sets = sets)
+                is ExerciseChoice.Catalog -> ImportPlanExercise(existingId = choice.exercise.id, sets = sets,
+                    restSeconds = exercise.restSeconds)
+                is ExerciseChoice.Create -> ImportPlanExercise(newExercise = choice.exercise, sets = sets,
+                    restSeconds = exercise.restSeconds)
                 ExerciseChoice.Unresolved -> return
             }
         })

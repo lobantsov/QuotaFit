@@ -40,4 +40,6 @@
     <string name="workout_import_save">Зберегти тренування</string>
     <string name="workout_set_warmup">розминка</string>
     <string name="workout_set_warmup_now">Це розминковий підхід</string>
+    <string name="workout_import_rest">Відпочинок між підходами: %1$s</string>
+    <string name="workout_import_rest_none">Відпочинок між підходами не вказано</string>
 </resources>

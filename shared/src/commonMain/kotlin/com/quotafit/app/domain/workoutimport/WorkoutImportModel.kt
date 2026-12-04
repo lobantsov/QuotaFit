@@ -32,7 +32,9 @@ data class ImportedSet(
     val weightRight: Double? = null,
     val repsRight: Int? = null,
     val warmup: Boolean = false,
-    val rightInvalid: Boolean = false
+    val rightInvalid: Boolean = false,
+    /** Rest after this set in seconds; null when missing or not a valid time. */
+    val restSeconds: Int? = null
 )
 
 /** An exercise as read from the text; [group] and [muscle] are only hints for an exercise marked [isNew]. */
@@ -42,7 +44,9 @@ data class ImportedExercise(
     val oneSided: Boolean = false,
     val isNew: Boolean = false,
     val group: ExerciseCategory? = null,
-    val muscle: Muscle? = null
+    val muscle: Muscle? = null,
+    /** Rest between sets in seconds; null when missing or not a valid time. */
+    val restSeconds: Int? = null
 )
 
 data class ImportedWorkout(val name: String, val exercises: List<ImportedExercise>)

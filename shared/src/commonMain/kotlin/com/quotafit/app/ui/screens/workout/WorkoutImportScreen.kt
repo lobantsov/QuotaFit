@@ -29,6 +29,9 @@ import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.model.InputBounds
 import com.quotafit.app.domain.model.Involvement
 import com.quotafit.app.domain.model.MuscleTarget
+import com.quotafit.app.domain.model.RestTime
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import com.quotafit.app.domain.model.Side
 import com.quotafit.app.domain.workoutimport.ImportError
 import com.quotafit.app.domain.workoutimport.ImportedSet
@@ -116,6 +119,7 @@ private fun ImportReviewStep(viewModel: WorkoutImportViewModel, review: ImportRe
     var choosingFor by rememberSaveable { mutableStateOf<Int?>(null) }
     var creatingFor by rememberSaveable { mutableStateOf<Int?>(null) }
     var editing by rememberSaveable { mutableStateOf<Pair<Int, Int>?>(null) }
+    var restFor by rememberSaveable { mutableStateOf<Int?>(null) }
     Scaffold(
         topBar = { NutritionTopBar(stringResource(Res.string.workout_import_review_title), onBack = viewModel::backToText) },
         bottomBar = {
@@ -149,7 +153,8 @@ private fun ImportReviewStep(viewModel: WorkoutImportViewModel, review: ImportRe
                     onChoose = { choosingFor = index },
                     onCreate = { creatingFor = index },
                     onSuggestion = { viewModel.choose(index, it) },
-                    onEditSet = { setIndex -> editing = index to setIndex }
+                    onEditSet = { setIndex -> editing = index to setIndex },
+                    onEditRest = { restFor = index }
                 )
             }
             TextButton(onClick = viewModel::backToText) { Text(stringResource(Res.string.workout_import_back_to_text)) }
@@ -177,13 +182,19 @@ private fun ImportReviewStep(viewModel: WorkoutImportViewModel, review: ImportRe
             initialMuscles = existing?.muscles ?: listOfNotNull(imported.muscle?.let { MuscleTarget(it, Involvement.PRIMARY) }),
             initialName = existing?.name ?: imported.name,
             initialOneSided = existing?.oneSided ?: imported.oneSided,
+            initialRestSeconds = existing?.restSeconds ?: exercise.restSeconds,
             onDismiss = { creatingFor = null },
             onCreate = { draft ->
                 viewModel.createNew(index, NewExercise(draft.name, draft.category,
-                    draft.equipment, draft.oneSided, draft.role, draft.bodyweight, draft.muscles))
+                    draft.equipment, draft.oneSided, draft.role, draft.bodyweight, draft.muscles, draft.restSeconds))
                 creatingFor = null
             }
         )
+    }
+    restFor?.let { index ->
+        val exercise = review.exercises.getOrNull(index)
+        if (exercise == null) { restFor = null; return@let }
+        RestDialog(exercise.restSeconds, onSave = { text -> if (viewModel.updateRest(index, text)) restFor = null }) { restFor = null }
     }
     editing?.let { (index, setIndex) ->
         val exercise = review.exercises.getOrNull(index)
@@ -200,9 +211,11 @@ private fun ImportReviewStep(viewModel: WorkoutImportViewModel, review: ImportRe
                 else null,
             sideLabels = if (exercise.oneSided) stringResource(sideLabelRes(exercise.category, Side.LEFT)) to
                 stringResource(sideLabelRes(exercise.category, Side.RIGHT)) else null,
-            onSave = { weight, reps, weightRight, repsRight ->
-                if (viewModel.updateSet(index, setIndex, weight, reps, weightRight, repsRight)) editing = null else invalid = true
+            onSave = { weight, reps, weightRight, repsRight, rest ->
+                if (viewModel.updateSet(index, setIndex, weight, reps, weightRight, repsRight, rest)) editing = null else invalid = true
             },
+            withRest = true,
+            rest = set.restSeconds,
             onDelete = { viewModel.removeSet(index, setIndex); editing = null },
             onDismiss = { editing = null }
         )
@@ -217,7 +230,8 @@ private fun ReviewExerciseCard(
     onChoose: () -> Unit,
     onCreate: () -> Unit,
     onSuggestion: (ExerciseEntity) -> Unit,
-    onEditSet: (Int) -> Unit
+    onEditSet: (Int) -> Unit,
+    onEditRest: () -> Unit
 ) {
     ListCard {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -241,6 +255,13 @@ private fun ReviewExerciseCard(
                     Text(stringResource(if (choice is ExerciseChoice.Create) Res.string.workout_import_change else Res.string.workout_import_create))
                 }
             }
+        }
+        ListDivider()
+        Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(exercise.restSeconds?.let { stringResource(Res.string.workout_import_rest, RestTime.format(it)) }
+                ?: stringResource(Res.string.workout_import_rest_none), Modifier.weight(1f), fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = onEditRest) { Text(stringResource(Res.string.workout_import_change)) }
         }
         if (exercise.sets.isEmpty()) {
             ListDivider()
@@ -309,8 +330,28 @@ private fun ReviewSetRow(number: Int, set: ImportedSet, issue: SetIssue?, oneSid
                 Icon(Icons.Default.Edit, stringResource(Res.string.workout_set_edit, number),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             })
+        set.restSeconds?.let { Caption(stringResource(Res.string.workout_set_rest_after, RestTime.format(it))) }
         issueText?.let { Text(it, color = color, fontSize = 12.sp) }
     }
+}
+
+/** Rest between sets of one imported exercise: seconds or minutes:seconds, empty for none. */
+@Composable
+internal fun RestDialog(restSeconds: Int?, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf(restSeconds?.let(RestTime::format).orEmpty()) }
+    val valid = text.isBlank() || RestTime.parse(text) != null
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.exercise_rest_label)) },
+        text = {
+            OutlinedTextField(text, { text = it.take(5) }, singleLine = true, isError = !valid, placeholder = { Text("1:30") },
+                supportingText = { Text(stringResource(if (valid) Res.string.exercise_rest_hint else Res.string.workout_error_rest)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
+        },
+        confirmButton = { TextButton(onClick = { onSave(text) }, enabled = valid) { Text(stringResource(Res.string.action_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } }
+    )
 }
 
 @Composable

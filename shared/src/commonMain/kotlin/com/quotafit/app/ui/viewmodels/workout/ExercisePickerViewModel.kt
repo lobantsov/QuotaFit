@@ -93,13 +93,13 @@ class ExercisePickerViewModel(
 
     fun createExercise(name: String, category: ExerciseCategory, equipment: Equipment, workingWeight: Double? = null,
         oneSided: Boolean = false, role: ExerciseRole = ExerciseRole.MAIN, bodyweight: Boolean = false,
-        muscles: List<MuscleTarget> = emptyList(), onCreated: () -> Unit) {
+        muscles: List<MuscleTarget> = emptyList(), restSeconds: Int? = null, onCreated: () -> Unit) {
         if (busy) return
         busy = true
         error = null
         viewModelScope.launch {
             try {
-                createExerciseUseCase(name, category, equipment, workingWeight, oneSided, role, bodyweight, muscles)
+                createExerciseUseCase(name, category, equipment, workingWeight, oneSided, role, bodyweight, muscles, restSeconds)
                     .onSuccess { id -> selected = selected + id; onCreated() }
                     .onFailure { error = it.workoutMessageRes() }
             } catch (e: CancellationException) { throw e

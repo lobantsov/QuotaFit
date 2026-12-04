@@ -37,7 +37,8 @@ fun NewWorkoutScreen(
     viewModel: NewWorkoutViewModel = koinViewModel(),
     running: ActiveWorkoutSummary? = null,
     onFinishRunning: () -> Unit = {},
-    onImport: () -> Unit = {}
+    onImport: () -> Unit = {},
+    onOpenSaved: (Long) -> Unit = {}
 ) {
     // Only one workout runs at a time: while one does, it is shown on top and starting is off.
     val canStart = viewModel.canStart && running == null
@@ -69,7 +70,7 @@ fun NewWorkoutScreen(
         ) {
             running?.let { ActiveWorkoutCard(it, { onStarted(it.sessionId) }, onFinishRunning) }
             if (saved.isNotEmpty()) {
-                SavedWorkoutsSection(saved, selection) { id -> if (running == null) viewModel.startSaved(id, onStarted) }
+                SavedWorkoutsSection(saved, selection, onOpenSaved)
                 SectionHeader(stringResource(Res.string.workout_new_plan))
             }
             OutlinedTextField(
@@ -130,9 +131,9 @@ fun NewWorkoutScreen(
     }
 }
 
-/** Templates and planned workouts: a tap starts one, a long press selects them for deletion. */
+/** Templates and planned workouts: a tap opens a preview to start from, a long press selects them for deletion. */
 @Composable
-internal fun SavedWorkoutsSection(saved: List<SavedWorkout>, selection: MultiSelection<Long>, onStart: (Long) -> Unit) {
+internal fun SavedWorkoutsSection(saved: List<SavedWorkout>, selection: MultiSelection<Long>, onOpen: (Long) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionHeader(stringResource(Res.string.workout_saved_title))
         Text(stringResource(Res.string.workout_saved_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -145,7 +146,7 @@ internal fun SavedWorkoutsSection(saved: List<SavedWorkout>, selection: MultiSel
                 val marked = selection.isSelected(item.id)
                 NavigationRow(item.name, subtitle,
                     Modifier.background(selectionTint(marked, Color.Transparent))
-                        .selectionClickable(selection, item.id) { onStart(item.id) },
+                        .selectionClickable(selection, item.id) { onOpen(item.id) },
                     showArrow = !selection.active, leading = { if (selection.active) SelectionMark(marked) })
             }
         }

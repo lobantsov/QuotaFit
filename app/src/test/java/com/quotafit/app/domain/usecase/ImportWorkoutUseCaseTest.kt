@@ -88,6 +88,17 @@ class ImportWorkoutUseCaseTest {
     }
 
     @Test
+    fun `rest between sets is kept and checked like manual input`() = runTest {
+        val withRest = ImportPlanExercise(existingId = 1, sets = listOf(ok), restSeconds = 120)
+        import(ImportPlan("Day", listOf(withRest))).getOrThrow()
+        coVerify { repository.importWorkout(ImportPlan("Day", listOf(withRest))) }
+        assertEquals(WorkoutError.INVALID_REST, error(ImportPlan("Day", listOf(withRest.copy(restSeconds = -5)))))
+        assertEquals(WorkoutError.INVALID_REST, error(ImportPlan("Day", listOf(withRest.copy(sets = listOf(ok.copy(restSeconds = 9999)))))))
+        assertEquals(WorkoutError.INVALID_REST, error(ImportPlan("Day", listOf(
+            ImportPlanExercise(newExercise = new().copy(restSeconds = 4000), sets = listOf(ok))))))
+    }
+
+    @Test
     fun `a race on a new name is a failure, not a crash`() = runTest {
         coEvery { repository.importWorkout(any()) } throws WorkoutException(WorkoutError.DUPLICATE_NAME)
         assertEquals(WorkoutError.DUPLICATE_NAME, error(ImportPlan("Day", listOf(ImportPlanExercise(newExercise = new(), sets = listOf(ok))))))

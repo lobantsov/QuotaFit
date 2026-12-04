@@ -113,7 +113,7 @@ fun ExercisePickerDialog(
             onDismiss = { creating = false },
             onCreate = { draft ->
                 viewModel.createExercise(draft.name, draft.category, draft.equipment, draft.workingWeight, draft.oneSided,
-                    draft.role, draft.bodyweight, draft.muscles) { creating = false }
+                    draft.role, draft.bodyweight, draft.muscles, draft.restSeconds) { creating = false }
             }
         )
     }

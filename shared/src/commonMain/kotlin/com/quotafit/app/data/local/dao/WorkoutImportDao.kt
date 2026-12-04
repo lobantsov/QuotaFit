@@ -17,7 +17,8 @@ data class ImportRows(
     val existingId: Long?,
     val newExercise: ExerciseEntity?,
     val muscles: List<ExerciseMuscleEntity>,
-    val plan: List<PlannedSetEntity>
+    val plan: List<PlannedSetEntity>,
+    val restSeconds: Int? = null
 )
 
 @Dao
@@ -47,7 +48,7 @@ interface WorkoutImportDao {
                 }
             }
             val logId = insertLog(ExerciseLogEntity(sessionId = sessionId, exerciseId = exerciseId,
-                plannedSets = rows.plan.size, position = position))
+                plannedSets = rows.plan.size, position = position, restSeconds = rows.restSeconds))
             insertPlan(rows.plan.mapIndexed { i, set -> set.copy(id = 0, exerciseLogId = logId, setNumber = i + 1) })
         }
         return sessionId

@@ -19,6 +19,7 @@ fun WorkoutError.messageRes(): StringResource = when (this) {
     WorkoutError.INVALID_TIME -> Res.string.storage_error
     WorkoutError.INVALID_WEIGHT -> Res.string.workout_error_weight
     WorkoutError.INVALID_REPS -> Res.string.workout_error_reps
+    WorkoutError.INVALID_REST -> Res.string.workout_error_rest
     WorkoutError.NO_EXERCISES -> Res.string.workout_error_no_exercises
     WorkoutError.INVALID_PLANNED_SETS -> Res.string.workout_error_sets
     WorkoutError.DUPLICATE_NAME -> Res.string.workout_error_duplicate_exercise

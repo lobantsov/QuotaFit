@@ -82,6 +82,15 @@ class CsvTablesExporterTest : RoomTest() {
     }
 
     @Test
+    fun `exercises show rest between sets in seconds`() {
+        val db = database.openHelper.writableDatabase
+        db.execSQL("INSERT INTO exercises (id, name, category, equipment, restSeconds) VALUES (3, 'Squat', 'LEGS', 'BARBELL', 150)")
+        val rows = export().getValue("exercises.csv")
+        assertEquals("name,category,equipment,working_weight_kg,rest_seconds", rows[0])
+        assertEquals("Squat,LEGS,BARBELL,,150", rows[1])
+    }
+
+    @Test
     fun `exercise muscles show exercise names`() {
         val db = database.openHelper.writableDatabase
         db.execSQL("INSERT INTO exercises (id, name, category, equipment) VALUES (3, 'Squat', 'LEGS', 'BARBELL')")

@@ -2,6 +2,7 @@ package com.quotafit.app.domain.workoutimport
 
 import com.quotafit.app.domain.model.ExerciseCategory
 import com.quotafit.app.domain.model.InputBounds
+import com.quotafit.app.domain.model.RestTime
 import com.quotafit.app.domain.model.muscles
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -17,12 +18,12 @@ object WorkoutRequestTemplate {
           "version": ${WorkoutImportFormat.VERSION},
           "name": "Все тіло А",
           "exercises": [
-            {"name": "Присідання зі штангою", "sets": [
+            {"name": "Присідання зі штангою", "rest": 150, "sets": [
               {"weight": 40, "reps": 10, "warmup": true},
-              {"weight": 80, "reps": 8},
+              {"weight": 80, "reps": 8, "rest": 180},
               {"weight": 80, "reps": 8}
             ]},
-            {"name": "Випади з гантелями", "oneSided": true, "new": true, "group": "LEGS", "muscle": "QUADS", "sets": [
+            {"name": "Випади з гантелями", "rest": 90, "oneSided": true, "new": true, "group": "LEGS", "muscle": "QUADS", "sets": [
               {"weight": 12.5, "reps": 10, "weightRight": 12.5, "repsRight": 10}
             ]}
           ]
@@ -49,7 +50,8 @@ object WorkoutRequestTemplate {
             |3. Кожен підхід: {"weight": <вага>, "reps": <повтори>}. Вага в кілограмах, число від 0 до ${InputBounds.MAX_WEIGHT_KG.toInt()} з крапкою як десятковим роздільником (наприклад 22.5); 0 означає без додаткової ваги. Повтори: ціле число від 1 до ${InputBounds.MAX_REPS}. Розминковий підхід познач "warmup": true.
             |4. Вправа на одну руку чи ногу: додай "oneSided": true; тоді "weight" і "reps" це ліва сторона, а "weightRight" і "repsRight" права (якщо вони такі самі, їх можна не писати).
             |5. Назви вправ бери лише зі списку "Вправи в каталозі" нижче, слово в слово. Якщо потрібної вправи там немає, додай до неї "new": true, а також "group" і "muscle" з довідника нижче; назва до ${InputBounds.MAX_NAME_LENGTH} символів.
-            |6. Без коментарів, без інших полів і без тексту поза JSON.
+            |6. До кожної вправи додай "rest": звичайний відпочинок між її підходами в секундах, ціле число від 0 до ${RestTime.MAX_SECONDS} (наприклад 90 для півтори хвилини). Якщо після якогось підходу відпочинок інший, додай "rest" і в цей підхід: це відпочинок після нього.
+            |7. Без коментарів, без інших полів і без тексту поза JSON.
             |
             |Групи та м'язи (group: muscle):
             |$groups

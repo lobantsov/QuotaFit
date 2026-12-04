@@ -20,5 +20,7 @@ data class ExerciseLogEntity(
     val exerciseId: Long,
     @ColumnInfo(defaultValue = "3") val plannedSets: Int = 3,
     /** Place of the exercise in its workout; the person can change the order. */
-    @ColumnInfo(defaultValue = "0") val position: Int = 0
+    @ColumnInfo(defaultValue = "0") val position: Int = 0,
+    /** Rest between sets for this workout (an imported plan); null uses the exercise's own rest. */
+    val restSeconds: Int? = null
 )

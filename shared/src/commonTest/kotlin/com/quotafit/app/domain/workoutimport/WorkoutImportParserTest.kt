@@ -40,6 +40,28 @@ class WorkoutImportParserTest {
     }
 
     @Test
+    fun reads_rest_in_seconds_or_minutes_and_ignores_a_bad_or_missing_one() {
+        fun rest(value: String) = ok("""{"exercises":[{"name":"A","rest":$value,"sets":[{"weight":20,"reps":8}]}]}""")
+            .workout.exercises[0].restSeconds
+        assertEquals(90, rest("90"))
+        assertEquals(90, rest("\"1:30\""))
+        assertEquals(120, rest("\"120\""))
+        assertEquals(null, rest("-10"))
+        assertEquals(null, rest("99999"))
+        assertEquals(null, rest("true"))
+        assertEquals(null, rest("[1]"))
+        assertEquals(null, rest("12.5"))
+        assertEquals(null, ok(simple).workout.exercises[0].restSeconds)
+    }
+
+    @Test
+    fun reads_rest_after_each_set() {
+        val sets = ok("""{"exercises":[{"name":"A","rest":90,"sets":[{"weight":20,"reps":8,"rest":120},
+            {"weight":20,"reps":8,"rest":"bad"},{"weight":20,"reps":8}]}]}""").workout.exercises[0].sets
+        assertEquals(listOf(120, null, null), sets.map { it.restSeconds })
+    }
+
+    @Test
     fun ignores_code_fences_and_text_around() {
         val text = "Here is your plan:\n```json\n$simple\n```\nGood luck!"
         assertEquals(2, ok(text).workout.exercises.size)

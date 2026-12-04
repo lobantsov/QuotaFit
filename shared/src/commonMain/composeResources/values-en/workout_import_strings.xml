@@ -40,4 +40,6 @@
     <string name="workout_import_save">Save workout</string>
     <string name="workout_set_warmup">warm-up</string>
     <string name="workout_set_warmup_now">This is a warm-up set</string>
+    <string name="workout_import_rest">Rest between sets: %1$s</string>
+    <string name="workout_import_rest_none">No rest between sets given</string>
 </resources>

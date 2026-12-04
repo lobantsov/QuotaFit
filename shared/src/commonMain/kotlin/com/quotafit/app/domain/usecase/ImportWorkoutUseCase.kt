@@ -2,6 +2,7 @@ package com.quotafit.app.domain.usecase
 
 import com.quotafit.app.domain.model.InputBounds
 import com.quotafit.app.domain.model.MuscleTargets
+import com.quotafit.app.domain.model.RestTime
 import com.quotafit.app.domain.model.WorkoutError
 import com.quotafit.app.domain.model.WorkoutException
 import com.quotafit.app.domain.model.WorkoutLimits
@@ -27,6 +28,10 @@ class ImportWorkoutUseCase(
         }
         val exercises = plan.exercises.map { exercise ->
             if (!WorkoutLimits.isValidSetCount(exercise.sets.size)) return workoutFailure(WorkoutError.INVALID_PLANNED_SETS)
+            val rests = listOfNotNull(exercise.restSeconds, exercise.newExercise?.restSeconds) + exercise.sets.mapNotNull { it.restSeconds }
+            if (rests.any { !RestTime.isValid(it) }) {
+                return workoutFailure(WorkoutError.INVALID_REST)
+            }
             val oneSided = when {
                 exercise.existingId != null && exercise.newExercise == null ->
                     (repository.getExerciseById(exercise.existingId) ?: return workoutFailure(WorkoutError.EXERCISE_NOT_FOUND)).isUnilateral

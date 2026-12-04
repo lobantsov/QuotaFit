@@ -75,7 +75,7 @@
     <string name="workout_error_duplicate_exercise">Вправа з такою назвою вже є.</string>
     <string name="workout_error_not_found">Запис не знайдено. Поверніться до плану.</string>
     <string name="workout_saved_title">Шаблони та заплановані</string>
-    <string name="workout_saved_hint">Торкніться, щоб почати. Утримуйте, щоб вибрати й видалити.</string>
+    <string name="workout_saved_hint">Торкніться, щоб переглянути. Утримуйте, щоб вибрати й видалити.</string>
     <string name="workout_saved_template">Шаблон · вправ: %1$d · підходів: %2$d</string>
     <string name="workout_saved_planned">Заплановане · вправ: %1$d · підходів: %2$d</string>
     <string name="workout_new_plan">Новий план</string>
@@ -94,4 +94,22 @@
     <string name="side_left">Ліва сторона</string>
     <string name="side_right">Права сторона</string>
     <string name="side_left_short">Л</string>
-    <string name="side_right_short">П</string></resources>
+    <string name="side_right_short">П</string>    <string name="workout_preview_start">Почати</string>
+    <string name="workout_preview_running">Спершу завершіть поточне тренування.</string>
+    <string name="workout_preview_sets_only">Підходів: %1$d · робоча вага %2$s кг</string>
+    <string name="workout_preview_sets_count">Підходів: %1$d</string>
+    <string name="exercise_rest_label">Відпочинок між підходами</string>
+    <string name="exercise_rest_hint">Секунди (90) або хвилини:секунди (1:30)</string>
+    <string name="exercise_rest_value">відпочинок %1$s</string>
+    <string name="workout_rest_label">Відпочинок</string>
+    <string name="workout_error_rest">Відпочинок: від 0 до 60:00 (секунди або хв:сс)</string>
+    <string name="workout_preview_rename">Перейменувати</string>
+    <string name="workout_preview_delete">Видалити тренування</string>
+    <string name="workout_preview_delete_title">Видалити тренування?</string>
+    <string name="workout_preview_delete_text">«%1$s» буде видалено разом із запланованими підходами.</string>
+    <string name="workout_preview_add_set">Додати підхід: %1$s</string>
+    <string name="workout_preview_add_set_short">Додати підхід</string>
+    <string name="workout_set_rest_label">Відпочинок після підходу</string>
+    <string name="workout_set_rest_hint">Порожньо: як у вправі. Секунди (90) або хв:сс (1:30)</string>
+    <string name="workout_set_rest_after">відпочинок після: %1$s</string>
+</resources>
